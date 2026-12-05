@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
     let foundedYearFromCin: number | null = null;
     let regNumberNormalized = '';
     let gstinNormalized = '';
-    const requireGstin = process.env.REQUIRE_GSTIN !== 'false';
+    const requireGstin = process.env.REQUIRE_GSTIN === 'true';
 
     if (parsed.path === 'registered') {
       if (!parsed.reg_type || !parsed.reg_number.trim()) {
@@ -386,6 +386,17 @@ export async function POST(req: NextRequest) {
         created_at: nowIso,
       });
     }
+
+    await db.collection('founder_notifications').add({
+      founder_email: parsed.contact_email.trim().toLowerCase(),
+      submission_id: subRef.id,
+      company_name: parsed.name.trim(),
+      type: 'submission_received',
+      title: `Submission received for ${parsed.name.trim()}`,
+      message: `We will review within ${REVIEW_SLA_DAYS} working days (expected by ${sla.expectedReviewDateFormatted}).`,
+      read: false,
+      created_at: nowIso,
+    });
 
     await sendSubmissionConfirmationEmail({
       to: parsed.contact_email.trim(),

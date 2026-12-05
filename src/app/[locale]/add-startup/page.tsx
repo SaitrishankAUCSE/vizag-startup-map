@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
 import { AREAS, SECTORS, STAGES } from '@/config/constants';
 import { ALLOW_EARLY_STAGE, REVIEW_SLA_DAYS } from '@/config/features';
+import { COPY } from '@/content/copy';
 import { isFreeEmailDomain, extractDomain, extractEmailDomain } from '@/lib/verification/earlyStage';
 import {
   CheckCircle2,
@@ -233,9 +234,34 @@ export default function AddStartupPage() {
               <strong>within {REVIEW_SLA_DAYS} working days</strong> (Monday–Friday).{' '}
               <Link href="/data-and-trust" className="underline font-bold">
                 How we verify
+              </Link>{' '}
+              ·{' '}
+              <Link href="/for-founders" className="underline font-bold">
+                Founder FAQ
               </Link>
             </p>
           </div>
+
+          {!submittedResult && (
+            <div className="bg-white/75 border border-[#3A0F34]/15 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-black uppercase tracking-wider text-[#3A0F34]">
+                  {COPY.forFounders.howItWorksTitle}
+                </h2>
+                <Link href="/for-founders" className="text-xs font-bold text-[#3A0F34] underline">
+                  Full guide &amp; FAQ
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {COPY.forFounders.steps.map((s) => (
+                  <div key={s.title} className="rounded-xl bg-[#DDE3E8]/55 border border-[#3A0F34]/10 p-3">
+                    <p className="text-xs font-bold text-[#3A0F34]">{s.title}</p>
+                    <p className="text-[11px] text-[#3A0F34]/75 mt-1 leading-relaxed">{s.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {submittedResult ? (
             <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-8 text-center space-y-4 shadow-sm">
@@ -256,12 +282,18 @@ export default function AddStartupPage() {
                 A confirmation email with your expected review date has been sent to{' '}
                 <strong>{form.contact_email}</strong>.
               </p>
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href="/"
                   className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider"
                 >
                   Back to Map
+                </Link>
+                <Link
+                  href="/for-founders"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-[#3A0F34]/25 bg-white text-[#3A0F34] hover:bg-[#DDE3E8] text-xs font-bold uppercase tracking-wider"
+                >
+                  Founder Guide &amp; FAQ
                 </Link>
               </div>
             </div>

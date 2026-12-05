@@ -83,6 +83,9 @@ export function FounderDashboardClient({
 
   // Analytics Stats state
   const [analytics, setAnalytics] = useState({ views: 0, clicks: 0 });
+  const [notifications, setNotifications] = useState<
+    Array<{ id: string; title: string; message: string; created_at: string; read?: boolean }>
+  >([]);
 
   // Update form fields when selected listing changes
   useEffect(() => {
@@ -113,6 +116,19 @@ export function FounderDashboardClient({
     }
     fetchStats();
   }, [selectedListing?.id]);
+
+  // Fetch founder notifications (works even when Resend domain isn't verified yet)
+  useEffect(() => {
+    const email =
+      selectedListing?.founder_email ||
+      (typeof window !== 'undefined' ? window.localStorage.getItem('vsm_onboarding_email') : '') ||
+      '';
+    if (!email) return;
+    fetch(`/api/founder/notifications?email=${encodeURIComponent(email)}`)
+      .then((r) => r.json())
+      .then((d) => setNotifications(d.notifications || []))
+      .catch(() => {});
+  }, [selectedListing?.founder_email]);
 
   // Handle Post New Job
   const handlePostJob = async (e: React.FormEvent) => {
@@ -317,6 +333,31 @@ export function FounderDashboardClient({
           </select>
         </div>
       </div>
+
+      {/* Founder Notifications */}
+      {notifications.length > 0 && (
+        <div className="rounded-2xl border border-[#3A0F34]/20 bg-[#DDE3E8]/50 p-4 space-y-2">
+          <h2 className="text-xs font-black uppercase tracking-wider text-[#3A0F34]">
+            Review &amp; Account Notifications
+          </h2>
+          <div className="space-y-2">
+            {notifications.slice(0, 5).map((n) => (
+              <div
+                key={n.id}
+                className="rounded-xl border border-[#3A0F34]/15 bg-white px-3.5 py-2.5 flex items-start justify-between gap-3"
+              >
+                <div>
+                  <p className="text-xs font-bold text-[#3A0F34]">{n.title}</p>
+                  <p className="text-[11px] text-[#3A0F34]/80 mt-0.5">{n.message}</p>
+                </div>
+                <span className="text-[10px] text-[#3A0F34]/60 shrink-0">
+                  {n.created_at ? new Date(n.created_at).toLocaleDateString() : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-[#E6E0D4] pb-2 overflow-x-auto">

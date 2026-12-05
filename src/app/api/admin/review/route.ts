@@ -15,8 +15,8 @@ function slugify(text: string): string {
 
 async function sendFounderEmail(to: string, subject: string, text: string) {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || !to) return false;
-  const from = process.env.RESEND_FROM_EMAIL || 'Vizag Startup Map <noreply@vizagstartupmap.in>';
+  const from = process.env.NOTIFICATION_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from || !to) return false;
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -76,8 +76,8 @@ export async function GET(req: NextRequest) {
         sla,
         private_registration: priv
           ? {
-              cin: priv.cin || null,
-              llpin: priv.llpin || null,
+              cin: priv.cin || (priv.reg_type === 'cin' ? priv.reg_number : null) || null,
+              llpin: priv.llpin || (priv.reg_type === 'llpin' ? priv.reg_number : null) || null,
               gstin: priv.gstin || null,
               founded_year: priv.founded_year || null,
               state_code: priv.state_code || null,
@@ -107,7 +107,7 @@ export async function GET(req: NextRequest) {
       stats: {
         pendingCount: pending.length,
         oldestPendingWorkingDays,
-        requireGstin: process.env.REQUIRE_GSTIN !== 'false',
+        requireGstin: process.env.REQUIRE_GSTIN === 'true',
         slaDays: REVIEW_SLA_DAYS,
       },
       syncLogs: syncSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
     const sub = subSnap.data() as Record<string, unknown>;
     const path = (sub.path as 'registered' | 'early_stage') || 'registered';
     const now = new Date().toISOString();
-    const requireGstin = process.env.REQUIRE_GSTIN !== 'false';
+    const requireGstin = process.env.REQUIRE_GSTIN === 'true';
     const founderEmail = String(sub.founder_email || sub.contact_email || '');
     const companyName = String(sub.company_name || 'Your startup');
 
@@ -332,6 +332,31 @@ export async function POST(req: NextRequest) {
       );
     } else {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    }
+
+    // Founder dashboard notification (always stored, works with or without Resend domain)
+    if (founderEmail) {
+      const notifTitle =
+        action === 'approve' || action === 'approve_without_gst'
+          ? `${companyName} is now live on Vizag Startup Map`
+          : action === 'request_changes'
+          ? `More proof requested for ${companyName}`
+          : `${companyName} submission was not approved`;
+      const notifMsg =
+        action === 'approve' || action === 'approve_without_gst'
+          ? `Your listing was approved (${path === 'registered' ? 'Registered company' : 'Early-stage startup'}).`
+          : (emailBody || reason || '');
+
+      await db.collection('founder_notifications').add({
+        founder_email: founderEmail.toLowerCase(),
+        submission_id: submissionId,
+        company_name: companyName,
+        type: action,
+        title: notifTitle,
+        message: notifMsg,
+        read: false,
+        created_at: now,
+      });
     }
 
     // Private audit log for every decision

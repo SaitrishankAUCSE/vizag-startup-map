@@ -52,17 +52,19 @@ function countWorkingDaysBetween(start, end) {
   return count;
 }
 
-async function sendEmail(to, subject, text) {
+async function sendEmail(to, subject, text, requireFrom = false) {
   const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.NOTIFICATION_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !to) return false;
-  const from = process.env.RESEND_FROM_EMAIL || 'Vizag Startup Map <noreply@vizagstartupmap.in>';
+  if (requireFrom && !from) return false;
+  const sender = from || 'Vizag Startup Map <onboarding@resend.dev>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ from, to, subject, text }),
+    body: JSON.stringify({ from: sender, to, subject, text }),
   });
   return res.ok;
 }
@@ -90,25 +92,36 @@ async function main() {
       const founderEmail = data.founder_email || data.contact_email;
       const newExpected = toIstDateStr(addWorkingDays(now, 2));
       if (founderEmail) {
-        const sent = await sendEmail(
+        const msg = `Your review is taking longer than usual. We have not forgotten you. New expected date: ${newExpected}.`;
+        await db.collection('founder_notifications').add({
+          founder_email: String(founderEmail).toLowerCase(),
+          submission_id: doc.id,
+          company_name: company,
+          type: 'sla_overdue',
+          title: `Review update for ${company}`,
+          message: msg,
+          read: false,
+          created_at: now.toISOString(),
+        });
+        await sendEmail(
           founderEmail,
           `Update on your ${company} review — Vizag Startup Map`,
-          `Hello,\n\nYour review is taking longer than usual. We have not forgotten you. New expected date: ${newExpected}.\n\nThank you for your patience,\nVizag Startup Map`
+          `Hello,\n\n${msg}\n\nThank you for your patience,\nVizag Startup Map`,
+          true
         );
-        if (sent) {
-          await doc.ref.update({ overdue_notified_at: now.toISOString() });
-          overdueNotified += 1;
-        }
+        await doc.ref.update({ overdue_notified_at: now.toISOString() });
+        overdueNotified += 1;
       }
     }
   }
 
-  if (process.env.ADMIN_EMAIL) {
+  const adminEmail = process.env.ADMIN_REPORT_EMAIL || process.env.ADMIN_EMAIL;
+  if (adminEmail) {
     await sendEmail(
-      process.env.ADMIN_EMAIL,
+      adminEmail,
       `[Vizag Startup Map] ${snap.size} pending review(s) — Daily 9 AM SLA Check`,
       `Pending startup submissions (${snap.size}):\n\n${lines.join('\n')}\n\nReview queue: ${
-        process.env.NEXT_PUBLIC_SITE_URL || 'https://vizag-startup-map.vercel.app'
+        process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://vizag-startup-map.vercel.app'
       }/admin`
     );
   }

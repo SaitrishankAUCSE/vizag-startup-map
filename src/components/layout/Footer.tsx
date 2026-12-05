@@ -13,6 +13,7 @@ export const Footer: React.FC = () => {
   const links = [
     ...(FEATURES.events ? [{ label: t('events'), href: '/events' }] : []),
     { label: t('about'), href: '/about' },
+    { label: 'For founders', href: '/for-founders' },
     { label: t('dataAndTrust'), href: '/data-and-trust' },
     { label: t('submit'), href: '/add-startup' },
     { label: t('jobs'), href: '/jobs' },

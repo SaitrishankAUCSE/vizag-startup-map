@@ -158,11 +158,14 @@ Runs 19 automated unit tests verifying:
 
 ### Environment Variables
 Copy `.env.example` to `.env.local` and configure:
-- `ADMIN_EMAIL` — Email address receiving daily 9:00 AM IST pending-review SLA summaries.
+- `ADMIN_REPORT_EMAIL` (or `ADMIN_EMAIL`) — Private admin email receiving daily 9:00 AM IST pending-review SLA summaries and reports.
 - `CONTACT_EMAIL` — Public contact email for data corrections and removal requests.
-- `REQUIRE_GSTIN` — Set to `true` (default) to require GSTIN for Path A Registered companies, or `false` to allow `"Approve without GST"` in `/admin`.
+- `NEXT_PUBLIC_APP_URL` — Public site URL (set to your free Vercel deployment URL until a custom domain is added).
+- `REQUIRE_GSTIN` — Set to `false` (default) so GSTIN is optional for Path A Registered companies, or `true` to require GSTIN.
 - `USER_AGENT` — Polite bot User-Agent string (e.g. `VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app)`).
-- `RESEND_API_KEY` / `RESEND_FROM_EMAIL` — For founder confirmation emails, `"Ask for more proof"`, rejection reasons, job expiry reminders, and SLA reminders.
+- `NEWS_RSS_FEEDS` — Optional comma-separated RSS URLs overriding the default YourStory, Inc42, and Entrackr feeds.
+- `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL` — Optional for founder emails once a verified domain is added; until then, Firebase sign-in emails still work, admin alerts go to `ADMIN_REPORT_EMAIL`, and founder notifications appear inside `/dashboard`.
+- **Firebase Service Account (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`)**: When pasting `FIREBASE_PRIVATE_KEY` into `.env.local`, Vercel, or GitHub Actions Secrets, wrap it in quotes and **keep the `\n` line breaks** (e.g. `"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"`).
 
 ### Granting Admin Access (`admin: true` custom claim)
 Run the one-time script after the user signs up with Firebase Auth:

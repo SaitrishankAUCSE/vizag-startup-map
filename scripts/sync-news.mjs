@@ -32,11 +32,18 @@ if (getApps().length === 0) {
 
 const db = getFirestore();
 
-const FEEDS = [
+const DEFAULT_FEEDS = [
   { name: 'YourStory', url: 'https://yourstory.com/feed' },
   { name: 'Inc42', url: 'https://inc42.com/feed/' },
   { name: 'Entrackr', url: 'https://entrackr.com/rss' },
 ];
+
+const FEEDS = process.env.NEWS_RSS_FEEDS
+  ? process.env.NEWS_RSS_FEEDS.split(',')
+      .map((u) => u.trim())
+      .filter(Boolean)
+      .map((url) => ({ name: new URL(url).hostname.replace(/^www\./, ''), url }))
+  : DEFAULT_FEEDS;
 
 const BASE_KEYWORDS = ['visakhapatnam', 'vizag', 'andhra pradesh'];
 

@@ -168,4 +168,51 @@ export const COPY = {
     remote: 'Remote',
     fresherFriendly: 'Fresher friendly',
   },
+  forFounders: {
+    eyebrow: 'FOUNDER GUIDE',
+    title: 'How adding your startup works',
+    subtitle: `Free, verified listings for Visakhapatnam startups. Every submission is reviewed by a person within ${REVIEW_SLA_DAYS} working days.`,
+    howItWorksTitle: 'How it works',
+    steps: [
+      {
+        title: '1. Sign in with your company email',
+        body: 'We send a magic link to your email on your company’s own domain (for example founder@yourcompany.in). Free providers like Gmail, Yahoo, Outlook, Proton, and iCloud are blocked.',
+      },
+      {
+        title: '2. Choose Registered or Early-stage',
+        body: 'Registered company (Path A) requires a valid CIN or LLPIN (GSTIN is optional). Early-stage startup (Path B) is for teams not yet incorporated and requires a live product website, company-domain email, one public proof of activity in the last 90 days, and Vizag location proof.',
+      },
+      {
+        title: `3. Human review within ${REVIEW_SLA_DAYS} working days`,
+        body: 'We check MCA master data for Registered companies or verify all 5 public evidence checks for Early-stage startups. Nothing goes live until approved.',
+      },
+      {
+        title: '4. Daily job sync & upgrades',
+        body: 'Connect Greenhouse, Lever, Ashby, or post manual jobs from your Founder Dashboard. Early-stage startups start with a 30-day "New" probation (max 3 active jobs) and can upgrade to Registered anytime.',
+      },
+    ],
+    faqTitle: 'Frequently asked questions',
+    faqs: [
+      {
+        q: 'Why do I need a company-domain email instead of Gmail?',
+        a: 'Matching your sign-in email domain to your website domain proves you control the organization and prevents impersonation.',
+      },
+      {
+        q: 'Is my CIN, LLPIN, or GSTIN shown publicly?',
+        a: 'No. Registration numbers are stored in a private server-only collection for verification. You can optionally choose to display your CIN publicly; GSTIN is never shown publicly.',
+      },
+      {
+        q: 'What counts as public proof of activity for Early-stage startups?',
+        a: 'A LinkedIn company page or founder profile with recent posts, a GitHub organization with recent commits, an App Store or Play Store listing, a live product demo, or a social account active in the last 90 days.',
+      },
+      {
+        q: 'How long does review take?',
+        a: `Within ${REVIEW_SLA_DAYS} working days (Monday–Friday, excluding public holidays). You can check updates in your Founder Dashboard.`,
+      },
+      {
+        q: 'Can I upgrade from Early-stage to Registered company later?',
+        a: 'Yes. Open your Founder Dashboard and click "Add your registration number" to submit your CIN or LLPIN.',
+      },
+    ],
+  },
 };
