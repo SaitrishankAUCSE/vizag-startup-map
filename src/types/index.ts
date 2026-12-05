@@ -149,6 +149,8 @@ export interface Job {
   posted_at?: string | null;
   first_seen_at?: string;
   last_seen_at?: string;
+  last_verified_at?: string | null;
+  closure_reason?: string | null;
   expires_at?: string | null;
   is_active: boolean;
   created_at: string;
