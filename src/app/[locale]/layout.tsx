@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, DM_Sans, Noto_Sans_Telugu } from 'next/font/google';
+import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -17,13 +17,6 @@ const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-dmsans',
-  display: 'swap',
-});
-
-const notoSansTelugu = Noto_Sans_Telugu({
-  subsets: ['telugu'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-telugu',
   display: 'swap',
 });
 
@@ -92,9 +85,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${bricolage.variable} ${dmSans.variable} ${
-        isTelugu ? notoSansTelugu.variable : ''
-      } min-h-full antialiased`}
+      className={`${bricolage.variable} ${dmSans.variable} min-h-full antialiased`}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -103,6 +94,12 @@ export default async function LocaleLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap"
         />
+        {isTelugu && (
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
+          />
+        )}
       </head>
       <body
         className={`min-h-screen flex flex-col font-sans bg-[#DDE3E8] text-[#3A0F34] ${
@@ -110,7 +107,7 @@ export default async function LocaleLayout({
         }`}
         style={
           isTelugu
-            ? { fontFamily: 'var(--font-telugu), var(--font-dmsans), sans-serif' }
+            ? { fontFamily: '"Noto Sans Telugu", var(--font-dmsans), sans-serif' }
             : undefined
         }
       >
