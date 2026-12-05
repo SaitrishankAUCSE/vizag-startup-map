@@ -14,8 +14,37 @@
 //
 // =========================================================================
 
-// Official CARTO Voyager GL style URL (native vector, zero watermark)
-export const CARTO_VOYAGER_STYLE_URL = '/voyager-style.json';
+// Official CARTO Voyager GL style URL (live endpoint so dated tile snapshots never go 404)
+export const CARTO_VOYAGER_STYLE_URL = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+
+// Resilient raster fallback style matching Voyager palette if vector tiles fail or are blocked
+export const RASTER_FALLBACK_STYLE = {
+  version: 8 as const,
+  name: 'CARTO Voyager Raster',
+  sources: {
+    'carto-voyager-raster': {
+      type: 'raster' as const,
+      tiles: [
+        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+      ],
+      tileSize: 256,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    },
+  },
+  layers: [
+    {
+      id: 'carto-voyager-layer',
+      type: 'raster' as const,
+      source: 'carto-voyager-raster',
+      minzoom: 0,
+      maxzoom: 20,
+    },
+  ],
+};
 
 export const MAP_CONFIG = {
   // Map style: Official CARTO Voyager GL style matching Hyderabad & Bangalore Startup Maps

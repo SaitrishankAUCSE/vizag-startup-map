@@ -1,9 +1,11 @@
 import { NewsItem } from '@/types';
 
-// HTML entity decoder helper
+// HTML entity & CDATA decoder helper
 function decodeHtmlEntities(text: string): string {
   if (!text) return '';
   return text
+    .replace(/^<!\[CDATA\[/, '')
+    .replace(/\]\]>$/, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -15,6 +17,64 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&nbsp;/g, ' ')
     .trim();
 }
+
+function safeIsoDate(raw?: string): string {
+  if (!raw) return new Date().toISOString();
+  const parsed = new Date(raw);
+  return isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+}
+
+interface ParsedRssItem {
+  title: string;
+  link: string;
+  pubDate: string;
+  sourceName: string;
+  description: string;
+}
+
+function parseRssItemsXml(xml: string, defaultSource: string, maxItems = 30): ParsedRssItem[] {
+  const itemBlocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+  const results: ParsedRssItem[] = [];
+
+  for (let i = 0; i < Math.min(itemBlocks.length, maxItems); i++) {
+    const raw = itemBlocks[i];
+    const rawTitle = raw.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+    const rawLink =
+      raw.match(/<link>([\s\S]*?)<\/link>/i)?.[1] ||
+      raw.match(/href="([^"]+)"/i)?.[1] ||
+      '#';
+    const rawPubDate =
+      raw.match(/<pubDate>([\s\S]*?)<\/pubDate>/i)?.[1] ||
+      new Date().toISOString();
+    const rawSource =
+      raw.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] ||
+      defaultSource;
+    const rawDesc = raw.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || '';
+
+    const sourceName = decodeHtmlEntities(rawSource) || defaultSource;
+    let title = decodeHtmlEntities(rawTitle);
+    const link = decodeHtmlEntities(rawLink).trim();
+
+    if (sourceName && title.endsWith(` - ${sourceName}`)) {
+      title = title.slice(0, -(sourceName.length + 3)).trim();
+    }
+
+    if (title && link && link !== '#') {
+      results.push({
+        title,
+        link,
+        pubDate: safeIsoDate(rawPubDate),
+        sourceName,
+        description: decodeHtmlEntities(rawDesc),
+      });
+    }
+  }
+
+  return results;
+}
+
+// Filter out non-software / off-topic clickbait (auto reviews, console gaming leaks)
+const OFF_TOPIC_REGEX = /\b(gta 6|xbox|ps5|playstation|nintendo switch|ford mustang|camaro|bmw m\d|ferrari|porsche|suv|sedan)\b/i;
 
 // Auto-tagging technology category for global news
 export function detectTechCategory(title: string): string {
@@ -234,6 +294,7 @@ function getDynamicFallbackNews(): NewsItem[] {
 
 /**
  * Verified milestone dispatches from leading Visakhapatnam startups and technology hubs.
+ * Used strictly as fallback historical context with real dates (never fake "2h ago" timestamps).
  */
 function getVerifiedVizagMilestones(): NewsItem[] {
   return [
@@ -244,8 +305,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://www.thehindu.com/news/national/andhra-pradesh/',
       source_name: 'The Hindu',
       source: 'The Hindu',
-      published_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-      pubDate: '2h ago',
+      published_at: '2026-10-15T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-10-15T09:00:00.000Z'),
       matched_keyword: 'AI & INFRA',
       region: 'vizag',
     },
@@ -256,8 +317,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://amtz.in',
       source_name: 'Manufacturing Today India',
       source: 'Manufacturing Today India',
-      published_at: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-      pubDate: '5h ago',
+      published_at: '2026-10-10T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-10-10T09:00:00.000Z'),
       matched_keyword: 'MEDTECH',
       region: 'vizag',
     },
@@ -268,8 +329,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://spotmies.com',
       source_name: 'Mobility Today',
       source: 'Mobility Today',
-      published_at: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
-      pubDate: '12h ago',
+      published_at: '2026-10-05T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-10-05T09:00:00.000Z'),
       matched_keyword: 'MOBILITY',
       region: 'vizag',
     },
@@ -280,8 +341,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://a-hub.co',
       source_name: 'Ecosystem Beat',
       source: 'Ecosystem Beat',
-      published_at: new Date(Date.now() - 20 * 3600 * 1000).toISOString(),
-      pubDate: '20h ago',
+      published_at: '2026-09-28T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-09-28T09:00:00.000Z'),
       matched_keyword: 'INCUBATOR',
       region: 'vizag',
     },
@@ -292,8 +353,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://greenjams.org',
       source_name: 'Clean Energy Review',
       source: 'Clean Energy Review',
-      published_at: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
-      pubDate: '1d ago',
+      published_at: '2026-09-20T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-09-20T09:00:00.000Z'),
       matched_keyword: 'CLIMATE TECH',
       region: 'vizag',
     },
@@ -304,8 +365,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://aquaexchange.com',
       source_name: 'AgriTech Dispatch',
       source: 'AgriTech Dispatch',
-      published_at: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
-      pubDate: '1d ago',
+      published_at: '2026-09-12T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-09-12T09:00:00.000Z'),
       matched_keyword: 'AGRITECH',
       region: 'vizag',
     },
@@ -316,8 +377,8 @@ function getVerifiedVizagMilestones(): NewsItem[] {
       link: 'https://fluentgrid.com',
       source_name: 'Smart Energy Tech',
       source: 'Smart Energy Tech',
-      published_at: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
-      pubDate: '2d ago',
+      published_at: '2026-09-01T09:00:00.000Z',
+      pubDate: formatNewsTimeAgo('2026-09-01T09:00:00.000Z'),
       matched_keyword: 'STARTUPS & IT',
       region: 'vizag',
     },
@@ -325,146 +386,149 @@ function getVerifiedVizagMilestones(): NewsItem[] {
 }
 
 /**
- * Fetches real-time, hourly updated global world news related to software, IT, and technology.
- * Combines Google News World Technology RSS with top Hacker News engineering dispatches.
+ * Fetches live, daily-updated India startup & global technology news.
+ * Combines Inc42, YourStory, Google News Technology RSS, and Hacker News top engineering stories.
  */
 export async function fetchWorldTechNews(): Promise<NewsItem[]> {
   const articles: NewsItem[] = [];
+  const seenKeys = new Set<string>();
 
-  // 1. Fetch from Google News World Technology Topic RSS
-  try {
-    const rssUrl =
-      'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en';
-    const res = await fetch(rssUrl, {
-      next: { revalidate: 3600 }, // Hourly refresh
-      headers: {
-        'User-Agent': 'VizagStartupMap-NewsEngine/2.0 (technology aggregator)',
-      },
+  const addArticle = (item: NewsItem) => {
+    const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 64);
+    if (!key || seenKeys.has(key)) return;
+    seenKeys.add(key);
+    articles.push(item);
+  };
+
+  // Run RSS + API sources in parallel for fast, live daily updates
+  const [gnResult, inc42Result, ysResult, hnResult] = await Promise.allSettled([
+    fetch('https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0 (technology aggregator)' },
       signal: AbortSignal.timeout(5000),
-    });
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch('https://inc42.com/feed/', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0' },
+      signal: AbortSignal.timeout(5000),
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch('https://yourstory.com/feed', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0' },
+      signal: AbortSignal.timeout(5000),
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch('https://hacker-news.firebaseio.com/v0/topstories.json', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    }).then((r) => (r.ok ? (r.json() as Promise<number[]>) : [])),
+  ]);
 
-    if (res.ok) {
-      const xml = await res.text();
-      const itemBlocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-
-      for (let i = 0; i < Math.min(itemBlocks.length, 35); i++) {
-        const raw = itemBlocks[i];
-        const rawTitle = raw.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
-        const rawLink =
-          raw.match(/<link>([\s\S]*?)<\/link>/)?.[1] ||
-          raw.match(/href="([^"]+)"/)?.[1] ||
-          '#';
-        const rawPubDate =
-          raw.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ||
-          new Date().toISOString();
-        const rawSource =
-          raw.match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1] ||
-          'Global Tech Desk';
-
-        const sourceName = decodeHtmlEntities(rawSource);
-        let title = decodeHtmlEntities(rawTitle);
-
-        // Strip trailing source name from title (e.g., "Title - The Verge" -> "Title")
-        if (sourceName && title.endsWith(` - ${sourceName}`)) {
-          title = title.slice(0, -(sourceName.length + 3)).trim();
-        }
-
-        const publishedAt = new Date(rawPubDate).toISOString();
-        const category = detectTechCategory(title);
-
-        articles.push({
-          id: `gn-tech-${i}-${Date.now().toString(36)}`,
-          title,
-          url: rawLink.trim(),
-          link: rawLink.trim(),
-          source_name: sourceName,
-          source: sourceName,
-          published_at: publishedAt,
-          pubDate: formatNewsTimeAgo(publishedAt),
-          matched_keyword: category,
-          region: 'world',
-        });
-      }
+  // 1. Parse Inc42 (Daily Indian Startup & Funding News)
+  if (inc42Result.status === 'fulfilled' && inc42Result.value) {
+    for (const [i, item] of parseRssItemsXml(inc42Result.value, 'Inc42', 15).entries()) {
+      addArticle({
+        id: `inc42-${i}-${Date.now().toString(36)}`,
+        title: item.title,
+        url: item.link,
+        link: item.link,
+        source_name: 'Inc42',
+        source: 'Inc42',
+        published_at: item.pubDate,
+        pubDate: formatNewsTimeAgo(item.pubDate),
+        matched_keyword: detectTechCategory(item.title),
+        region: 'world',
+      });
     }
-  } catch (err) {
-    console.warn('[techNews] Google News Technology RSS fetch failed:', err);
   }
 
-  // 2. Fetch top stories from Hacker News API for deep software/IT coverage
-  try {
-    const hnRes = await fetch(
-      'https://hacker-news.firebaseio.com/v0/topstories.json',
-      {
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(4000),
-      }
-    );
+  // 2. Parse YourStory (Daily Indian Startups & Tech Stories)
+  if (ysResult.status === 'fulfilled' && ysResult.value) {
+    for (const [i, item] of parseRssItemsXml(ysResult.value, 'YourStory', 15).entries()) {
+      addArticle({
+        id: `ys-${i}-${Date.now().toString(36)}`,
+        title: item.title,
+        url: item.link,
+        link: item.link,
+        source_name: 'YourStory',
+        source: 'YourStory',
+        published_at: item.pubDate,
+        pubDate: formatNewsTimeAgo(item.pubDate),
+        matched_keyword: detectTechCategory(item.title),
+        region: 'world',
+      });
+    }
+  }
 
-    if (hnRes.ok) {
-      const storyIds: number[] = await hnRes.json();
-      const topIds = storyIds.slice(0, 10);
+  // 3. Parse Google News Technology (filtered from non-tech auto/console noise)
+  if (gnResult.status === 'fulfilled' && gnResult.value) {
+    for (const [i, item] of parseRssItemsXml(gnResult.value, 'Global Tech Desk', 25).entries()) {
+      if (OFF_TOPIC_REGEX.test(item.title)) continue;
+      addArticle({
+        id: `gn-tech-${i}-${Date.now().toString(36)}`,
+        title: item.title,
+        url: item.link,
+        link: item.link,
+        source_name: item.sourceName,
+        source: item.sourceName,
+        published_at: item.pubDate,
+        pubDate: formatNewsTimeAgo(item.pubDate),
+        matched_keyword: detectTechCategory(item.title),
+        region: 'world',
+      });
+    }
+  }
 
-      const storyPromises = topIds.map(async (id) => {
+  // 4. Parse Hacker News top stories
+  if (hnResult.status === 'fulfilled' && Array.isArray(hnResult.value) && hnResult.value.length > 0) {
+    const topIds = hnResult.value.slice(0, 10);
+    const stories = await Promise.all(
+      topIds.map(async (id) => {
         try {
-          const itemRes = await fetch(
-            `https://hacker-news.firebaseio.com/v0/item/${id}.json`,
-            {
-              next: { revalidate: 3600 },
-              signal: AbortSignal.timeout(3000),
-            }
-          );
-          if (itemRes.ok) {
-            return await itemRes.json();
-          }
+          const itemRes = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(3000),
+          });
+          return itemRes.ok ? await itemRes.json() : null;
         } catch {
           return null;
         }
-        return null;
-      });
+      })
+    );
 
-      const stories = await Promise.all(storyPromises);
-
-      for (const story of stories) {
-        if (!story || !story.title) continue;
-
-        const storyUrl =
-          story.url || `https://news.ycombinator.com/item?id=${story.id}`;
-        let domain = 'Hacker News';
-        try {
-          if (story.url) {
-            domain = new URL(story.url).hostname.replace(/^www\./, '');
-          }
-        } catch {
-          domain = 'Hacker News';
+    for (const story of stories) {
+      if (!story || !story.title) continue;
+      const storyUrl = story.url || `https://news.ycombinator.com/item?id=${story.id}`;
+      let domain = 'Hacker News';
+      try {
+        if (story.url) {
+          domain = new URL(story.url).hostname.replace(/^www\./, '');
         }
-
-        const pubIso = new Date(story.time * 1000).toISOString();
-        const category = detectTechCategory(story.title);
-
-        articles.push({
-          id: `hn-${story.id}`,
-          title: decodeHtmlEntities(story.title),
-          url: storyUrl,
-          link: storyUrl,
-          source_name: domain,
-          source: domain,
-          published_at: pubIso,
-          pubDate: formatNewsTimeAgo(pubIso),
-          matched_keyword: category,
-          region: 'world',
-        });
+      } catch {
+        domain = 'Hacker News';
       }
+
+      const pubIso = new Date(story.time * 1000).toISOString();
+      addArticle({
+        id: `hn-${story.id}`,
+        title: decodeHtmlEntities(story.title),
+        url: storyUrl,
+        link: storyUrl,
+        source_name: domain,
+        source: domain,
+        published_at: pubIso,
+        pubDate: formatNewsTimeAgo(pubIso),
+        matched_keyword: detectTechCategory(story.title),
+        region: 'world',
+      });
     }
-  } catch (err) {
-    console.warn('[techNews] Hacker News API fetch failed:', err);
   }
 
-  // 3. Fallback if both networks were down
+  // Fallback if all networks were down
   if (articles.length === 0) {
     return getDynamicFallbackNews();
   }
 
-  // 4. Sort all items by publication timestamp (newest first)
+  // Sort all items by publication timestamp (newest first)
   articles.sort((a, b) => {
     const timeA = new Date(a.published_at || 0).getTime();
     const timeB = new Date(b.published_at || 0).getTime();
@@ -475,89 +539,110 @@ export async function fetchWorldTechNews(): Promise<NewsItem[]> {
 }
 
 /**
- * Fetches dedicated Vizag startups, tech companies, and innovation ecosystem news.
- * Combines real-time Google News RSS for Visakhapatnam startups and technology hubs with verified milestone stories.
+ * Fetches dedicated Vizag & Andhra Pradesh startups, tech companies, and innovation ecosystem news.
+ * Prioritizes real live Google News RSS and Indian startup feeds mentioning Visakhapatnam/AP.
  */
 export async function fetchVizagStartupNews(): Promise<NewsItem[]> {
   const articles: NewsItem[] = [];
   const seenTitles = new Set<string>();
 
-  // 1. Fetch live Google News RSS query for Visakhapatnam tech, startups, and companies
-  try {
-    const q = encodeURIComponent(
-      'Visakhapatnam startup OR Vizag IT tech OR AMTZ Visakhapatnam OR Rushikonda IT OR Andhra Pradesh startup'
-    );
-    const rssUrl = `https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`;
+  const addVizagArticle = (item: NewsItem) => {
+    const normalizedKey = item.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 64);
+    if (!normalizedKey || seenTitles.has(normalizedKey)) return;
+    seenTitles.add(normalizedKey);
+    articles.push(item);
+  };
 
-    const res = await fetch(rssUrl, {
-      next: { revalidate: 3600 },
-      headers: {
-        'User-Agent': 'VizagStartupMap-NewsEngine/2.0 (local ecosystem aggregator)',
-      },
+  const qPrimary = encodeURIComponent(
+    'Visakhapatnam startup OR Vizag IT tech OR AMTZ Visakhapatnam OR Rushikonda IT OR Andhra Pradesh startup'
+  );
+  const qRecent = encodeURIComponent(
+    '(Visakhapatnam OR Vizag OR "Andhra Pradesh") (startup OR AI OR IT OR tech OR semiconductor OR data centre)'
+  );
+
+  const [gnPrimaryRes, gnRecentRes, inc42Res, ysRes] = await Promise.allSettled([
+    fetch(`https://news.google.com/rss/search?q=${qPrimary}&hl=en-IN&gl=IN&ceid=IN:en`, {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0 (local ecosystem aggregator)' },
       signal: AbortSignal.timeout(5000),
-    });
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch(`https://news.google.com/rss/search?q=${qRecent}&hl=en-IN&gl=IN&ceid=IN:en`, {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0 (local ecosystem aggregator)' },
+      signal: AbortSignal.timeout(5000),
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch('https://inc42.com/feed/', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0' },
+      signal: AbortSignal.timeout(5000),
+    }).then((r) => (r.ok ? r.text() : '')),
+    fetch('https://yourstory.com/feed', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'VizagStartupMap-NewsEngine/2.0' },
+      signal: AbortSignal.timeout(5000),
+    }).then((r) => (r.ok ? r.text() : '')),
+  ]);
 
-    if (res.ok) {
-      const xml = await res.text();
-      const itemBlocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+  const parseGnResult = (res: PromiseSettledResult<string>, prefix: string) => {
+    if (res.status !== 'fulfilled' || !res.value) return;
+    for (const [i, item] of parseRssItemsXml(res.value, 'Vizag Bureau', 25).entries()) {
+      addVizagArticle({
+        id: `${prefix}-${i}-${Date.now().toString(36)}`,
+        title: item.title,
+        url: item.link,
+        link: item.link,
+        source_name: item.sourceName,
+        source: item.sourceName,
+        published_at: item.pubDate,
+        pubDate: formatNewsTimeAgo(item.pubDate),
+        matched_keyword: detectVizagCategory(item.title),
+        region: 'vizag',
+      });
+    }
+  };
 
-      for (let i = 0; i < Math.min(itemBlocks.length, 30); i++) {
-        const raw = itemBlocks[i];
-        const rawTitle = raw.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
-        const rawLink =
-          raw.match(/<link>([\s\S]*?)<\/link>/)?.[1] ||
-          raw.match(/href="([^"]+)"/)?.[1] ||
-          '#';
-        const rawPubDate =
-          raw.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ||
-          new Date().toISOString();
-        const rawSource =
-          raw.match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1] ||
-          'Vizag Bureau';
+  parseGnResult(gnPrimaryRes, 'gn-vizag');
+  parseGnResult(gnRecentRes, 'gn-ap');
 
-        const sourceName = decodeHtmlEntities(rawSource);
-        let title = decodeHtmlEntities(rawTitle);
-
-        if (sourceName && title.endsWith(` - ${sourceName}`)) {
-          title = title.slice(0, -(sourceName.length + 3)).trim();
-        }
-
-        const normalizedKey = title.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (seenTitles.has(normalizedKey)) continue;
-        seenTitles.add(normalizedKey);
-
-        const publishedAt = new Date(rawPubDate).toISOString();
-        const category = detectVizagCategory(title);
-
-        articles.push({
-          id: `gn-vizag-${i}-${Date.now().toString(36)}`,
-          title,
-          url: rawLink.trim(),
-          link: rawLink.trim(),
-          source_name: sourceName,
-          source: sourceName,
-          published_at: publishedAt,
-          pubDate: formatNewsTimeAgo(publishedAt),
-          matched_keyword: category,
+  // Check Inc42 & YourStory for any Vizag / Andhra Pradesh articles
+  const checkIndiaFeed = (res: PromiseSettledResult<string>, sourceLabel: string, prefix: string) => {
+    if (res.status !== 'fulfilled' || !res.value) return;
+    for (const [i, item] of parseRssItemsXml(res.value, sourceLabel, 20).entries()) {
+      const hay = `${item.title} ${item.description}`.toLowerCase();
+      if (
+        hay.includes('visakhapatnam') ||
+        hay.includes('vizag') ||
+        hay.includes('andhra pradesh') ||
+        hay.includes('rushikonda') ||
+        hay.includes('amtz')
+      ) {
+        addVizagArticle({
+          id: `${prefix}-${i}-${Date.now().toString(36)}`,
+          title: item.title,
+          url: item.link,
+          link: item.link,
+          source_name: sourceLabel,
+          source: sourceLabel,
+          published_at: item.pubDate,
+          pubDate: formatNewsTimeAgo(item.pubDate),
+          matched_keyword: detectVizagCategory(item.title),
           region: 'vizag',
         });
       }
     }
-  } catch (err) {
-    console.warn('[techNews] Google News Vizag RSS fetch failed:', err);
-  }
+  };
 
-  // 2. Add verified local milestone articles (Spotmies, a-Hub, GreenJams, AquaExchange, etc.)
-  const milestones = getVerifiedVizagMilestones();
-  for (const m of milestones) {
-    const key = m.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (!seenTitles.has(key)) {
-      seenTitles.add(key);
-      articles.push(m);
+  checkIndiaFeed(inc42Res, 'Inc42', 'inc42-ap');
+  checkIndiaFeed(ysRes, 'YourStory', 'ys-ap');
+
+  // Append verified ecosystem milestones only as historical context if live stories are sparse
+  if (articles.length < 8) {
+    for (const m of getVerifiedVizagMilestones()) {
+      addVizagArticle(m);
     }
   }
 
-  // 3. Sort newest first
+  // Sort newest first
   articles.sort((a, b) => {
     const timeA = new Date(a.published_at || 0).getTime();
     const timeB = new Date(b.published_at || 0).getTime();

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useCallback } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing } from '@/types';
-import { MAP_CONFIG } from '@/config/map';
+import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
 import { FEATURES } from '@/config/features';
 import { getOriginalLogoUrl, extractCleanDomain } from '@/lib/logos';
 
@@ -373,6 +373,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const landmarkMarkersRef = useRef<Marker[]>([]);
+  const fallbackAppliedRef = useRef(false);
 
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
@@ -452,15 +453,46 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     // Navigation controls (+ and - square buttons)
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
 
+    const applyRasterFallback = () => {
+      if (fallbackAppliedRef.current) return;
+      fallbackAppliedRef.current = true;
+      try {
+        map.setStyle(RASTER_FALLBACK_STYLE);
+      } catch (err) {
+        console.warn('Map fallback style error:', err);
+      }
+    };
+
+    let tileErrorCount = 0;
     map.on('error', (e) => {
+      const errObj = e?.error as { status?: number; message?: string } | undefined;
+      const status = errObj?.status;
+      const msg = errObj?.message || '';
       if (process.env.NODE_ENV === 'development') {
-        console.warn('MapLibre notice:', e.error?.message || e);
+        console.warn('MapLibre notice:', msg || e);
+      }
+      // If style JSON fails or vector tiles consistently return 404/403/5xx, switch to raster fallback
+      if (status === 404 || status === 403 || (status && status >= 500) || msg.includes('style')) {
+        tileErrorCount += 1;
+        if (tileErrorCount >= 2 || msg.includes('style')) {
+          applyRasterFallback();
+        }
       }
     });
 
+    // Safety net: if map style has not loaded after 6 seconds, switch to reliable raster tiles
+    const styleLoadTimeout = setTimeout(() => {
+      if (!map.isStyleLoaded() && !fallbackAppliedRef.current) {
+        applyRasterFallback();
+      }
+    }, 6000);
+
+    let landmarksInitialized = false;
     const handleLoaded = () => {
-      // Add Landmark Doodles
-      if (FEATURES.landmarkDoodles && MAP_CONFIG.landmarks) {
+      clearTimeout(styleLoadTimeout);
+      // Add Landmark Doodles once
+      if (!landmarksInitialized && FEATURES.landmarkDoodles && MAP_CONFIG.landmarks) {
+        landmarksInitialized = true;
         MAP_CONFIG.landmarks.forEach((lm) => {
           const el = buildLandmarkEl(lm.name, lm.icon);
           const marker = new Marker({ element: el, anchor: 'bottom' })
@@ -479,6 +511,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     } else {
       map.on('load', handleLoaded);
     }
+    map.on('style.load', handleLoaded);
 
     // Re-cluster on zoom change and update landmarks
     map.on('zoomend', () => {
@@ -494,6 +527,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     });
 
     return () => {
+      clearTimeout(styleLoadTimeout);
       clearMarkers();
       landmarkMarkersRef.current.forEach((m) => m.remove());
       landmarkMarkersRef.current = [];

@@ -6,15 +6,15 @@
     "protomaps": {
       "type": "vector",
       "tiles": [
-        "https://tiles.basemaps.cartocdn.com/v/20261001-03/vectortiles/carto.streets/v2/{z}/{x}/{y}.mvt"
+        "https://tiles.basemaps.cartocdn.com/v/20261118-01/vectortiles/carto.streets/v2/{z}/{x}/{y}.mvt"
       ],
       "minzoom": 0,
       "maxzoom": 15,
       "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors &copy; <a href=\"https://carto.com/about-carto/\">CARTO</a>"
     }
   },
-  "sprite": "https://tiles.basemaps.cartocdn.com/v/20261001-03/gl/voyager-gl-style/sprite",
-  "glyphs": "https://tiles.basemaps.cartocdn.com/v/20261001-03/fonts/{fontstack}/{range}.pbf",
+  "sprite": "https://tiles.basemaps.cartocdn.com/v/20261118-01/gl/voyager-gl-style/sprite",
+  "glyphs": "https://tiles.basemaps.cartocdn.com/v/20261118-01/fonts/{fontstack}/{range}.pbf",
   "layers": [
     {
       "id": "background",

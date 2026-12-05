@@ -5,7 +5,6 @@ import { NewsItem } from '@/types';
 import {
   Search,
   ExternalLink,
-  Sparkles,
   Radio,
   Clock,
   X,
@@ -13,7 +12,7 @@ import {
   Building2,
   Waves,
   Newspaper,
-  Flame,
+  RefreshCw,
 } from 'lucide-react';
 
 interface NewsDirectoryClientProps {
@@ -21,6 +20,7 @@ interface NewsDirectoryClientProps {
   worldNews?: NewsItem[];
   // Backwards compatibility if initialNews is passed
   initialNews?: NewsItem[];
+  lastUpdatedIso?: string;
 }
 
 const WORLD_CATEGORIES = [
@@ -49,14 +49,38 @@ export function NewsDirectoryClient({
   vizagNews = [],
   worldNews = [],
   initialNews = [],
+  lastUpdatedIso,
 }: NewsDirectoryClientProps) {
-  // Support both dual-source props and single initialNews prop
-  const resolvedWorldNews = worldNews.length > 0 ? worldNews : initialNews;
-  const resolvedVizagNews = vizagNews;
+  const [liveVizagNews, setLiveVizagNews] = useState<NewsItem[]>(vizagNews);
+  const [liveWorldNews, setLiveWorldNews] = useState<NewsItem[]>(
+    worldNews.length > 0 ? worldNews : initialNews
+  );
+  const [syncedAt, setSyncedAt] = useState<string>(lastUpdatedIso || new Date().toISOString());
+  const [refreshing, setRefreshing] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'vizag' | 'world' | 'all'>('vizag');
+  const resolvedWorldNews = liveWorldNews;
+  const resolvedVizagNews = liveVizagNews;
+
+  const [activeTab, setActiveTab] = useState<'vizag' | 'world' | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
+
+  const handleRefresh = async () => {
+    try {
+      setRefreshing(true);
+      const res = await fetch('/api/news?fresh=1', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.vizagNews)) setLiveVizagNews(data.vizagNews);
+        if (Array.isArray(data.worldNews)) setLiveWorldNews(data.worldNews);
+        if (data.updated_at) setSyncedAt(data.updated_at);
+      }
+    } catch {
+      // Keep existing articles on network error
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // Switch tabs and reset category filter
   const handleTabChange = (tab: 'vizag' | 'world' | 'all') => {
@@ -81,7 +105,7 @@ export function NewsDirectoryClient({
   const availableCategories = useMemo(() => {
     if (activeTab === 'vizag') return VIZAG_CATEGORIES;
     if (activeTab === 'world') return WORLD_CATEGORIES;
-    return ['ALL', 'AI & LLMS', 'SOFTWARE DEV', 'MEDTECH', 'AGRITECH', 'CLOUD & INFRA', 'INCUBATOR'];
+    return ['ALL', 'STARTUPS & VC', 'AI & LLMS', 'AI & INFRA', 'SOFTWARE DEV', 'MEDTECH', 'CLOUD & INFRA', 'CYBERSECURITY'];
   }, [activeTab]);
 
   // Filtered news items
@@ -113,6 +137,29 @@ export function NewsDirectoryClient({
       {/* ── Top Level View Switcher Tabs ── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-1.5 bg-white/70 backdrop-blur-md border border-[#3A0F34]/15 rounded-2xl shadow-xs">
         <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+          {/* All Daily Dispatches Tab */}
+          <button
+            type="button"
+            onClick={() => handleTabChange('all')}
+            className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-display font-extrabold text-xs tracking-wider uppercase transition-all cursor-pointer ${
+              activeTab === 'all'
+                ? 'bg-[#3A0F34] text-[#EAAA00] shadow-sm'
+                : 'text-[#3A0F34]/70 hover:text-[#3A0F34] hover:bg-white/60'
+            }`}
+          >
+            <Newspaper className="w-3.5 h-3.5 text-emerald-500" />
+            <span>Daily Feed</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-sans font-bold ${
+                activeTab === 'all'
+                  ? 'bg-[#EAAA00]/20 text-[#EAAA00]'
+                  : 'bg-[#3A0F34]/10 text-[#3A0F34]'
+              }`}
+            >
+              {resolvedVizagNews.length + resolvedWorldNews.length}
+            </span>
+          </button>
+
           {/* Vizag Startups Tab */}
           <button
             type="button"
@@ -124,7 +171,7 @@ export function NewsDirectoryClient({
             }`}
           >
             <Waves className="w-3.5 h-3.5 text-[#EAAA00]" />
-            <span>Vizag Startups</span>
+            <span>Vizag &amp; AP</span>
             <span
               className={`text-[10px] px-1.5 py-0.2 rounded-full font-sans font-bold ${
                 activeTab === 'vizag'
@@ -147,7 +194,7 @@ export function NewsDirectoryClient({
             }`}
           >
             <Globe2 className="w-3.5 h-3.5 text-sky-400" />
-            <span>World Tech</span>
+            <span>Tech &amp; India</span>
             <span
               className={`text-[10px] px-1.5 py-0.2 rounded-full font-sans font-bold ${
                 activeTab === 'world'
@@ -158,26 +205,30 @@ export function NewsDirectoryClient({
               {resolvedWorldNews.length}
             </span>
           </button>
-
-          {/* All Dispatches Tab */}
-          <button
-            type="button"
-            onClick={() => handleTabChange('all')}
-            className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-display font-extrabold text-xs tracking-wider uppercase transition-all cursor-pointer ${
-              activeTab === 'all'
-                ? 'bg-[#3A0F34] text-[#EAAA00] shadow-sm'
-                : 'text-[#3A0F34]/70 hover:text-[#3A0F34] hover:bg-white/60'
-            }`}
-          >
-            <Newspaper className="w-3.5 h-3.5 text-emerald-500" />
-            <span>All News</span>
-          </button>
         </div>
 
-        {/* Live Status Pill */}
-        <div className="flex items-center justify-center sm:justify-end gap-2 px-3 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/90 rounded-xl border border-emerald-300/60">
-          <Radio className="w-3 h-3 text-emerald-600 animate-pulse" />
-          <span>Updated Hourly</span>
+        {/* Live Status & Refresh Pill */}
+        <div className="flex items-center justify-center sm:justify-end gap-2">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100/90 rounded-xl border border-emerald-300/60">
+            <Radio className="w-3 h-3 text-emerald-600 animate-pulse" />
+            <span>
+              Live ·{' '}
+              {new Date(syncedAt).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+              })}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-[#3A0F34] bg-white hover:bg-[#EAAA00]/20 rounded-xl border border-[#3A0F34]/20 transition-colors cursor-pointer disabled:opacity-50"
+            title="Fetch latest daily headlines"
+          >
+            <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>{refreshing ? 'Syncing' : 'Refresh'}</span>
+          </button>
         </div>
       </div>
 

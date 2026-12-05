@@ -1,27 +1,42 @@
-import { NextResponse } from 'next/server';
-import { fetchWorldTechNews } from '@/lib/news/techNews';
+import { NextRequest, NextResponse } from 'next/server';
+import { fetchWorldTechNews, fetchVizagStartupNews } from '@/lib/news/techNews';
 
-export const revalidate = 3600; // 1-hour cache
+export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const news = await fetchWorldTechNews();
+    const fresh = req.nextUrl.searchParams.get('fresh') === '1';
+    const [vizagNews, worldNews] = await Promise.all([
+      fetchVizagStartupNews(),
+      fetchWorldTechNews(),
+    ]);
+
+    const mergedNews = [...vizagNews, ...worldNews].sort((a, b) => {
+      const timeA = new Date(a.published_at || 0).getTime();
+      const timeB = new Date(b.published_at || 0).getTime();
+      return timeB - timeA;
+    });
+
     return NextResponse.json(
       {
-        news,
-        count: news.length,
+        news: mergedNews,
+        vizagNews,
+        worldNews,
+        count: mergedNews.length,
         updated_at: new Date().toISOString(),
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+          'Cache-Control': fresh
+            ? 'no-store'
+            : 'public, s-maxage=900, stale-while-revalidate=1800',
         },
       }
     );
   } catch (error) {
     console.error('API /news error:', error);
     return NextResponse.json(
-      { news: [], error: 'Failed to fetch world tech news' },
+      { news: [], vizagNews: [], worldNews: [], error: 'Failed to fetch live news' },
       { status: 500 }
     );
   }

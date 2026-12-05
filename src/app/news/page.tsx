@@ -12,13 +12,14 @@ export const metadata: Metadata = {
     'Real-time news coverage: dedicated Visakhapatnam startup ecosystem milestones alongside live hourly world technology and software engineering reporting.',
 };
 
-export const revalidate = 3600; // Hourly cache
+export const dynamic = 'force-dynamic';
 
 export default async function NewsPage() {
   const [vizagNews, worldNews] = await Promise.all([
     fetchVizagStartupNews(),
     fetchWorldTechNews(),
   ]);
+  const lastUpdatedIso = new Date().toISOString();
 
   return (
     <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34] flex flex-col font-sans relative selection:bg-[#3A0F34] selection:text-[#EAAA00]">
@@ -38,11 +39,15 @@ export default async function NewsPage() {
             </h1>
 
             <p className="font-sans text-sm sm:text-base text-[#3A0F34]/80 mt-2 max-w-2xl leading-relaxed">
-              Real-time updates covering Visakhapatnam&apos;s startups, incubators, and medical technology clusters, alongside hourly global reporting on AI, cloud, and modern software development.
+              Live daily updates covering Visakhapatnam &amp; Andhra Pradesh startups alongside Indian startup funding, AI, cloud, and global software engineering reporting.
             </p>
           </div>
 
-          <NewsDirectoryClient vizagNews={vizagNews} worldNews={worldNews} />
+          <NewsDirectoryClient
+            vizagNews={vizagNews}
+            worldNews={worldNews}
+            lastUpdatedIso={lastUpdatedIso}
+          />
         </div>
       </main>
 

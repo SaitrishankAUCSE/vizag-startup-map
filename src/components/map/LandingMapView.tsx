@@ -174,14 +174,16 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
     });
   }, []);
 
-  // Format "Data updated X minutes ago"
+  // Format "Data updated X minutes/hours/days ago"
   const minutesAgo = (() => {
     if (!initialStats?.last_updated_at) return null;
     const diffMs = Date.now() - new Date(initialStats.last_updated_at).getTime();
     const mins = Math.max(1, Math.floor(diffMs / 60000));
     if (mins < 60) return `${mins}m ago`;
     const hours = Math.floor(mins / 60);
-    return `${hours}h ago`;
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
   })();
 
   return (

@@ -35,7 +35,10 @@ const db = getFirestore();
 const FEEDS = [
   { name: 'YourStory', url: 'https://yourstory.com/feed' },
   { name: 'Inc42', url: 'https://inc42.com/feed/' },
-  { name: 'Entrackr', url: 'https://entrackr.com/feed/' },
+  {
+    name: 'Google News Vizag',
+    url: 'https://news.google.com/rss/search?q=Visakhapatnam+startup+OR+Vizag+IT+tech+OR+Andhra+Pradesh+startup&hl=en-IN&gl=IN&ceid=IN:en',
+  },
 ];
 
 const BASE_KEYWORDS = ['visakhapatnam', 'vizag', 'andhra pradesh'];
