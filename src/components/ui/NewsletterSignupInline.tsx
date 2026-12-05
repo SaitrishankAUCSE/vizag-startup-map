@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Mail, CheckCircle2, AlertCircle } from 'lucide-react';
-import { COPY } from '@/content/copy';
 
 interface NewsletterSignupInlineProps {
   variant?: 'light' | 'dark' | 'compact';
@@ -13,6 +13,7 @@ export function NewsletterSignupInline({
   variant = 'light',
   className = '',
 }: NewsletterSignupInlineProps) {
+  const t = useTranslations('newsletter');
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(true);
   const [websiteHp, setWebsiteHp] = useState('');
@@ -40,7 +41,7 @@ export function NewsletterSignupInline({
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Could not subscribe right now.');
       }
-      setStatusMsg({ type: 'success', text: data.message || COPY.newsletter.successConfirm });
+      setStatusMsg({ type: 'success', text: data.message || t('successConfirm') });
       setEmail('');
     } catch (err: unknown) {
       setStatusMsg({
@@ -66,7 +67,7 @@ export function NewsletterSignupInline({
         <div>
           <div className="flex items-center gap-1.5 font-display font-bold text-sm sm:text-base">
             <Mail className="w-4 h-4 shrink-0" />
-            <span>{COPY.newsletter.title}</span>
+            <span>{t('title')}</span>
           </div>
           {variant !== 'compact' && (
             <p
@@ -74,7 +75,7 @@ export function NewsletterSignupInline({
                 isDark ? 'text-[#DDE3E8]/75' : 'text-[#3A0F34]/75'
               }`}
             >
-              {COPY.newsletter.subtitle}
+              {t('subtitle')}
             </p>
           )}
         </div>
@@ -98,7 +99,7 @@ export function NewsletterSignupInline({
             aria-label="Email address for Vizag Startup Weekly"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={COPY.newsletter.placeholder}
+            placeholder={t('placeholder')}
             className={`flex-1 min-h-[44px] rounded-xl px-3.5 text-xs font-medium border focus:outline-none focus:ring-2 ${
               isDark
                 ? 'bg-[#DDE3E8] text-[#3A0F34] border-transparent focus:ring-[#EAAA00]'
@@ -114,7 +115,7 @@ export function NewsletterSignupInline({
                 : 'bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34]'
             }`}
           >
-            {loading ? 'Sending...' : COPY.newsletter.cta}
+            {loading ? t('subscribing') : t('cta')}
           </button>
         </div>
 
@@ -126,7 +127,7 @@ export function NewsletterSignupInline({
             className="w-4 h-4 rounded accent-[#3A0F34]"
           />
           <span className={isDark ? 'text-[#DDE3E8]/80' : 'text-[#3A0F34]/75'}>
-            {COPY.newsletter.consentText}
+            {t('consentText')}
           </span>
         </label>
 

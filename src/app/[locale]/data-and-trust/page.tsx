@@ -1,5 +1,6 @@
 import React from 'react';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DataAndTrustPage() {
+  const t = await getTranslations('dataAndTrust');
+  const tc = await getTranslations('common');
   const [listings, jobs, stats] = await Promise.all([
     getListings(),
     getJobs(),
@@ -61,22 +64,22 @@ export default async function DataAndTrustPage() {
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#3A0F34]/75 hover:text-[#3A0F34] transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Map</span>
+            <span>{tc('backToMap')}</span>
           </Link>
 
           {/* Hero */}
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.2em] text-[#3A0F34]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{COPY.dataAndTrust.eyebrow}</span>
+              <span>{t('eyebrow')}</span>
             </div>
 
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-tight text-[#3A0F34]">
-              {COPY.dataAndTrust.title}
+              {t('title')}
             </h1>
 
             <p className="text-sm sm:text-base text-[#3A0F34]/80 max-w-2xl leading-relaxed">
-              {COPY.dataAndTrust.subtitle}
+              {t('subtitle')}
             </p>
           </div>
 

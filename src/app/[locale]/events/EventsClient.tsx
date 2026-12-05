@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 import { EventItem, EventType } from '@/types';
 import { AREAS } from '@/config/constants';
 import { COPY } from '@/content/copy';
@@ -35,6 +36,7 @@ const EVENT_TYPE_LABELS: Record<EventType, string> = {
 };
 
 export function EventsClient({ initialEvents }: EventsClientProps) {
+  const te = useTranslations('events');
   const [scopeTab, setScopeTab] = useState<'upcoming' | 'archive'>('upcoming');
   const [viewMode, setViewMode] = useState<'list' | 'month'>('list');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -164,13 +166,13 @@ export function EventsClient({ initialEvents }: EventsClientProps) {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.2em] text-[#3A0F34]">
             <Calendar className="w-3.5 h-3.5" />
-            <span>{COPY.events.eyebrow}</span>
+            <span>{te('eyebrow')}</span>
           </div>
           <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-tight text-[#3A0F34]">
-            {COPY.events.title}
+            {te('title')}
           </h1>
           <p className="text-sm sm:text-base text-[#3A0F34]/80 max-w-2xl leading-relaxed">
-            {COPY.events.subtitle}
+            {te('subtitle')}
           </p>
         </div>
 
@@ -184,7 +186,7 @@ export function EventsClient({ initialEvents }: EventsClientProps) {
           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0 shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>{COPY.events.submitButton}</span>
+          <span>{te('submitButton')}</span>
         </button>
       </div>
 
@@ -343,7 +345,7 @@ export function EventsClient({ initialEvents }: EventsClientProps) {
         <div className="bg-white/80 border border-[#3A0F34]/15 rounded-2xl p-10 text-center space-y-4">
           <Calendar className="w-8 h-8 text-[#3A0F34]/60 mx-auto" />
           <p className="font-display font-bold text-lg text-[#3A0F34]">
-            {scopeTab === 'upcoming' ? COPY.events.emptyUpcoming : COPY.events.emptyArchive}
+            {scopeTab === 'upcoming' ? te('emptyUpcoming') : te('emptyArchive')}
           </p>
           <button
             type="button"

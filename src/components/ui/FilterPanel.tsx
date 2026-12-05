@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { X, Filter, Check } from 'lucide-react';
 import { FilterState } from '@/types';
 import { AREAS, STAGES, SECTORS } from '@/config/constants';
@@ -52,6 +53,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   onClearAll,
   totalResults,
 }) => {
+  const t = useTranslations('filters');
+  const tc = useTranslations('common');
   const types = ['startup', 'investor', 'incubator', 'campus', 'coworking'];
   const typeLabels: Record<string, string> = {
     startup: 'Startups',
@@ -132,28 +135,28 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           </Section>
 
           {/* Map Layers */}
-          <Section title="Map Layers">
+          <Section title={t('mapLayers')}>
             <Chip
-              label="Show events"
+              label={t('showEvents')}
               active={Boolean(filters.showEvents)}
               onClick={() => onFilterChange({ showEvents: !filters.showEvents })}
             />
           </Section>
 
           {/* Job Role Filters */}
-          <Section title="Role Filters">
+          <Section title={t('roleFilters')}>
             <Chip
-              label="Freshers"
+              label={t('freshers')}
               active={Boolean(filters.fresherOnly)}
               onClick={() => onFilterChange({ fresherOnly: !filters.fresherOnly })}
             />
             <Chip
-              label="Internships"
+              label={t('internships')}
               active={Boolean(filters.internshipOnly)}
               onClick={() => onFilterChange({ internshipOnly: !filters.internshipOnly })}
             />
             <Chip
-              label="Remote"
+              label={t('remote')}
               active={Boolean(filters.remoteOnly)}
               onClick={() => onFilterChange({ remoteOnly: !filters.remoteOnly })}
             />
@@ -182,7 +185,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onClick={onClose}
             className="bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] rounded-xl px-4 py-2 text-xs font-display font-extrabold uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95"
           >
-            Show results
+            {t('showResults')}
           </button>
         </div>
       </div>

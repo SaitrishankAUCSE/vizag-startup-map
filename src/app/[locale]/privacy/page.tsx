@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { ArrowLeft, ShieldAlert, Lock } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
     'Privacy Policy and data protection practices for visitors, founders, and subscribers of Vizag Startup Map.',
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const tLegal = await getTranslations('legal');
+  const tCommon = await getTranslations('common');
   const contactEmail = process.env.CONTACT_EMAIL || null;
   const analyticsProvider = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER || 'none';
 
@@ -29,14 +32,14 @@ export default function PrivacyPage() {
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#3A0F34]/75 hover:text-[#3A0F34]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Map</span>
+            <span>{tCommon('backToMap')}</span>
           </Link>
 
           {/* Draft Legal Notice */}
           <div className="p-4 bg-[#EAAA00]/25 border border-[#3A0F34]/20 rounded-xl text-[#3A0F34] text-xs flex items-start gap-3">
             <ShieldAlert className="w-4 h-4 text-[#3A0F34] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">Draft: review with a lawyer before launch.</span>{' '}
+              <span className="font-bold">{tLegal('draftNotice')}</span>{' '}
               This policy summarizes our DPDP-aligned data practices for Vizag Startup Map.
             </div>
           </div>
@@ -48,7 +51,7 @@ export default function PrivacyPage() {
                 <span>Data Protection</span>
               </div>
               <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3A0F34] tracking-tight">
-                Privacy Policy
+                {tLegal('privacyTitle')}
               </h1>
               <p className="text-xs text-[#3A0F34]/65 mt-1">
                 Visakhapatnam, Andhra Pradesh, India ·{' '}

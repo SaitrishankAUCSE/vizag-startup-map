@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 import { Logo } from '@/components/ui/Logo';
-import { Menu, Search, X } from 'lucide-react';
-import { COPY } from '@/content/copy';
-import { LiquidNavbar } from '@/components/ui/liquid-glass-navbar';
+import { Menu, Search, X, ChevronDown } from 'lucide-react';
+import { LiquidNavbar, VizagNavIcons } from '@/components/ui/liquid-glass-navbar';
 import { CartoonButton } from '@/components/ui/cartoon-button';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -18,51 +19,95 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   onSearchClick,
-  onExploreClick,
-  onGridClick,
-  onJobsClick,
   className = '',
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const t = useTranslations('nav');
+
+  const navItems = [
+    { label: t('map'), href: '/', icon: VizagNavIcons.map, fx: 'spin' as const },
+    { label: t('grid'), href: '/grid', icon: VizagNavIcons.grid, fx: 'pop' as const },
+    { label: t('jobs'), href: '/jobs', icon: VizagNavIcons.jobs, fx: 'drop' as const },
+    { label: t('events'), href: '/events', icon: VizagNavIcons.about, fx: 'glow' as const },
+    { label: t('news'), href: '/news', icon: VizagNavIcons.news, fx: 'wave' as const },
+  ];
 
   return (
     <header
       className={`w-full h-14 bg-[#DDE3E8]/95 backdrop-blur-md border-b border-[#3A0F34]/[0.14] px-4 lg:px-7 flex items-center justify-between select-none z-30 shrink-0 ${className}`}
     >
-      {/* Left: Tiny hamburger icon + Logo + Creator Attribution */}
-      <div className="flex items-center gap-3.5">
+      {/* Left: Hamburger + Logo + Creator Attribution */}
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label="Toggle navigation menu"
-          className="p-1.5 rounded-sm hover:bg-[#3A0F34]/[0.08] text-[#3A0F34] cursor-pointer lg:hidden"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-sm hover:bg-[#3A0F34]/[0.08] text-[#3A0F34] cursor-pointer lg:hidden"
         >
-          {mobileMenuOpen ? (
-            <X className="w-5 h-5" />
-          ) : (
-            <Menu className="w-5 h-5" />
-          )}
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
 
         <Logo variant="dark" size="sm" />
 
-        {/* Creator Attribution */}
-        <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#3A0F34]/20 text-[11px] text-[#3A0F34]/70">
-          <span>Developed by</span>
+        <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#3A0F34]/20 text-[11px] text-[#3A0F34]/70">
+          <span>{t('developedBy')}</span>
           <Link
             href="/about"
-            className="font-display font-extrabold text-[#3A0F34] hover:text-[#EAAA00] transition-colors flex items-center gap-1 group"
+            className="font-display font-extrabold text-[#3A0F34] hover:opacity-75 transition-opacity flex items-center gap-1"
             title="Conceived & developed by Venkata Sai Trishank Kamma (AU CSE)"
           >
-            <span className="group-hover:underline">Venkata Sai Trishank Kamma</span>
-            <span className="text-[9px] px-1.5 py-0.2 bg-[#3A0F34] text-[#EAAA00] rounded-full font-bold">AU CSE</span>
+            <span>Venkata Sai Trishank Kamma</span>
           </Link>
         </div>
       </div>
 
-      {/* Right on Desktop: Tiny uppercase links, search icon, outlined button, login */}
-      <nav className="hidden lg:flex items-center gap-6">
-        <LiquidNavbar tone="silver" className="hidden lg:inline-flex" />
+      {/* Right on Desktop */}
+      <nav className="hidden lg:flex items-center gap-3" aria-label="Main navigation">
+        <LiquidNavbar items={navItems} tone="silver" className="hidden lg:inline-flex" />
+
+        {/* More Menu (Pricing, About, Data & Trust) */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            className="min-h-[38px] px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#3A0F34] hover:bg-[#3A0F34]/10 flex items-center gap-1 cursor-pointer"
+          >
+            <span>{t('more')}</span>
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+          {moreOpen && (
+            <div
+              className="absolute right-0 mt-2 w-48 rounded-2xl bg-[#DDE3E8] border border-[#3A0F34]/20 shadow-xl py-1.5 z-50"
+              onMouseLeave={() => setMoreOpen(false)}
+            >
+              <Link
+                href="/pricing"
+                onClick={() => setMoreOpen(false)}
+                className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
+              >
+                {t('pricing')}
+              </Link>
+              <Link
+                href="/about"
+                onClick={() => setMoreOpen(false)}
+                className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
+              >
+                {t('about')}
+              </Link>
+              <Link
+                href="/data-and-trust"
+                onClick={() => setMoreOpen(false)}
+                className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
+              >
+                {t('dataAndTrust')}
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <LanguageSwitcher />
 
         {onSearchClick && (
           <button
@@ -75,9 +120,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
 
-        {/* Tactile 3D Action Button: ADD YOUR STARTUP */}
         <CartoonButton
-          label={COPY.nav.addStartup}
+          label={t('addStartup')}
           variant="marigold"
           size="sm"
           href="/submit"
@@ -86,20 +130,10 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Actions Right */}
       <div className="flex lg:hidden items-center gap-2">
-        {onSearchClick && (
-          <button
-            type="button"
-            onClick={onSearchClick}
-            aria-label="Search directory"
-            className="p-2 text-[#3A0F34] cursor-pointer"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-        )}
-
+        <LanguageSwitcher />
         <Link
           href="/submit"
-          className="px-3 py-1 rounded-full border border-[#3A0F34] font-sans text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]"
+          className="min-h-[36px] flex items-center px-3 py-1 rounded-full border border-[#3A0F34] font-sans text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]"
         >
           ADD
         </Link>
@@ -107,82 +141,34 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="absolute top-14 left-0 w-full bg-[#DDE3E8] border-b border-[#3A0F34]/20 p-5 flex flex-col gap-4 shadow-xl z-50 lg:hidden">
-          <Link
-            href="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-left font-display font-bold text-sm tracking-wider text-[#3A0F34]"
-          >
-            MAP
-          </Link>
-          <Link
-            href="/grid"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-left font-display font-bold text-sm tracking-wider text-[#3A0F34]"
-          >
-            GRID
-          </Link>
-          <Link
-            href="/jobs"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-left font-display font-bold text-sm tracking-wider text-[#3A0F34]"
-          >
-            JOBS
-          </Link>
-          <Link
-            href="/news"
-            onClick={() => setMobileMenuOpen(false)}
-            className="font-display font-bold text-sm tracking-wider text-[#3A0F34]"
-          >
-            NEWS
-          </Link>
-          <Link
-            href="/about"
-            onClick={() => setMobileMenuOpen(false)}
-            className="font-display font-bold text-sm tracking-wider text-[#3A0F34]"
-          >
-            ABOUT
-          </Link>
+        <div className="absolute top-14 left-0 w-full bg-[#DDE3E8] border-b border-[#3A0F34]/20 p-5 flex flex-col gap-2 shadow-xl z-50 lg:hidden">
+          {[
+            { href: '/', label: t('map') },
+            { href: '/grid', label: t('grid') },
+            { href: '/jobs', label: t('jobs') },
+            { href: '/events', label: t('events') },
+            { href: '/news', label: t('news') },
+            { href: '/pricing', label: t('pricing') },
+            { href: '/about', label: t('about') },
+            { href: '/data-and-trust', label: t('dataAndTrust') },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="min-h-[44px] flex items-center font-display font-bold text-sm tracking-wider text-[#3A0F34] uppercase"
+            >
+              {item.label}
+            </Link>
+          ))}
           <div className="pt-2 border-t border-[#3A0F34]/15 flex flex-col gap-3">
             <Link
               href="/submit"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2.5 rounded-full bg-[#EAAA00] text-[#3A0F34] font-bold text-xs uppercase tracking-wider"
+              className="w-full min-h-[44px] flex items-center justify-center rounded-full bg-[#EAAA00] text-[#3A0F34] font-bold text-xs uppercase tracking-wider"
             >
-              ADD YOUR STARTUP
+              {t('addStartup')}
             </Link>
-
-            {/* Developer Attribution Card */}
-            <div className="mt-2 p-3.5 rounded-2xl bg-[#3A0F34]/6 border border-[#3A0F34]/15 space-y-1 text-center">
-              <div className="text-[9px] font-extrabold uppercase tracking-widest text-[#3A0F34]/60">
-                Platform Architect &amp; Developer
-              </div>
-              <div className="font-display font-extrabold text-xs text-[#3A0F34]">
-                Venkata Sai Trishank Kamma
-              </div>
-              <div className="text-[10px] text-[#3A0F34]/70">
-                AU College of Engineering · Vizag
-              </div>
-              <div className="flex items-center justify-center gap-3 pt-1 text-[10px] font-bold">
-                <a
-                  href="https://linkedin.com/in/saitrishank"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#0077B5] hover:underline"
-                >
-                  LinkedIn ↗
-                </a>
-                <span className="text-zinc-300">·</span>
-                <a
-                  href="https://github.com/SaitrishankAUCSE"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#3A0F34] hover:underline"
-                >
-                  GitHub ↗
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       )}

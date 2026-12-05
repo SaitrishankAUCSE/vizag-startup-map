@@ -1,46 +1,45 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 import { Logo } from '@/components/ui/Logo';
-import { COPY } from '@/content/copy';
 import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 
 export const Footer: React.FC = () => {
+  const t = useTranslations('footer');
+
+  const links = [
+    { label: t('events'), href: '/events' },
+    { label: t('about'), href: '/about' },
+    { label: t('dataAndTrust'), href: '/data-and-trust' },
+    { label: t('submit'), href: '/submit' },
+    { label: t('jobs'), href: '/jobs' },
+    { label: t('news'), href: '/news' },
+    { label: t('privacy'), href: '/privacy' },
+    { label: t('terms'), href: '/terms' },
+  ];
+
   return (
     <footer className="w-full bg-[#3A0F34] text-[#DDE3E8] border-t border-[#3A0F34]/40 py-12 px-6 lg:px-12 select-none">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-        {/* Brand & Wordmark (light variant) */}
         <div className="flex flex-col gap-2">
           <Logo variant="light" size="md" />
           <p className="font-sans text-xs text-[#DDE3E8]/70 tracking-wide mt-1">
-            {COPY.footer.madeIn}
+            {t('madeIn')}
           </p>
         </div>
 
-        {/* Editorial Navigation Links */}
-        <nav className="flex flex-wrap items-center gap-6 lg:gap-8">
-          {COPY.footer.links.map((link) => (
+        <nav className="flex flex-wrap items-center gap-5 lg:gap-7" aria-label="Footer navigation">
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#DDE3E8]/80 hover:text-[#EAAA00] transition-colors"
+              className="min-h-[44px] inline-flex items-center font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#DDE3E8]/85 hover:text-[#EAAA00] transition-colors"
             >
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/privacy"
-            className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#DDE3E8]/80 hover:text-[#EAAA00] transition-colors"
-          >
-            Privacy
-          </Link>
-          <Link
-            href="/terms"
-            className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#DDE3E8]/80 hover:text-[#EAAA00] transition-colors"
-          >
-            Terms
-          </Link>
         </nav>
       </div>
 
@@ -50,7 +49,7 @@ export const Footer: React.FC = () => {
 
       <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[#DDE3E8]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#DDE3E8]/60">
         <span>
-          &copy; {new Date().getFullYear()} Vizag Startup Map. Conceived & Developed by{' '}
+          &copy; {new Date().getFullYear()} Vizag Startup Map. Conceived &amp; Developed by{' '}
           <a
             href="https://linkedin.com/in/saitrishank"
             target="_blank"
@@ -60,7 +59,7 @@ export const Footer: React.FC = () => {
             Trishank Kamma
           </a>
         </span>
-        <span>Made with pride in Visakhapatnam · Map data &copy; OpenStreetMap</span>
+        <span>{t('attribution')}</span>
       </div>
     </footer>
   );
