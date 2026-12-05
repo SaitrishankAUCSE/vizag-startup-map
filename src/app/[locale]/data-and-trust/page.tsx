@@ -29,13 +29,38 @@ export const metadata: Metadata = {
 };
 
 export default async function DataAndTrustPage() {
-  const t = await getTranslations('dataAndTrust');
   const tc = await getTranslations('common');
-  const [listings, jobs, stats] = await Promise.all([
-    getListings(),
-    getJobs(),
-    getEcosystemStats(),
-  ]);
+  let listings: Awaited<ReturnType<typeof getListings>> = [];
+  let jobs: Awaited<ReturnType<typeof getJobs>> = [];
+  let stats: Awaited<ReturnType<typeof getEcosystemStats>> = {
+    total_startups: 0,
+    total_investors: 0,
+    total_incubators: 0,
+    total_campuses: 0,
+    total_coworking: 0,
+    companies_hiring: 0,
+    open_roles: 0,
+    jobs_posted_last_7_days: 0,
+    new_listings_last_30_days: 0,
+    last_updated_at: new Date().toISOString(),
+    startups: 0,
+    investors: 0,
+    incubators: 0,
+    campuses: 0,
+    coworking: 0,
+    jobs: 0,
+    total: 0,
+  };
+
+  try {
+    [listings, jobs, stats] = await Promise.all([
+      getListings(),
+      getJobs(),
+      getEcosystemStats(),
+    ]);
+  } catch {
+    // Fallback to empty defaults if Firestore is temporarily unreachable
+  }
 
   const verifiedCount = listings.filter((l) => l.is_verified).length;
   const totalApproved = listings.length;
@@ -71,15 +96,15 @@ export default async function DataAndTrustPage() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.2em] text-[#3A0F34]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{t('eyebrow')}</span>
+              <span>{COPY.dataAndTrust.eyebrow}</span>
             </div>
 
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-tight text-[#3A0F34]">
-              {t('title')}
+              {COPY.dataAndTrust.title}
             </h1>
 
             <p className="text-sm sm:text-base text-[#3A0F34]/80 max-w-2xl leading-relaxed">
-              {t('subtitle')}
+              {COPY.dataAndTrust.subtitle}
             </p>
           </div>
 

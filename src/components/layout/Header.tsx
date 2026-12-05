@@ -96,11 +96,11 @@ export const Header: React.FC<HeaderProps> = ({
                 </Link>
               )}
               <Link
-                href="/about"
+                href="/for-founders"
                 onClick={() => setMoreOpen(false)}
                 className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
               >
-                {t('about')}
+                For founders
               </Link>
               <Link
                 href="/data-and-trust"
@@ -130,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
           label={t('addStartup')}
           variant="marigold"
           size="sm"
-          href="/submit"
+          href="/add-startup"
         />
       </nav>
 
