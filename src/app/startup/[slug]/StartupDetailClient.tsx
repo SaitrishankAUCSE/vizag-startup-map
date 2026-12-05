@@ -20,6 +20,7 @@ import dynamic from 'next/dynamic';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
+import { ReportModal } from '@/components/ui/ReportModal';
 import { getOriginalLogoUrl } from '@/lib/logos';
 
 const MiniMap = dynamic(() => import('@/components/map/MiniMap').then((m) => m.MiniMap), {
@@ -33,7 +34,9 @@ interface StartupDetailClientProps {
 
 export function StartupDetailClient({ listing }: StartupDetailClientProps) {
   const [logoFailed, setLogoFailed] = useState(false);
+  const [reportKind, setReportKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
   const logoSrc = getOriginalLogoUrl(listing);
+  const verifiedDateStr = listing.verified_at || listing.last_verified_at;
 
   const initials = (listing.name || 'Startup')
     .split(/\s+/)
@@ -270,27 +273,45 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                 ) : (
                   <span>{listing.sources?.[0]?.source_type?.replace(/_/g, ' ') || 'Ecosystem verified'}</span>
                 )}
-                {listing.verified_at && (
-                  <span className="text-[11px] text-[#3A0F34]/50">
-                    · Verified on {new Date(listing.verified_at).toLocaleDateString('en-IN')}
+                {verifiedDateStr && (
+                  <span className="text-[11px] text-[#3A0F34]/65">
+                    · Last verified:{' '}
+                    {new Date(verifiedDateStr).toLocaleDateString('en-IN', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
                   </span>
                 )}
+                <span>·</span>
+                <Link href="/data-and-trust" className="underline hover:text-[#3A0F34] font-semibold">
+                  How we verify
+                </Link>
               </div>
 
-              <div className="flex items-center gap-3 text-[11px]">
+              <div className="flex items-center gap-3 text-[11px] flex-wrap">
                 <Link
-                  href={`/?startup=${listing.slug}`}
-                  className="hover:text-[#3A0F34] font-semibold text-[#3A0F34]/80"
+                  href={`/dashboard?claim=${listing.slug}`}
+                  className="hover:text-[#3A0F34] font-semibold underline text-[#3A0F34]"
                 >
-                  Report incorrect data
+                  Claim this listing
                 </Link>
                 <span>·</span>
-                <Link
-                  href={`/?startup=${listing.slug}`}
-                  className="text-red-700 hover:text-red-800 font-semibold"
+                <button
+                  type="button"
+                  onClick={() => setReportKind('incorrect_data')}
+                  className="hover:text-[#3A0F34] font-semibold text-[#3A0F34]/80 cursor-pointer"
                 >
-                  Remove listing
-                </Link>
+                  Report wrong data
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => setReportKind('remove_listing')}
+                  className="text-red-700 hover:text-red-800 font-semibold cursor-pointer"
+                >
+                  Remove my listing
+                </button>
               </div>
             </div>
           </div>
@@ -401,6 +422,14 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
       </main>
 
       <Footer />
+
+      {reportKind && (
+        <ReportModal
+          listing={listing}
+          initialKind={reportKind}
+          onClose={() => setReportKind(null)}
+        />
+      )}
     </div>
   );
 }

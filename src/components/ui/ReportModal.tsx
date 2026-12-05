@@ -18,6 +18,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const [kind, setKind] = useState<'incorrect_data' | 'remove_listing' | 'duplicate'>(initialKind);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [websiteHp, setWebsiteHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           kind,
           reporter_email: email,
           message,
+          website_hp: websiteHp,
         }),
       });
 
@@ -82,6 +84,15 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              value={websiteHp}
+              onChange={(e) => setWebsiteHp(e.target.value)}
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-2">
               {kind === 'remove_listing' ? (
                 <Trash2 className="w-5 h-5 text-red-600 shrink-0" />

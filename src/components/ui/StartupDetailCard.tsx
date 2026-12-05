@@ -250,13 +250,26 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           )}
 
-          {/* Verification date */}
-          {formattedVerifiedDate && (
-            <div className="text-[11px] text-[#3A0F34]/60 flex items-center gap-1.5">
-              <CheckCircle className="w-3 h-3 text-[#10B981]" />
-              <span>Last verified: {formattedVerifiedDate}</span>
-            </div>
-          )}
+          {/* Verification date & How we verify */}
+          <div className="text-[11px] text-[#3A0F34]/70 flex items-center justify-between gap-2 flex-wrap">
+            {formattedVerifiedDate ? (
+              <span className="flex items-center gap-1.5">
+                <CheckCircle className="w-3 h-3 text-[#10B981]" />
+                <span>Last verified: {formattedVerifiedDate}</span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5">
+                <CheckCircle className="w-3 h-3 text-[#3A0F34]/50" />
+                <span>Directory listing</span>
+              </span>
+            )}
+            <Link
+              href="/data-and-trust"
+              className="underline font-semibold text-[#3A0F34] hover:opacity-75"
+            >
+              How we verify
+            </Link>
+          </div>
 
           {/* Description */}
           {listing.one_liner ? (
@@ -556,24 +569,32 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </button>
           </div>
 
-          {/* Flag / Remove links */}
-          <div className="flex items-center justify-between text-[11px] text-[#3A0F34]/60 pt-3 border-t border-[#3A0F34]/10">
-            <button
-              type="button"
-              onClick={() => setReportModalKind('incorrect_data')}
-              className="hover:text-[#3A0F34] flex items-center gap-1 cursor-pointer"
+          {/* Claim / Report / Remove links */}
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#3A0F34]/70 pt-3 border-t border-[#3A0F34]/10">
+            <Link
+              href={`/dashboard?claim=${listing.slug}`}
+              className="hover:text-[#3A0F34] font-semibold underline"
             >
-              <Flag className="w-3 h-3" />
-              <span>Report data issue</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setReportModalKind('remove_listing')}
-              className="hover:text-red-700 flex items-center gap-1 cursor-pointer"
-            >
-              <Trash2 className="w-3 h-3" />
-              <span>Remove listing</span>
-            </button>
+              Claim this listing
+            </Link>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setReportModalKind('incorrect_data')}
+                className="hover:text-[#3A0F34] flex items-center gap-1 cursor-pointer min-h-[32px]"
+              >
+                <Flag className="w-3 h-3" />
+                <span>Report wrong data</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportModalKind('remove_listing')}
+                className="hover:text-red-700 flex items-center gap-1 cursor-pointer min-h-[32px]"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Remove my listing</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

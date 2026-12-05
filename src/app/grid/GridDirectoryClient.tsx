@@ -389,28 +389,46 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="pt-3 border-t border-[#3A0F34]/15 flex items-center justify-between gap-2">
-                  {listing.website ? (
-                    <a
-                      href={listing.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-bold text-[#3A0F34]/70 hover:text-[#3A0F34] flex items-center gap-1 transition-colors"
-                    >
-                      Website <ExternalLink className="w-3 h-3" />
-                    </a>
-                  ) : (
-                    <span className="text-[11px] text-[#3A0F34]/40 font-semibold">
-                      Vizag Ecosystem
+                <div className="pt-3 border-t border-[#3A0F34]/15 space-y-2">
+                  <div className="flex items-center justify-between text-[10px] text-[#3A0F34]/65">
+                    <span>
+                      {listing.is_verified && (listing.verified_at || listing.last_verified_at)
+                        ? `Last verified: ${new Date(
+                            (listing.verified_at || listing.last_verified_at)!
+                          ).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                        : 'Ecosystem listing'}
                     </span>
-                  )}
+                    <Link
+                      href="/data-and-trust"
+                      className="underline font-semibold hover:text-[#3A0F34]"
+                    >
+                      How we verify
+                    </Link>
+                  </div>
 
-                  <Link
-                    href={`/startup/${listing.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#3A0F34] hover:text-[#EAAA00] transition-colors"
-                  >
-                    Profile <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <div className="flex items-center justify-between gap-2">
+                    {listing.website ? (
+                      <a
+                        href={listing.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-[#3A0F34]/70 hover:text-[#3A0F34] flex items-center gap-1 transition-colors"
+                      >
+                        Website <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <span className="text-[11px] text-[#3A0F34]/40 font-semibold">
+                        Vizag Ecosystem
+                      </span>
+                    )}
+
+                    <Link
+                      href={`/startup/${listing.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#3A0F34] hover:text-[#EAAA00] transition-colors"
+                    >
+                      Profile <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );

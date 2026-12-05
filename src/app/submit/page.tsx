@@ -397,7 +397,10 @@ export default function SubmitPage() {
                 Submit your startup
               </h1>
               <p className="text-sm text-zinc-500 leading-relaxed">
-                Add your company to the Vizag Startup Map. Takes less than a minute. Free placement across the interactive map and directory.
+                Add your company to the Vizag Startup Map. Takes less than a minute. Free placement across the interactive map and directory.{' '}
+                <Link href="/data-and-trust" className="underline font-semibold text-[#3A0F34] hover:opacity-80">
+                  How we verify
+                </Link>
               </p>
             </div>
 
