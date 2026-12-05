@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { NewsItem } from '@/types';
+import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 import {
   Search,
   ExternalLink,
@@ -344,6 +345,9 @@ export function NewsDirectoryClient({
           Showing {activeTab === 'vizag' ? 'Vizag ecosystem' : activeTab === 'world' ? 'Global wire' : 'All articles'}
         </div>
       </div>
+
+      {/* ── Weekly Newsletter Card (non-blocking) ── */}
+      <NewsletterSignupInline variant="compact" />
 
       {/* ── News Articles Stream ── */}
       {filteredNews.length === 0 ? (

@@ -42,12 +42,15 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'queue' | 'leads' | 'quality' | 'claims' | 'events' | 'all'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'leads' | 'quality' | 'claims' | 'events' | 'newsletter' | 'all'>('queue');
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [pendingListings, setPendingListings] = useState<Listing[]>([]);
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [eventsList, setEventsList] = useState<EventItem[]>([]);
+  const [newsletterDrafts, setNewsletterDrafts] = useState<any[]>([]);
+  const [newsletterAutoSend, setNewsletterAutoSend] = useState(false);
+  const [newsletterConfigured, setNewsletterConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
@@ -70,11 +73,12 @@ export default function AdminPage() {
         headers['x-admin-token'] = token;
       }
 
-      const [subsRes, listingsRes, claimsRes, eventsRes] = await Promise.all([
+      const [subsRes, listingsRes, claimsRes, eventsRes, newsletterRes] = await Promise.all([
         fetch('/api/admin/submissions', { headers }).catch(() => null),
         fetch('/api/listings?status=all', { headers }).catch(() => null),
         fetch('/api/claim', { headers }).catch(() => null),
         fetch('/api/admin/events', { headers }).catch(() => null),
+        fetch('/api/admin/newsletter', { headers }).catch(() => null),
       ]);
 
       if (subsRes && subsRes.ok) {
@@ -99,6 +103,13 @@ export default function AdminPage() {
       if (eventsRes && eventsRes.ok) {
         const eventsData = await eventsRes.json();
         setEventsList(eventsData.events || []);
+      }
+
+      if (newsletterRes && newsletterRes.ok) {
+        const nlData = await newsletterRes.json();
+        setNewsletterDrafts(nlData.drafts || []);
+        setNewsletterAutoSend(Boolean(nlData.autoSendEnabled));
+        setNewsletterConfigured(Boolean(nlData.configured));
       }
     } catch (err) {
       console.error('Failed to load admin data:', err);
@@ -638,6 +649,18 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('newsletter')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'newsletter'
+                ? 'bg-[#0E4D64] text-white shadow-2xs'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Newsletter</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'all'
@@ -1067,6 +1090,95 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ── TAB 6: WEEKLY NEWSLETTER DRAFTS ── */}
+        {activeTab === 'newsletter' && (
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
+                  Vizag Startup Weekly Drafts
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Provider status: {newsletterConfigured ? 'Configured' : 'Pending provider credentials'} · Auto-send: {newsletterAutoSend ? 'ON' : 'OFF (Manual approval required)'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch('/api/admin/newsletter', {
+                      method: 'POST',
+                      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                      body: JSON.stringify({ action: 'toggle_auto_send', autoSendEnabled: !newsletterAutoSend }),
+                    });
+                    await loadData();
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                >
+                  {newsletterAutoSend ? 'Disable Auto-Send' : 'Enable Auto-Send'}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch('/api/admin/newsletter', {
+                      method: 'POST',
+                      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                      body: JSON.stringify({ action: 'generate' }),
+                    });
+                    await loadData();
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-[#0E4D64] text-white text-xs font-bold cursor-pointer"
+                >
+                  Build Weekly Draft
+                </button>
+              </div>
+            </div>
+
+            {newsletterDrafts.length === 0 ? (
+              <p className="text-xs text-gray-500">No weekly drafts generated yet. Click &ldquo;Build Weekly Draft&rdquo; to preview.</p>
+            ) : (
+              <div className="space-y-4">
+                {newsletterDrafts.map((d) => (
+                  <div key={d.id} className="border border-gray-200 rounded-xl p-4 space-y-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-sm text-gray-900">{d.subject}</div>
+                        <div className="text-gray-500">
+                          Status: <strong>{d.status}</strong> · {d.newsItems?.length || 0} news · {d.newJobsCount || 0} jobs · {d.newListings?.length || 0} listings · {d.upcomingEvents?.length || 0} events
+                        </div>
+                      </div>
+                      {d.status === 'draft' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetch('/api/admin/newsletter', {
+                              method: 'POST',
+                              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                              body: JSON.stringify({ action: 'send', draftId: d.id }),
+                            });
+                            const resJson = await res.json();
+                            setActionMessage(resJson.message || resJson.error || 'Updated.');
+                            await loadData();
+                          }}
+                          className="px-3.5 py-1.5 rounded-lg bg-green-600 text-white font-bold cursor-pointer"
+                        >
+                          Send
+                        </button>
+                      )}
+                    </div>
+                    {d.html && (
+                      <div
+                        className="border border-gray-100 rounded-lg p-3 bg-gray-50 max-h-60 overflow-y-auto"
+                        dangerouslySetInnerHTML={{ __html: d.html }}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

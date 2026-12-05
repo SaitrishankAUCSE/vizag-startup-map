@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Job } from '@/types';
 import { AREAS } from '@/config/constants';
+import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 import {
   Briefcase,
   MapPin,
@@ -457,6 +458,9 @@ export function JobsDirectoryClient({
           )}
         </div>
       </div>
+
+      {/* Non-blocking Weekly Newsletter Card */}
+      <NewsletterSignupInline variant="compact" />
 
       {/* Floating View on Map Pill */}
       <div className="fixed bottom-6 right-6 z-50">

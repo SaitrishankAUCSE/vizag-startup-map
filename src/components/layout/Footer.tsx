@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { COPY } from '@/content/copy';
+import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 
 export const Footer: React.FC = () => {
   return (
@@ -41,6 +42,10 @@ export const Footer: React.FC = () => {
             Terms
           </Link>
         </nav>
+      </div>
+
+      <div className="max-w-7xl mx-auto mt-8">
+        <NewsletterSignupInline variant="dark" className="max-w-xl" />
       </div>
 
       <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[#DDE3E8]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#DDE3E8]/60">

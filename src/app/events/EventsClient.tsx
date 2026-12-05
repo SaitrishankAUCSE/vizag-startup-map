@@ -6,6 +6,7 @@ import { EventItem, EventType } from '@/types';
 import { AREAS } from '@/config/constants';
 import { COPY } from '@/content/copy';
 import { isEventUpcoming, isEventThisWeek } from '@/lib/events/ics';
+import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 import {
   Calendar,
   MapPin,
@@ -489,6 +490,9 @@ export function EventsClient({ initialEvents }: EventsClientProps) {
           })}
         </div>
       )}
+
+      {/* Weekly Newsletter Signup */}
+      <NewsletterSignupInline variant="light" />
 
       {/* Submit Event Modal */}
       {showSubmitModal && (

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { LISTING_TYPES, AREAS, STAGES, SECTORS } from '@/config/constants';
 import { CartoonButton } from '@/components/ui/cartoon-button';
+import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
 
 // Approximate neighborhood center coordinates for Vizag
 const AREA_COORDINATES: Record<string, { lat: number; lng: number }> = {
@@ -284,6 +285,10 @@ export default function SubmitPage() {
                     Submit Another Venture
                   </button>
                 </div>
+
+                <div className="pt-4 text-left">
+                  <NewsletterSignupInline variant="light" />
+                </div>
               </>
             ) : (
               /* STANDARD QUEUE CASE: No Government ID provided, queued for admin review */
@@ -380,6 +385,10 @@ export default function SubmitPage() {
                   >
                     Submit Another Venture
                   </button>
+                </div>
+
+                <div className="pt-4 text-left">
+                  <NewsletterSignupInline variant="light" />
                 </div>
               </>
             )}
