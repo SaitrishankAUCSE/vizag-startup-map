@@ -151,3 +151,26 @@ Runs 19 automated unit tests verifying:
 - ATS URL detection for Greenhouse, Lever, and Ashby
 - Domain normalization & duplicate detection
 - Golden Rule #3 traceable facts guard
+
+---
+
+## 7. Simplified Verification, Admin Claims & Automated Syncs
+
+### Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+- `ADMIN_EMAIL` — Email address receiving daily 9:00 AM IST pending-review SLA summaries.
+- `CONTACT_EMAIL` — Public contact email for data corrections and removal requests.
+- `REQUIRE_GSTIN` — Set to `true` (default) to require GSTIN for Path A Registered companies, or `false` to allow `"Approve without GST"` in `/admin`.
+- `USER_AGENT` — Polite bot User-Agent string (e.g. `VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app)`).
+- `RESEND_API_KEY` / `RESEND_FROM_EMAIL` — For founder confirmation emails, `"Ask for more proof"`, rejection reasons, job expiry reminders, and SLA reminders.
+
+### Granting Admin Access (`admin: true` custom claim)
+Run the one-time script after the user signs up with Firebase Auth:
+```bash
+node scripts/set-admin-claim.mjs your-admin-email@domain.com
+```
+
+### Manual Sync Commands
+- Daily jobs, 30-day manual job expiry & 90-day early-stage re-check: `node scripts/sync-jobs.mjs`
+- Hourly live news (YourStory, Inc42, Entrackr): `node scripts/sync-news.mjs`
+- Daily 9:00 AM IST SLA review reminder: `node scripts/sla-reminders.mjs`

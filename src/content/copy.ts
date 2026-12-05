@@ -1,3 +1,7 @@
+import { REVIEW_SLA_DAYS } from '@/config/features';
+
+export const REVIEW_PROMISE = `within ${REVIEW_SLA_DAYS} working days`;
+
 /**
  * Centralized editorial copy for Vizag Startup Map
  * All user-facing strings are located here for effortless editing.
@@ -68,11 +72,18 @@ export const COPY = {
   },
   submit: {
     title: 'Submit your startup to the Vizag map',
-    subtitle: 'Free to join. Curated within 48 hours for the tech community.',
-    steps: ['Basics', 'Location', 'Details', 'Review'],
-    successHeadline: 'Thank you. We will review your listing within 48 hours.',
+    subtitle: `Free to join. Reviewed within ${REVIEW_SLA_DAYS} working days for the tech community.`,
+    steps: ['Sign In', 'Company Details', 'Registration / Proof', 'Review & Submit'],
+    successHeadline: `We will review within ${REVIEW_SLA_DAYS} working days.`,
     successSub:
-      'Your contribution helps map the growing coast of technology and venture in Vizag.',
+      'We have sent a confirmation email with your expected review date. Your contribution helps map Visakhapatnam technology.',
+  },
+  labels: {
+    registeredCompany: 'Registered company',
+    earlyStageStartup: 'Early-stage startup',
+    earlyStageSubtext: 'Not yet registered. Verified by website and company email.',
+    probationNew: 'New',
+    emptyNews: 'No Vizag startup news right now.',
   },
   pricing: {
     headline: '100% Free Community Platform',
@@ -127,7 +138,7 @@ export const COPY = {
     reportWrongData: 'Report wrong data',
     removeMyListing: 'Remove my listing',
     claimListing: 'Claim this listing',
-    removalSla: 'Target turnaround: 48 hours review, removal completed within 7 days.',
+    removalSla: `Target turnaround: review within ${REVIEW_SLA_DAYS} working days, removal completed within 7 days.`,
   },
   events: {
     eyebrow: 'COMMUNITY CALENDAR',

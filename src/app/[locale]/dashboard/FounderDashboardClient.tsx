@@ -524,10 +524,10 @@ export function FounderDashboardClient({
                       {j.is_active && (
                         <button
                           onClick={() => handleRenewJob(j.id)}
-                          className="text-xs px-2.5 py-1 rounded-md font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer"
-                          title="Renew active status for 60 days"
+                          className="text-xs px-2.5 py-1 rounded-md font-semibold bg-[#DDE3E8] text-[#3A0F34] hover:bg-[#EAAA00] transition-colors cursor-pointer"
+                          title="Renew active status for 30 days"
                         >
-                          Renew (60d)
+                          Renew
                         </button>
                       )}
                       <button
@@ -559,6 +559,24 @@ export function FounderDashboardClient({
       {/* TAB 3: Edit Profile */}
       {activeTab === 'profile' && (
         <div className="bg-white rounded-2xl p-6 border border-[#E6E0D4] shadow-xs">
+          {selectedListing?.listing_tier === 'early_stage' && (
+            <div className="mb-5 rounded-xl border border-[#3A0F34]/25 bg-[#DDE3E8]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black text-[#3A0F34]">
+                  Early-stage startup listing
+                </p>
+                <p className="text-[11px] text-[#3A0F34]/80 mt-0.5">
+                  Once you incorporate (CIN/LLPIN & GSTIN), upgrade to a Registered company badge.
+                </p>
+              </div>
+              <Link
+                href={`/add-startup?upgrade=${encodeURIComponent(selectedListing.id)}`}
+                className="inline-flex items-center justify-center rounded-lg bg-[#EAAA00] px-3.5 py-2 text-xs font-black text-[#3A0F34] shrink-0"
+              >
+                Add your registration number
+              </Link>
+            </div>
+          )}
           <h3 className="text-base font-bold text-gray-900 mb-1">
             Edit Profile: {selectedListing?.name}
           </h3>

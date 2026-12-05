@@ -5,15 +5,16 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Logo } from '@/components/ui/Logo';
 import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
+import { FEATURES } from '@/config/features';
 
 export const Footer: React.FC = () => {
   const t = useTranslations('footer');
 
   const links = [
-    { label: t('events'), href: '/events' },
+    ...(FEATURES.events ? [{ label: t('events'), href: '/events' }] : []),
     { label: t('about'), href: '/about' },
     { label: t('dataAndTrust'), href: '/data-and-trust' },
-    { label: t('submit'), href: '/submit' },
+    { label: t('submit'), href: '/add-startup' },
     { label: t('jobs'), href: '/jobs' },
     { label: t('news'), href: '/news' },
     { label: t('privacy'), href: '/privacy' },
@@ -43,9 +44,11 @@ export const Footer: React.FC = () => {
         </nav>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-8">
-        <NewsletterSignupInline variant="dark" className="max-w-xl" />
-      </div>
+      {FEATURES.newsletter && (
+        <div className="max-w-7xl mx-auto mt-8">
+          <NewsletterSignupInline variant="dark" className="max-w-xl" />
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[#DDE3E8]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#DDE3E8]/60">
         <span>

@@ -35,10 +35,7 @@ const db = getFirestore();
 const FEEDS = [
   { name: 'YourStory', url: 'https://yourstory.com/feed' },
   { name: 'Inc42', url: 'https://inc42.com/feed/' },
-  {
-    name: 'Google News Vizag',
-    url: 'https://news.google.com/rss/search?q=Visakhapatnam+startup+OR+Vizag+IT+tech+OR+Andhra+Pradesh+startup&hl=en-IN&gl=IN&ceid=IN:en',
-  },
+  { name: 'Entrackr', url: 'https://entrackr.com/rss' },
 ];
 
 const BASE_KEYWORDS = ['visakhapatnam', 'vizag', 'andhra pradesh'];
@@ -104,7 +101,7 @@ async function runNewsSync() {
 
       const res = await fetch(feed.url, {
         headers: {
-          'User-Agent': 'VizagStartupMap-NewsSync/1.0 (+https://vizagstartupmap.com)',
+          'User-Agent': process.env.USER_AGENT || 'VizagStartupMapBot/1.0',
           Accept: 'application/rss+xml, application/xml, text/xml',
         },
         signal: controller.signal,
@@ -148,8 +145,12 @@ async function runNewsSync() {
         }
 
         if (matchedKeyword) {
+          const pubTime = new Date(item.pubDate).getTime();
+          if (Number.isNaN(pubTime) || Date.now() - pubTime > 30 * 86400000) {
+            continue;
+          }
           console.log(`   ✨ MATCH: "${item.title}" [Keyword: ${matchedKeyword}]`);
-          const publishedAt = new Date(item.pubDate).toISOString();
+          const publishedAt = new Date(pubTime).toISOString();
 
           await db.collection('news_items').add({
             title: item.title,

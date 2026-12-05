@@ -8,6 +8,7 @@ import { Menu, Search, X, ChevronDown } from 'lucide-react';
 import { LiquidNavbar, VizagNavIcons } from '@/components/ui/liquid-glass-navbar';
 import { CartoonButton } from '@/components/ui/cartoon-button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { FEATURES } from '@/config/features';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -29,8 +30,11 @@ export const Header: React.FC<HeaderProps> = ({
     { label: t('map'), href: '/', icon: VizagNavIcons.map, fx: 'spin' as const },
     { label: t('grid'), href: '/grid', icon: VizagNavIcons.grid, fx: 'pop' as const },
     { label: t('jobs'), href: '/jobs', icon: VizagNavIcons.jobs, fx: 'drop' as const },
-    { label: t('events'), href: '/events', icon: VizagNavIcons.about, fx: 'glow' as const },
+    ...(FEATURES.events
+      ? [{ label: t('events'), href: '/events', icon: VizagNavIcons.about, fx: 'glow' as const }]
+      : []),
     { label: t('news'), href: '/news', icon: VizagNavIcons.news, fx: 'wave' as const },
+    { label: t('about'), href: '/about', icon: VizagNavIcons.about, fx: 'glow' as const },
   ];
 
   return (
@@ -82,13 +86,15 @@ export const Header: React.FC<HeaderProps> = ({
               className="absolute right-0 mt-2 w-48 rounded-2xl bg-[#DDE3E8] border border-[#3A0F34]/20 shadow-xl py-1.5 z-50"
               onMouseLeave={() => setMoreOpen(false)}
             >
-              <Link
-                href="/pricing"
-                onClick={() => setMoreOpen(false)}
-                className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
-              >
-                {t('pricing')}
-              </Link>
+              {FEATURES.boostAndProPayments && (
+                <Link
+                  href="/pricing"
+                  onClick={() => setMoreOpen(false)}
+                  className="block px-4 py-2 text-xs font-bold text-[#3A0F34] hover:bg-[#EAAA00]/30"
+                >
+                  {t('pricing')}
+                </Link>
+              )}
               <Link
                 href="/about"
                 onClick={() => setMoreOpen(false)}
@@ -107,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        <LanguageSwitcher />
+        {FEATURES.teluguToggle && <LanguageSwitcher />}
 
         {onSearchClick && (
           <button
@@ -130,9 +136,9 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Actions Right */}
       <div className="flex lg:hidden items-center gap-2">
-        <LanguageSwitcher />
+        {FEATURES.teluguToggle && <LanguageSwitcher />}
         <Link
-          href="/submit"
+          href="/add-startup"
           className="min-h-[36px] flex items-center px-3 py-1 rounded-full border border-[#3A0F34] font-sans text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]"
         >
           ADD
@@ -146,9 +152,9 @@ export const Header: React.FC<HeaderProps> = ({
             { href: '/', label: t('map') },
             { href: '/grid', label: t('grid') },
             { href: '/jobs', label: t('jobs') },
-            { href: '/events', label: t('events') },
+            ...(FEATURES.events ? [{ href: '/events', label: t('events') }] : []),
             { href: '/news', label: t('news') },
-            { href: '/pricing', label: t('pricing') },
+            ...(FEATURES.boostAndProPayments ? [{ href: '/pricing', label: t('pricing') }] : []),
             { href: '/about', label: t('about') },
             { href: '/data-and-trust', label: t('dataAndTrust') },
           ].map((item) => (

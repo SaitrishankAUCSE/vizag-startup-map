@@ -276,6 +276,126 @@ async function runSync() {
     }
   }
 
+  // C2. Manual job 30-day expiry + 3-day-before reminder, plus early-stage probation & 90-day re-check
+  const sendSyncEmail = async (to, subject, text) => {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey || !to) return false;
+    const from = process.env.RESEND_FROM_EMAIL || 'Vizag Startup Map <noreply@vizagstartupmap.in>';
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, subject, text }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const manualJobsSnap = await db
+    .collection('jobs')
+    .where('source', '==', 'founder')
+    .where('is_active', '==', true)
+    .get();
+
+  const nowMs = Date.now();
+  const THIRTY_DAYS_MS = 30 * 86400000;
+  const TWENTY_SEVEN_DAYS_MS = 27 * 86400000;
+
+  for (const mj of manualJobsSnap.docs) {
+    const jData = mj.data();
+    const refDate = new Date(jData.renewed_at || jData.posted_at || jData.created_at || nowMs).getTime();
+    const ageMs = nowMs - refDate;
+    if (ageMs >= THIRTY_DAYS_MS) {
+      await mj.ref.update({ is_active: false, updated_at: new Date().toISOString() });
+      expiredFounderJobs += 1;
+    } else if (ageMs >= TWENTY_SEVEN_DAYS_MS && !jData.expiry_reminded_at && jData.listing_id) {
+      const lSnap = await db.collection('listings').doc(jData.listing_id).get();
+      const founderEmail = lSnap.exists ? lSnap.data()?.founder_email || lSnap.data()?.contact_email : null;
+      if (founderEmail) {
+        const sent = await sendSyncEmail(
+          founderEmail,
+          `Your job post "${jData.title}" expires in 3 days`,
+          `Hello,\n\nYour manual job posting "${jData.title}" on Vizag Startup Map will expire in 3 days. Visit your Founder Dashboard to click Renew.\n\nVizag Startup Map`
+        );
+        if (sent) {
+          await mj.ref.update({ expiry_reminded_at: new Date().toISOString() });
+        }
+      }
+    }
+  }
+
+  // Early-stage probation auto-end & 90-day website/activity-link re-check
+  const earlySnap = await db
+    .collection('listings')
+    .where('listing_tier', '==', 'early_stage')
+    .where('is_published', '==', true)
+    .get();
+
+  const userAgent = process.env.USER_AGENT || 'VizagStartupMapBot/1.0';
+  const ninetyDaysMs = 90 * 86400000;
+
+  for (const doc of earlySnap.docs) {
+    const l = doc.data();
+    // Auto-end 30-day probation if 0 open reports and consecutive_website_failures === 0
+    if (!l.probation_ended && l.probation_until && nowMs >= new Date(l.probation_until).getTime()) {
+      const openReportsSnap = await db
+        .collection('reports')
+        .where('listing_id', '==', doc.id)
+        .where('status', '==', 'open')
+        .limit(1)
+        .get();
+      if (openReportsSnap.empty && (l.consecutive_website_failures || 0) === 0) {
+        await doc.ref.update({ probation_ended: true, updated_at: new Date().toISOString() });
+      }
+    }
+
+    // 90-day re-check (or retry if already failing)
+    const lastRecheck = l.last_recheck_at ? new Date(l.last_recheck_at).getTime() : 0;
+    const isFailing = (l.consecutive_website_failures || 0) > 0;
+    if (isFailing || nowMs - lastRecheck >= ninetyDaysMs) {
+      let ok = true;
+      for (const urlToCheck of [l.website, l.activity_proof_url].filter(Boolean)) {
+        try {
+          const res = await fetch(urlToCheck, {
+            method: 'GET',
+            headers: { 'User-Agent': userAgent },
+            signal: AbortSignal.timeout(8000),
+          });
+          if (!res.ok) ok = false;
+        } catch {
+          ok = false;
+        }
+      }
+
+      if (ok) {
+        await doc.ref.update({
+          last_recheck_at: new Date().toISOString(),
+          consecutive_website_failures: 0,
+        });
+      } else {
+        const failures = (l.consecutive_website_failures || 0) + 1;
+        const updates = {
+          consecutive_website_failures: failures,
+          last_recheck_at: new Date().toISOString(),
+        };
+        if (failures >= 3) {
+          updates.is_published = false;
+          const founderEmail = l.founder_email || l.contact_email;
+          if (founderEmail) {
+            await sendSyncEmail(
+              founderEmail,
+              `${l.name} was hidden due to website check failure`,
+              `Hello,\n\nYour early-stage listing ${l.name} failed our automated website/proof check 3 days in a row and has been temporarily hidden. Please fix your website and update/re-submit from your dashboard.\n\nVizag Startup Map`
+            );
+          }
+        }
+        await doc.ref.update(updates);
+      }
+    }
+  }
+
   // D. Recompute public stats document
   console.log('\n📊 Recomputing public stats document...');
   const [allListingsSnap, allJobsSnap] = await Promise.all([
@@ -309,10 +429,14 @@ async function runSync() {
 
   // E. Record sync log
   await db.collection('sync_logs').add({
+    type: 'daily_jobs_and_health',
     job_name: 'ats_jobs_sync',
+    ran_at: new Date().toISOString(),
     started_at: startTime,
     finished_at: new Date().toISOString(),
     ok: true,
+    status: 'ok',
+    summary: `Upserted ${totalUpserted}, closed ${totalDeactivated}, expired ${expiredFounderJobs} manual.`,
     details: {
       total_upserted: totalUpserted,
       total_deactivated: totalDeactivated,

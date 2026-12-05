@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { VerificationReviewQueue } from '@/components/admin/VerificationReviewQueue';
+import { FEATURES } from '@/config/features';
 import {
   ShieldCheck,
   Check,
@@ -633,6 +635,7 @@ export default function AdminPage() {
             </span>
           </button>
 
+            {FEATURES.events && (
           <button
             onClick={() => setActiveTab('events')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -647,7 +650,9 @@ export default function AdminPage() {
               {eventsList.filter((e) => e.status === 'pending').length}
             </span>
           </button>
+            )}
 
+          {FEATURES.newsletter && (
           <button
             onClick={() => setActiveTab('newsletter')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -659,6 +664,7 @@ export default function AdminPage() {
             <FileText className="w-3.5 h-3.5" />
             <span>Newsletter</span>
           </button>
+          )}
 
           <button
             onClick={() => setActiveTab('all')}
@@ -698,12 +704,17 @@ export default function AdminPage() {
 
             {loading ? (
               <div className="p-8 text-center text-xs text-gray-500">Loading queue items...</div>
-            ) : pendingListings.length === 0 &&
+            ) : (
+              <div className="p-5 space-y-6">
+                <VerificationReviewQueue adminToken={adminToken || ''} />
+              </div>
+            )}
+            {!loading && pendingListings.length === 0 &&
               submissions.filter((s) => s.status === 'pending').length === 0 ? (
               <div className="p-8 text-center text-xs text-gray-500">
-                No items currently waiting in review queue. Clean state!
+                No legacy items currently waiting in review queue.
               </div>
-            ) : (
+            ) : !loading ? (
               <div className="divide-y divide-gray-100">
                 {/* ── Verified Founder Submissions ── */}
                 {submissions.filter((s) => s.status === 'pending').map((sub) => (
@@ -951,7 +962,7 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-            )}
+            ) : null}
           </div>
         )}
 

@@ -2,7 +2,7 @@ name: Sync Tech News RSS
 
 on:
   schedule:
-    - cron: '30 2 * * *' # Daily at 08:00 AM IST (02:30 UTC)
+    - cron: '15 * * * *' # Hourly RSS sync
   workflow_dispatch:
 
 jobs:
@@ -15,6 +15,7 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          USER_AGENT: ${{ secrets.USER_AGENT }}
         run: |
           if [ -n "$FIREBASE_PROJECT_ID" ] && [ -n "$FIREBASE_CLIENT_EMAIL" ] && [ -n "$FIREBASE_PRIVATE_KEY" ]; then
             echo "has_firebase=true" >> "$GITHUB_OUTPUT"
@@ -44,4 +45,5 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          USER_AGENT: ${{ secrets.USER_AGENT }}
         run: node scripts/sync-news.mjs

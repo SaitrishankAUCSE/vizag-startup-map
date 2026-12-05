@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { COPY } from '@/content/copy';
+import { isProbationActive } from '@/lib/verification/earlyStage';
 import {
   ArrowLeft,
   MapPin,
@@ -114,19 +116,37 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                   <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3A0F34] tracking-tight">
                     {listing.name}
                   </h1>
-                  {listing.is_verified && (
+                  {listing.listing_tier === 'early_stage' ? (
+                    <>
+                      <span className="inline-flex items-center gap-1 bg-[#DDE3E8] text-[#3A0F34] border border-[#3A0F34]/30 rounded-full px-2.5 py-0.5 text-[11px] font-bold">
+                        {COPY.labels.earlyStageStartup}
+                      </span>
+                      {isProbationActive(listing) && (
+                        <span className="inline-flex items-center bg-[#EAAA00] text-[#3A0F34] rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">
+                          {COPY.labels.probationNew}
+                        </span>
+                      )}
+                    </>
+                  ) : listing.is_verified ? (
                     <span
                       title="Verified Listing"
-                      className="inline-flex items-center gap-1 bg-[#10B981]/15 text-[#047857] border border-[#10B981]/30 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                      className="inline-flex items-center gap-1 bg-[#DDE3E8] text-[#3A0F34] border border-[#3A0F34]/30 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#3A0F34] shrink-0" />
                       <span>
-                        {listing.verified_on
+                        {listing.listing_tier === 'registered'
+                          ? COPY.labels.registeredCompany
+                          : listing.verified_on
                           ? `Verified on ${listing.verified_on}`
                           : listing.verified_at
                           ? `Verified on ${new Date(listing.verified_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
                           : 'Verified'}
                       </span>
+                    </span>
+                  ) : null}
+                  {listing.show_cin_publicly && listing.public_cin && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#3A0F34]/20 text-[11px] font-mono text-[#3A0F34]">
+                      CIN: {listing.public_cin}
                     </span>
                   )}
                   {listing.is_featured && (
@@ -136,6 +156,12 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                     </span>
                   )}
                 </div>
+
+                {listing.listing_tier === 'early_stage' && (
+                  <p className="text-xs text-[#3A0F34]/75 mb-2 font-medium">
+                    {COPY.labels.earlyStageSubtext}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#3A0F34]/70 mb-4 font-semibold">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#3A0F34]/10 text-[#3A0F34] uppercase tracking-wider text-[10px]">

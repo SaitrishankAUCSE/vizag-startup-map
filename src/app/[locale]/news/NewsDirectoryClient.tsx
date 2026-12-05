@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { NewsItem } from '@/types';
 import { NewsletterSignupInline } from '@/components/ui/NewsletterSignupInline';
+import { FEATURES } from '@/config/features';
 import {
   Search,
   ExternalLink,
@@ -347,14 +348,16 @@ export function NewsDirectoryClient({
       </div>
 
       {/* ── Weekly Newsletter Card (non-blocking) ── */}
-      <NewsletterSignupInline variant="compact" />
+      {FEATURES.newsletter && <NewsletterSignupInline variant="compact" />}
 
       {/* ── News Articles Stream ── */}
       {filteredNews.length === 0 ? (
         <div className="bg-white/80 border border-[#3A0F34]/15 rounded-3xl p-12 text-center max-w-md mx-auto space-y-3">
           <Globe2 className="w-8 h-8 text-[#3A0F34]/50 mx-auto" />
           <h3 className="font-display font-bold text-lg text-[#3A0F34]">
-            No matching news articles
+            {activeTab === 'vizag' && !searchQuery && selectedCategory === 'ALL'
+              ? 'No Vizag startup news right now.'
+              : 'No matching news articles'}
           </h3>
           <p className="text-xs text-[#3A0F34]/70 leading-relaxed">
             Try adjusting your search query or switching to another category.

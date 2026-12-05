@@ -70,10 +70,18 @@ export default async function PrivacyPage() {
                   <strong>Public directory &amp; event data:</strong> Organization name, website, office address, coordinates, sector, stage, verified open roles, and approved community event details.
                 </li>
                 <li>
-                  <strong>Private verification &amp; report data:</strong> Founder/organizer contact emails and verification proof submitted during listing/event submissions or correction/removal requests. These are never published on public pages.
+                  <strong>Private registration &amp; verification data:</strong> CIN, LLPIN, GSTIN, founder contact emails, and admin audit logs are stored in private server-only collections (such as <code>company_private</code>). Registration numbers are never published publicly unless you explicitly opt in to display your CIN, and are never included in public API responses.
                 </li>
                 <li>
-                  <strong>Weekly newsletter emails:</strong> Collected only with explicit consent and double opt-in confirmation, stored in our configured newsletter provider with one-click unsubscribe on every email.
+                  <strong>Deletion &amp; corrections:</strong> You can request correction or permanent removal of your listing and private verification records at any time via{' '}
+                  {contactEmail ? (
+                    <a href={`mailto:${contactEmail}`} className="underline font-semibold">
+                      {contactEmail}
+                    </a>
+                  ) : (
+                    'our contact email configured by the site administrator'
+                  )}
+                  .
                 </li>
               </ul>
             </section>

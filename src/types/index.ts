@@ -122,6 +122,16 @@ export interface Listing {
   owner_id?: string | null;
   verification_proof_type?: string | null;
   verification_proof_value?: string | null;
+  listing_tier?: 'registered' | 'early_stage';
+  probation_until?: string | null;
+  probation_ended?: boolean;
+  last_recheck_at?: string | null;
+  consecutive_website_failures?: number;
+  activity_proof_type?: 'linkedin' | 'github' | 'app_store' | 'play_store' | 'live_demo' | 'social_90d';
+  activity_proof_url?: string | null;
+  vizag_proof_url?: string | null;
+  show_cin_publicly?: boolean;
+  public_cin?: string | null;
   created_at: string;
   updated_at: string;
 
@@ -271,10 +281,27 @@ export interface Submission {
   domain_matched?: boolean;
   website_verified?: boolean;
   verification_score?: number;
-  verification_proof_type?: 'dpiit' | 'cin' | 'gstin' | 'udyam' | 'incubator' | 'media' | null;
+  verification_proof_type?: 'dpiit' | 'cin' | 'llpin' | 'gstin' | 'udyam' | 'incubator' | 'media' | null;
   verification_proof_value?: string | null;
   verification_details?: Record<string, any>;
-  status: 'pending' | 'approved' | 'rejected';
+  path?: 'registered' | 'early_stage';
+  activity_proof_type?: 'linkedin' | 'github' | 'app_store' | 'play_store' | 'live_demo' | 'social_90d';
+  activity_proof_url?: string | null;
+  vizag_proof_url?: string | null;
+  fraud_flags?: string[];
+  expected_review_at?: string;
+  overdue_notified_at?: string | null;
+  mca_checked_at?: string | null;
+  gst_checked_at?: string | null;
+  approved_without_gst?: boolean;
+  evidence_checklist?: {
+    website_real?: boolean;
+    email_domain_match?: boolean;
+    activity_proof_match?: boolean;
+    vizag_proof?: boolean;
+    description_match?: boolean;
+  };
+  status: 'pending' | 'waiting_for_founder' | 'approved' | 'rejected';
   admin_notes?: string | null;
   created_at: string;
   updated_at: string;

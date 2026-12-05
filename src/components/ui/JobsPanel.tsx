@@ -57,21 +57,23 @@ interface JobsPanelProps {
   onClose: () => void;
 }
 
-// Format clean freshness label (never shows an embarrassing "900 days ago")
 function getJobFreshnessBadge(job: Job): { label: string; isNew: boolean } {
   const dateStr = job.posted_at || job.first_seen_at || job.created_at;
-  if (!dateStr) return { label: 'Active', isNew: false };
+  const checkedStr = job.last_seen_at || job.updated_at;
+  const checkedDays = checkedStr ? Math.max(0, Math.floor((Date.now() - new Date(checkedStr).getTime()) / 86400000)) : null;
+  const checkedText = checkedDays === 0 ? 'Checked today' : checkedDays !== null ? `Checked ${checkedDays}d ago` : '';
+
+  if (!dateStr) return { label: checkedText || 'Active', isNew: false };
 
   const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
+  const days = Math.max(0, Math.floor(diff / 86400000));
+  const prefix = job.posted_at ? 'Posted' : 'Seen';
+  const ageText = days === 0 ? `${prefix} today` : `${prefix} ${days} ${days === 1 ? 'day' : 'days'} ago`;
 
-  if (days <= 0) return { label: 'New Today', isNew: true };
-  if (days === 1) return { label: '1d ago', isNew: true };
-  if (days <= 7) return { label: `${days}d ago`, isNew: true };
-  if (days <= 21) return { label: `${Math.floor(days / 7)}w ago`, isNew: false };
-
-  // For older active postings, display clean active status
-  return { label: 'Actively Hiring', isNew: false };
+  return {
+    label: checkedText ? `${ageText} · ${checkedText}` : ageText,
+    isNew: days <= 7,
+  };
 }
 
 export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {

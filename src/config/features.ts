@@ -1,28 +1,29 @@
 /**
- * Feature flags for Vizag Startup Map
- * Toggle optional Vizag-specific features here.
+ * Feature flags & policy constants for Vizag Startup Map
  */
+
+export const ALLOW_EARLY_STAGE = true;
+export const REVIEW_SLA_DAYS = 3;
+
 export const FEATURES = {
-  /**
-   * "Coastal Tour" — floating button that flies the map along the Vizag coastline,
-   * showing a card at each area stop with listing counts and top sectors.
-   */
-  coastalTour: true,
-
-  /**
-   * Landmark doodle icons at real Vizag coordinates (Kailasagiri, Dolphin's Nose, etc.)
-   * Visible between zoom 11 and 14. Never block pin clicks.
-   */
+  // Core enabled features
+  allowEarlyStage: ALLOW_EARLY_STAGE,
+  reviewSlaDays: REVIEW_SLA_DAYS,
   landmarkDoodles: true,
-
-  /**
-   * Creator card — shown bottom-left, closeable, remembers via localStorage.
-   * Fill creator details in /config/creator.ts
-   */
   creatorCard: true,
 
-  /**
-   * Night mode toggle on inner pages (About, Pricing, etc.)
-   */
+  // Flagged-off optional features (hidden without deleting code)
+  events: false,
+  newsletter: false,
+  teluguToggle: false,
+  grantsAndSchemes: false,
+  ecosystemReport: false,
+  embedMap: false,
+  openData: false,
+  nearMe: false,
+  pwa: false,
+  founderSpotlight: false,
+  boostAndProPayments: false,
+  coastalTour: false,
   nightMode: false,
 } as const;

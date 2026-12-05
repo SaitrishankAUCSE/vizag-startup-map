@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { X, Filter, Check } from 'lucide-react';
 import { FilterState } from '@/types';
 import { AREAS, STAGES, SECTORS } from '@/config/constants';
+import { FEATURES } from '@/config/features';
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -135,13 +136,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           </Section>
 
           {/* Map Layers */}
-          <Section title={t('mapLayers')}>
-            <Chip
-              label={t('showEvents')}
-              active={Boolean(filters.showEvents)}
-              onClick={() => onFilterChange({ showEvents: !filters.showEvents })}
-            />
-          </Section>
+          {FEATURES.events && (
+            <Section title={t('mapLayers')}>
+              <Chip
+                label={t('showEvents')}
+                active={Boolean(filters.showEvents)}
+                onClick={() => onFilterChange({ showEvents: !filters.showEvents })}
+              />
+            </Section>
+          )}
 
           {/* Job Role Filters */}
           <Section title={t('roleFilters')}>

@@ -67,3 +67,33 @@ export function verifyAdminRequest(req: NextRequest): boolean {
 
   return false;
 }
+
+/**
+ * Async admin verification: accepts either valid HMAC session token/cookie
+ * OR a Firebase Auth ID token with custom claim `admin: true`.
+ */
+export async function verifyAdminRequestAsync(
+  req: NextRequest
+): Promise<{ ok: boolean; actor: string }> {
+  if (verifyAdminRequest(req)) {
+    return { ok: true, actor: process.env.ADMIN_EMAIL || 'admin-session' };
+  }
+
+  const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
+  if (!bearer) {
+    return { ok: false, actor: '' };
+  }
+
+  try {
+    const { getAdminAuth } = await import('@/lib/firebase/admin');
+    const auth = getAdminAuth();
+    const decoded = await auth.verifyIdToken(bearer);
+    if (decoded && decoded.admin === true) {
+      return { ok: true, actor: decoded.email || decoded.uid };
+    }
+  } catch {
+    // Invalid or expired Firebase ID token
+  }
+
+  return { ok: false, actor: '' };
+}
