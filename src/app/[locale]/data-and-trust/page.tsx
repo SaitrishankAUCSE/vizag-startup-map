@@ -1,5 +1,4 @@
 import React from 'react';
-import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
@@ -29,7 +28,6 @@ export const metadata: Metadata = {
 };
 
 export default async function DataAndTrustPage() {
-  const tc = await getTranslations('common');
   let listings: Awaited<ReturnType<typeof getListings>> = [];
   let jobs: Awaited<ReturnType<typeof getJobs>> = [];
   let stats: Awaited<ReturnType<typeof getEcosystemStats>> = {
@@ -53,21 +51,24 @@ export default async function DataAndTrustPage() {
   };
 
   try {
-    [listings, jobs, stats] = await Promise.all([
+    const [fetchedListings, fetchedJobs, fetchedStats] = await Promise.all([
       getListings(),
       getJobs(),
       getEcosystemStats(),
     ]);
+    if (Array.isArray(fetchedListings)) listings = fetchedListings;
+    if (Array.isArray(fetchedJobs)) jobs = fetchedJobs;
+    if (fetchedStats && typeof fetchedStats === 'object') stats = fetchedStats;
   } catch {
     // Fallback to empty defaults if Firestore is temporarily unreachable
   }
 
-  const verifiedCount = listings.filter((l) => l.is_verified).length;
+  const verifiedCount = listings.filter((l) => l?.is_verified).length;
   const totalApproved = listings.length;
-  const activeJobsCount = jobs.filter((j) => j.is_active).length;
+  const activeJobsCount = jobs.filter((j) => j?.is_active).length;
   const contactEmail = process.env.CONTACT_EMAIL || null;
 
-  const lastUpdatedFormatted = stats.last_updated_at
+  const lastUpdatedFormatted = stats?.last_updated_at
     ? new Date(stats.last_updated_at).toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
@@ -89,7 +90,7 @@ export default async function DataAndTrustPage() {
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#3A0F34]/75 hover:text-[#3A0F34] transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{tc('backToMap')}</span>
+            <span>Back to Map</span>
           </Link>
 
           {/* Hero */}
