@@ -5,7 +5,7 @@
 //  3. DPIIT (Startup India Recognition Number)
 //  4. UDYAM (Ministry of MSME Registration)
 
-export type GovIdType = 'gstin' | 'cin' | 'dpiit' | 'udyam' | 'none';
+export type GovIdType = 'gstin' | 'cin' | 'llpin' | 'dpiit' | 'udyam' | 'none';
 
 export interface GovIdValidationResult {
   valid: boolean;
@@ -179,6 +179,68 @@ export function validateCIN(input: string): GovIdValidationResult {
       rocNumber,
     },
   };
+}
+
+/**
+ * Validates an Indian LLP Identification Number (LLPIN): 3 uppercase letters, hyphen, 4 digits (e.g. AAB-1234).
+ */
+export function validateLLPIN(input: string): GovIdValidationResult {
+  const normalized = (input || '').trim().toUpperCase();
+  const baseResult: GovIdValidationResult = {
+    valid: false,
+    type: 'llpin',
+    raw: input,
+    normalized,
+  };
+
+  if (!normalized) {
+    return { ...baseResult, reason: 'LLPIN cannot be empty.' };
+  }
+
+  if (!/^[A-Z]{3}-[0-9]{4}$/.test(normalized)) {
+    return {
+      ...baseResult,
+      reason: 'Invalid LLPIN format. Must be 3 letters, a hyphen, and 4 digits (e.g. AAB-1234).',
+    };
+  }
+
+  return {
+    valid: true,
+    type: 'llpin',
+    raw: input,
+    normalized,
+    details: {
+      entityType: 'Limited Liability Partnership (LLP)',
+    },
+  };
+}
+
+/**
+ * Check consistency between CIN/LLPIN and the PAN entity-type letter inside GSTIN.
+ * Company (CIN) must have PAN 4th letter 'C'; LLP (LLPIN) must have 'F'.
+ */
+export function checkCinGstinConsistency(
+  regType: 'cin' | 'llpin',
+  gstin: string
+): { consistent: boolean; reason?: string } {
+  const norm = (gstin || '').trim().toUpperCase();
+  if (norm.length !== 15) {
+    return { consistent: false, reason: 'GSTIN must be 15 characters to verify entity-type consistency.' };
+  }
+  const panEntityChar = norm[5]; // chars 2..11 are PAN, 4th letter of PAN is index 5
+  if (regType === 'cin' && panEntityChar !== 'C') {
+    return {
+      consistent: false,
+      reason: `GSTIN entity letter is "${panEntityChar}", expected "C" (Company) to match CIN.`,
+    };
+  }
+  if (regType === 'llpin' && panEntityChar !== 'F') {
+    return {
+      consistent: false,
+      reason: `GSTIN entity letter is "${panEntityChar}", expected "F" (LLP/Firm) to match LLPIN.`,
+    };
+  }
+  return { consistent: true };
 }
 
 /**

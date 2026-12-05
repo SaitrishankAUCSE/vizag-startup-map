@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getActiveJobs, createJob, toggleJobStatus, deleteJob } from '@/lib/firebase/service';
+import { getAdminFirestore } from '@/lib/firebase/admin';
+import { canPostJobDuringProbation } from '@/lib/verification/earlyStage';
+import type { Listing } from '@/types';
 import { z } from 'zod';
 
 const createJobSchema = z.object({
@@ -32,6 +35,32 @@ export async function POST(req: NextRequest) {
     }
 
     const { listingId, title, location, applyUrl } = parsed.data;
+
+    // Enforce 3-job limit during 30-day early-stage probation
+    const db = getAdminFirestore();
+    if (db) {
+      const listingSnap = await db.collection('listings').doc(listingId).get();
+      if (listingSnap.exists) {
+        const listing = listingSnap.data() as Listing;
+        const activeJobsSnap = await db
+          .collection('jobs')
+          .where('listing_id', '==', listingId)
+          .where('is_active', '==', true)
+          .get();
+        const probationCheck = canPostJobDuringProbation(listing, activeJobsSnap.size);
+        if (!probationCheck.allowed) {
+          return NextResponse.json(
+            {
+              error:
+                probationCheck.reason ||
+                'Early-stage listings in their 30-day probation period can have at most 3 active jobs.',
+            },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     const result = await createJob(listingId, title, location, applyUrl);
 
     if (!result.success) {
@@ -57,7 +86,7 @@ export async function PATCH(req: NextRequest) {
     if (action === 'renew') {
       const { renewJob } = await import('@/lib/firebase/service');
       const ok = await renewJob(jobId);
-      return NextResponse.json({ success: ok, message: 'Job renewed for another 60 days!' });
+      return NextResponse.json({ success: ok, message: 'Job renewed for another 30 days!' });
     }
 
     if (typeof isActive !== 'boolean') {

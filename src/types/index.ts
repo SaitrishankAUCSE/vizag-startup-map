@@ -122,6 +122,16 @@ export interface Listing {
   owner_id?: string | null;
   verification_proof_type?: string | null;
   verification_proof_value?: string | null;
+  listing_tier?: 'registered' | 'early_stage';
+  probation_until?: string | null;
+  probation_ended?: boolean;
+  last_recheck_at?: string | null;
+  consecutive_website_failures?: number;
+  activity_proof_type?: 'linkedin' | 'github' | 'app_store' | 'play_store' | 'live_demo' | 'social_90d';
+  activity_proof_url?: string | null;
+  vizag_proof_url?: string | null;
+  show_cin_publicly?: boolean;
+  public_cin?: string | null;
   created_at: string;
   updated_at: string;
 
@@ -133,6 +143,10 @@ export interface Listing {
   distance_to_beach_km?: number;
 }
 
+export type ExperienceLevel = 'fresher' | 'junior' | 'experienced' | 'unknown';
+export type JobEmploymentType = 'full_time' | 'internship' | 'contract' | 'part_time' | 'unknown';
+export type WorkMode = 'onsite' | 'hybrid' | 'remote' | 'unknown';
+
 export interface Job {
   id: string;
   listing_id: string;
@@ -140,7 +154,15 @@ export interface Job {
   location_text?: string;
   location?: string; // legacy alias
   department?: string | null;
-  employment_type?: string | null;
+  employment_type?: JobEmploymentType | string | null;
+  experience_level?: ExperienceLevel;
+  work_mode?: WorkMode;
+  fresher_friendly?: boolean;
+  classification_reason?: {
+    experience_level?: string;
+    employment_type?: string;
+    work_mode?: string;
+  };
   salary_range?: string | null;
   apply_url: string;
   source?: 'ats' | 'founder' | 'careers_page' | 'jsonld';
@@ -149,6 +171,8 @@ export interface Job {
   posted_at?: string | null;
   first_seen_at?: string;
   last_seen_at?: string;
+  last_verified_at?: string | null;
+  closure_reason?: string | null;
   expires_at?: string | null;
   is_active: boolean;
   created_at: string;
@@ -257,13 +281,65 @@ export interface Submission {
   domain_matched?: boolean;
   website_verified?: boolean;
   verification_score?: number;
-  verification_proof_type?: 'dpiit' | 'cin' | 'gstin' | 'udyam' | 'incubator' | 'media' | null;
+  verification_proof_type?: 'dpiit' | 'cin' | 'llpin' | 'gstin' | 'udyam' | 'incubator' | 'media' | null;
   verification_proof_value?: string | null;
   verification_details?: Record<string, any>;
-  status: 'pending' | 'approved' | 'rejected';
+  path?: 'registered' | 'early_stage';
+  activity_proof_type?: 'linkedin' | 'github' | 'app_store' | 'play_store' | 'live_demo' | 'social_90d';
+  activity_proof_url?: string | null;
+  vizag_proof_url?: string | null;
+  fraud_flags?: string[];
+  expected_review_at?: string;
+  overdue_notified_at?: string | null;
+  mca_checked_at?: string | null;
+  gst_checked_at?: string | null;
+  approved_without_gst?: boolean;
+  evidence_checklist?: {
+    website_real?: boolean;
+    email_domain_match?: boolean;
+    activity_proof_match?: boolean;
+    vizag_proof?: boolean;
+    description_match?: boolean;
+  };
+  status: 'pending' | 'waiting_for_founder' | 'approved' | 'rejected';
   admin_notes?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export type EventType =
+  | 'demo_day'
+  | 'hackathon'
+  | 'meetup'
+  | 'workshop'
+  | 'conference'
+  | 'other';
+
+export type EventStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export interface EventItem {
+  id: string;
+  title: string;
+  slug: string;
+  type: EventType;
+  start_at: string;
+  end_at: string;
+  timezone: string; // 'Asia/Kolkata'
+  venue_name: string;
+  address: string;
+  area?: Area | string;
+  lat: number;
+  lng: number;
+  organizer_name: string;
+  organizer_listing_id?: string | null;
+  official_url: string;
+  cost_text: string;
+  is_free?: boolean;
+  short_description: string; // max 200 chars
+  source_url: string;
+  status: EventStatus;
+  created_at: string;
+  updated_at?: string;
 }
 
 export interface FilterState {
@@ -272,6 +348,10 @@ export interface FilterState {
   stage: string;
   sector: string;
   hiringOnly: boolean;
+  showEvents?: boolean;
+  fresherOnly?: boolean;
+  internshipOnly?: boolean;
+  remoteOnly?: boolean;
   search: string;
   maxBeachDistance?: number;
   foundedYearMax?: number;

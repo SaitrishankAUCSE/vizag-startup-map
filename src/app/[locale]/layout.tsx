@@ -1,0 +1,120 @@
+import type { Metadata, Viewport } from 'next';
+import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { routing } from '@/i18n/routing';
+import '../globals.css';
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['700', '800'],
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dmsans',
+  display: 'swap',
+});
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
+
+  return {
+    title: 'Vizag Startup Map | Visakhapatnam Startup & Tech Ecosystem',
+    description:
+      'An editorial living directory and map of startups, investors, incubators, campuses, and coworking spaces in Visakhapatnam (Vizag), India.',
+    icons: {
+      icon: '/favicon.svg',
+    },
+    authors: [{ name: 'Vizag Startup Map' }],
+    alternates: {
+      canonical: locale === 'te' ? `${appUrl}/te` : appUrl,
+      languages: {
+        en: appUrl,
+        te: `${appUrl}/te`,
+      },
+    },
+    openGraph: {
+      title: 'Vizag Startup Map — An Ecosystem Mapped',
+      description:
+        'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
+      url: locale === 'te' ? `${appUrl}/te` : appUrl,
+      siteName: 'Vizag Startup Map',
+      locale: locale === 'te' ? 'te_IN' : 'en_IN',
+      type: 'website',
+    },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: '#3A0F34',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+};
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!routing.locales.includes(locale as 'en' | 'te')) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
+  const messages = await getMessages();
+  const isTelugu = locale === 'te';
+
+  return (
+    <html
+      lang={locale}
+      className={`${bricolage.variable} ${dmSans.variable} min-h-full antialiased`}
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap"
+        />
+        {isTelugu && (
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
+          />
+        )}
+      </head>
+      <body
+        className={`min-h-screen flex flex-col font-sans bg-[#DDE3E8] text-[#3A0F34] ${
+          isTelugu ? 'leading-[1.75]' : ''
+        }`}
+        style={
+          isTelugu
+            ? { fontFamily: '"Noto Sans Telugu", var(--font-dmsans), sans-serif' }
+            : undefined
+        }
+      >
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

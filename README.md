@@ -151,3 +151,29 @@ Runs 19 automated unit tests verifying:
 - ATS URL detection for Greenhouse, Lever, and Ashby
 - Domain normalization & duplicate detection
 - Golden Rule #3 traceable facts guard
+
+---
+
+## 7. Simplified Verification, Admin Claims & Automated Syncs
+
+### Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+- `ADMIN_REPORT_EMAIL` (or `ADMIN_EMAIL`) — Private admin email receiving daily 9:00 AM IST pending-review SLA summaries and reports.
+- `CONTACT_EMAIL` — Public contact email for data corrections and removal requests.
+- `NEXT_PUBLIC_APP_URL` — Public site URL (set to your free Vercel deployment URL until a custom domain is added).
+- `REQUIRE_GSTIN` — Set to `false` (default) so GSTIN is optional for Path A Registered companies, or `true` to require GSTIN.
+- `USER_AGENT` — Polite bot User-Agent string (e.g. `VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app)`).
+- `NEWS_RSS_FEEDS` — Optional comma-separated RSS URLs overriding the default YourStory, Inc42, and Entrackr feeds.
+- `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL` — Optional for founder emails once a verified domain is added; until then, Firebase sign-in emails still work, admin alerts go to `ADMIN_REPORT_EMAIL`, and founder notifications appear inside `/dashboard`.
+- **Firebase Service Account (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`)**: When pasting `FIREBASE_PRIVATE_KEY` into `.env.local`, Vercel, or GitHub Actions Secrets, wrap it in quotes and **keep the `\n` line breaks** (e.g. `"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"`).
+
+### Granting Admin Access (`admin: true` custom claim)
+Run the one-time script after the user signs up with Firebase Auth:
+```bash
+node scripts/set-admin-claim.mjs your-admin-email@domain.com
+```
+
+### Manual Sync Commands
+- Daily jobs, 30-day manual job expiry & 90-day early-stage re-check: `node scripts/sync-jobs.mjs`
+- Hourly live news (YourStory, Inc42, Entrackr): `node scripts/sync-news.mjs`
+- Daily 9:00 AM IST SLA review reminder: `node scripts/sla-reminders.mjs`

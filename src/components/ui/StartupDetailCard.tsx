@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { COPY } from '@/content/copy';
+import { isProbationActive } from '@/lib/verification/earlyStage';
 import {
   X,
   ExternalLink,
@@ -197,11 +199,24 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                     {isProductBased ? '📦 Product' : '⚙️ Service'}
                   </span>
 
-                  {listing.is_verified && (
-                    <span className="flex items-center gap-1 text-[10px] text-[#10B981] font-bold">
-                      <CheckCircle className="w-3 h-3 text-[#10B981]" />
+                  {listing.listing_tier === 'early_stage' ? (
+                    <>
+                      <span className="bg-[#DDE3E8] text-[#3A0F34] border border-[#3A0F34]/25 rounded-full px-2 py-0.5 text-[10px] font-bold">
+                        {COPY.labels.earlyStageStartup}
+                      </span>
+                      {isProbationActive(listing) && (
+                        <span className="bg-[#EAAA00] text-[#3A0F34] rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                          {COPY.labels.probationNew}
+                        </span>
+                      )}
+                    </>
+                  ) : listing.is_verified ? (
+                    <span className="flex items-center gap-1 text-[10px] text-[#3A0F34] bg-[#DDE3E8] border border-[#3A0F34]/25 rounded-full px-2 py-0.5 font-bold">
+                      <CheckCircle className="w-3 h-3 text-[#3A0F34]" />
                       <span>
-                        {listing.verified_on
+                        {listing.listing_tier === 'registered'
+                          ? COPY.labels.registeredCompany
+                          : listing.verified_on
                           ? `Verified on ${listing.verified_on}`
                           : listing.verified_at
                           ? `Verified on ${new Date(listing.verified_at).toLocaleDateString('en-US', {
@@ -211,6 +226,12 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                             })}`
                           : 'Verified'}
                       </span>
+                    </span>
+                  ) : null}
+
+                  {listing.show_cin_publicly && listing.public_cin && (
+                    <span className="bg-[#3A0F34]/8 text-[#3A0F34] rounded-full px-2 py-0.5 text-[10px] font-mono">
+                      CIN: {listing.public_cin}
                     </span>
                   )}
 
@@ -242,6 +263,11 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {listing.listing_tier === 'early_stage' && (
+            <p className="text-[11px] font-medium text-[#3A0F34]/80 bg-[#DDE3E8] border border-[#3A0F34]/20 rounded-xl px-3 py-2">
+              {COPY.labels.earlyStageSubtext}
+            </p>
+          )}
           {/* Out of date freshness notice */}
           {isOutOfDate && (
             <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-300 rounded-xl px-3 py-2 text-[11px] text-amber-900">
@@ -250,13 +276,26 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           )}
 
-          {/* Verification date */}
-          {formattedVerifiedDate && (
-            <div className="text-[11px] text-[#3A0F34]/60 flex items-center gap-1.5">
-              <CheckCircle className="w-3 h-3 text-[#10B981]" />
-              <span>Last verified: {formattedVerifiedDate}</span>
-            </div>
-          )}
+          {/* Verification date & How we verify */}
+          <div className="text-[11px] text-[#3A0F34]/70 flex items-center justify-between gap-2 flex-wrap">
+            {formattedVerifiedDate ? (
+              <span className="flex items-center gap-1.5">
+                <CheckCircle className="w-3 h-3 text-[#10B981]" />
+                <span>Last verified: {formattedVerifiedDate}</span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5">
+                <CheckCircle className="w-3 h-3 text-[#3A0F34]/50" />
+                <span>Directory listing</span>
+              </span>
+            )}
+            <Link
+              href="/data-and-trust"
+              className="underline font-semibold text-[#3A0F34] hover:opacity-75"
+            >
+              How we verify
+            </Link>
+          </div>
 
           {/* Description */}
           {listing.one_liner ? (
@@ -556,24 +595,32 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </button>
           </div>
 
-          {/* Flag / Remove links */}
-          <div className="flex items-center justify-between text-[11px] text-[#3A0F34]/60 pt-3 border-t border-[#3A0F34]/10">
-            <button
-              type="button"
-              onClick={() => setReportModalKind('incorrect_data')}
-              className="hover:text-[#3A0F34] flex items-center gap-1 cursor-pointer"
+          {/* Claim / Report / Remove links */}
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#3A0F34]/70 pt-3 border-t border-[#3A0F34]/10">
+            <Link
+              href={`/dashboard?claim=${listing.slug}`}
+              className="hover:text-[#3A0F34] font-semibold underline"
             >
-              <Flag className="w-3 h-3" />
-              <span>Report data issue</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setReportModalKind('remove_listing')}
-              className="hover:text-red-700 flex items-center gap-1 cursor-pointer"
-            >
-              <Trash2 className="w-3 h-3" />
-              <span>Remove listing</span>
-            </button>
+              Claim this listing
+            </Link>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setReportModalKind('incorrect_data')}
+                className="hover:text-[#3A0F34] flex items-center gap-1 cursor-pointer min-h-[32px]"
+              >
+                <Flag className="w-3 h-3" />
+                <span>Report wrong data</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportModalKind('remove_listing')}
+                className="hover:text-red-700 flex items-center gap-1 cursor-pointer min-h-[32px]"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Remove my listing</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

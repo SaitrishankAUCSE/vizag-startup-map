@@ -1,0 +1,108 @@
+{
+  "nav": {
+    "map": "Map",
+    "grid": "Grid",
+    "jobs": "Jobs",
+    "events": "Events",
+    "news": "News",
+    "pricing": "Pricing",
+    "about": "About",
+    "dataAndTrust": "Data & Trust",
+    "more": "More",
+    "addStartup": "ADD YOUR STARTUP",
+    "developedBy": "Developed by",
+    "language": "Language"
+  },
+  "footer": {
+    "madeIn": "Made in Visakhapatnam",
+    "attribution": "Map data © OpenStreetMap contributors",
+    "events": "Events",
+    "about": "About",
+    "dataAndTrust": "Data & Trust",
+    "submit": "Submit",
+    "jobs": "Jobs",
+    "news": "News",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "common": {
+    "backToMap": "Back to Map",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "clearFilters": "Clear filters",
+    "resetFilters": "Reset filters",
+    "close": "Close",
+    "apply": "Apply",
+    "website": "Website",
+    "profile": "Profile",
+    "share": "Share",
+    "search": "Search"
+  },
+  "explore": {
+    "title": "Vizag Startup Map",
+    "searchPlaceholder": "Search by startup, sector, founder, or tech...",
+    "hiringOnly": "Hiring now",
+    "mapView": "MAP",
+    "gridView": "GRID",
+    "noResults": "No matches found in this corner of Vizag.",
+    "emptyMapTitle": "No startups on the map yet.",
+    "emptyMapSubtitle": "Be the first to add yours and put your company on the Vizag tech map.",
+    "submitButton": "+ Submit Startup"
+  },
+  "filters": {
+    "title": "Filters",
+    "type": "Type",
+    "area": "Neighborhood",
+    "sector": "Industry & Sector",
+    "stage": "Funding Stage",
+    "mapLayers": "Map Layers",
+    "roleFilters": "Role Filters",
+    "showEvents": "Show events",
+    "showResults": "Show results",
+    "freshers": "Freshers",
+    "internships": "Internships",
+    "remote": "Remote",
+    "fresherFriendly": "Fresher friendly"
+  },
+  "events": {
+    "eyebrow": "COMMUNITY CALENDAR",
+    "title": "Vizag Startup & Tech Events",
+    "subtitle": "Demo days, hackathons, developer meetups, and startup workshops across Visakhapatnam.",
+    "thisWeekTitle": "This week in Vizag",
+    "submitButton": "Submit an event",
+    "upcoming": "Upcoming",
+    "archive": "Past Archive",
+    "listView": "List",
+    "monthView": "Month",
+    "emptyUpcoming": "No upcoming events yet. Know one? Add it.",
+    "emptyArchive": "No past events archived yet.",
+    "addToCalendar": "Add to calendar (.ics)",
+    "officialPage": "Official Event Page",
+    "cancelled": "CANCELLED"
+  },
+  "newsletter": {
+    "title": "Vizag Startup Weekly",
+    "subtitle": "One concise weekly digest of new startups, verified Vizag jobs, and upcoming events.",
+    "consentText": "Weekly email. Unsubscribe anytime.",
+    "placeholder": "you@company.com",
+    "cta": "Subscribe",
+    "subscribing": "Sending...",
+    "successConfirm": "Check your inbox to confirm your subscription.",
+    "notConfigured": "Weekly newsletter confirmation is pending provider setup."
+  },
+  "dataAndTrust": {
+    "eyebrow": "TRANSPARENCY & VERIFICATION",
+    "title": "Data & Trust Policy",
+    "subtitle": "Every pin, verification badge, and open role on Vizag Startup Map follows strict source-first rules. Here is exactly how our data is collected, verified, and updated.",
+    "howWeVerify": "How we verify",
+    "lastVerified": "Last verified:",
+    "claimListing": "Claim this listing",
+    "reportWrongData": "Report wrong data",
+    "removeMyListing": "Remove my listing"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Use",
+    "draftNotice": "Draft: review with a lawyer before launch."
+  }
+}
