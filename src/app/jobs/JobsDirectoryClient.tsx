@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Job } from '@/types';
 import { AREAS } from '@/config/constants';
@@ -51,6 +51,31 @@ export function JobsDirectoryClient({
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [newLast7DaysOnly, setNewLast7DaysOnly] = useState(false);
+  const [fresherOnly, setFresherOnly] = useState(false);
+  const [internshipOnly, setInternshipOnly] = useState(false);
+  const [remoteOnly, setRemoteOnly] = useState(false);
+
+  // Sync URL query params for Freshers / Internships / Remote chips
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('freshers') === '1') setFresherOnly(true);
+    if (params.get('internships') === '1') setInternshipOnly(true);
+    if (params.get('remote') === '1') setRemoteOnly(true);
+  }, []);
+
+  const updateUrlChips = (next: { fresherOnly: boolean; internshipOnly: boolean; remoteOnly: boolean }) => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (next.fresherOnly) params.set('freshers', '1');
+    else params.delete('freshers');
+    if (next.internshipOnly) params.set('internships', '1');
+    else params.delete('internships');
+    if (next.remoteOnly) params.set('remote', '1');
+    else params.delete('remote');
+    const qs = params.toString();
+    window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
+  };
 
   // Job alerts subscription state
   const [alertEmail, setAlertEmail] = useState('');
@@ -97,6 +122,19 @@ export function JobsDirectoryClient({
     return Array.from(new Set((initialJobs || []).map((j) => j?.employment_type).filter(Boolean))) as string[];
   }, [initialJobs]);
 
+  const fresherCount = useMemo(
+    () => (initialJobs || []).filter((j) => j?.experience_level === 'fresher').length,
+    [initialJobs]
+  );
+  const internshipCount = useMemo(
+    () => (initialJobs || []).filter((j) => j?.employment_type === 'internship').length,
+    [initialJobs]
+  );
+  const remoteCount = useMemo(
+    () => (initialJobs || []).filter((j) => j?.work_mode === 'remote').length,
+    [initialJobs]
+  );
+
   const sevenDaysAgo = useMemo(() => Date.now() - 7 * 86400000, []);
 
   const filteredJobs = useMemo(() => {
@@ -111,6 +149,9 @@ export function JobsDirectoryClient({
       if (selectedType !== 'all' && job.employment_type !== selectedType) {
         return false;
       }
+      if (fresherOnly && job.experience_level !== 'fresher') return false;
+      if (internshipOnly && job.employment_type !== 'internship') return false;
+      if (remoteOnly && job.work_mode !== 'remote') return false;
       if (newLast7DaysOnly) {
         const postedTime = new Date(job.posted_at || job.first_seen_at || job.created_at || 0).getTime();
         if (postedTime < sevenDaysAgo) return false;
@@ -125,7 +166,7 @@ export function JobsDirectoryClient({
       }
       return true;
     });
-  }, [initialJobs, searchQuery, selectedArea, selectedDepartment, selectedType, newLast7DaysOnly, sevenDaysAgo]);
+  }, [initialJobs, searchQuery, selectedArea, selectedDepartment, selectedType, fresherOnly, internshipOnly, remoteOnly, newLast7DaysOnly, sevenDaysAgo]);
 
   const activeFilteredCompanies = useMemo(() => {
     return new Set(filteredJobs.map((j) => j.company_name || j.listing_id)).size;
@@ -218,6 +259,55 @@ export function JobsDirectoryClient({
               </select>
             )}
           </div>
+        </div>
+
+        {/* Explicit Role Filter Chips: Freshers, Internships, Remote */}
+        <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#3A0F34]/10">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !fresherOnly;
+              setFresherOnly(next);
+              updateUrlChips({ fresherOnly: next, internshipOnly, remoteOnly });
+            }}
+            className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+              fresherOnly
+                ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                : 'bg-[#DDE3E8]/60 text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+            }`}
+          >
+            Freshers ({fresherCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !internshipOnly;
+              setInternshipOnly(next);
+              updateUrlChips({ fresherOnly, internshipOnly: next, remoteOnly });
+            }}
+            className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+              internshipOnly
+                ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                : 'bg-[#DDE3E8]/60 text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+            }`}
+          >
+            Internships ({internshipCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !remoteOnly;
+              setRemoteOnly(next);
+              updateUrlChips({ fresherOnly, internshipOnly, remoteOnly: next });
+            }}
+            className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+              remoteOnly
+                ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                : 'bg-[#DDE3E8]/60 text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+            }`}
+          >
+            Remote ({remoteCount})
+          </button>
         </div>
 
         {/* Department Chips */}
@@ -329,6 +419,11 @@ export function JobsDirectoryClient({
                       <h3 className="font-display font-extrabold text-base sm:text-lg text-[#3A0F34] group-hover:text-[#3A0F34] leading-tight">
                         {job.title}
                       </h3>
+                      {job.fresher_friendly === true && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#EAAA00] text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider shrink-0">
+                          Fresher friendly
+                        </span>
+                      )}
                       {freshness.isNew ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                           ⚡ {freshness.label}

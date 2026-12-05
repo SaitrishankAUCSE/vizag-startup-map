@@ -25,6 +25,7 @@ import { getDistanceToVizagCoastlineKm } from '@/lib/utils/geo';
 import { notifySubscribersOfNewStartup } from '@/lib/email/resend';
 import { queueStartupForMorningDigest, queueJobForMorningDigest } from '@/lib/email/digest';
 import { fetchWorldTechNews } from '@/lib/news/techNews';
+import { classifyJobExplicitly } from '@/lib/jobs/classify';
 
 // Re-export so callers can use admin Firestore directly when needed
 export { getAdminFirestore };
@@ -269,8 +270,20 @@ export async function getActiveJobs(): Promise<Job[]> {
         .filter((j: any) => approvedIds.has(j.listing_id))
         .map((j: any) => {
           const company = listingsMap.get(j.listing_id);
+          const classified = classifyJobExplicitly({
+            title: j.title,
+            locationText: j.location_text || j.location,
+            rawEmploymentType: j.employment_type,
+            rawExperienceLevel: j.experience_level,
+            rawWorkMode: j.work_mode,
+            fresherFriendly: Boolean(j.fresher_friendly),
+          });
           return {
             ...j,
+            experience_level: j.experience_level || classified.experience_level,
+            employment_type: j.employment_type || classified.employment_type,
+            work_mode: j.work_mode || classified.work_mode,
+            classification_reason: j.classification_reason || classified.classification_reason,
             company_name: company?.name,
             company_slug: company?.slug,
             company_logo: company?.logo_url,
@@ -293,8 +306,20 @@ export async function getActiveJobs(): Promise<Job[]> {
     .filter((j) => j.is_active)
     .map((j) => {
       const company = listingsMap.get(j.listing_id);
+      const classified = classifyJobExplicitly({
+        title: j.title,
+        locationText: j.location_text || j.location,
+        rawEmploymentType: j.employment_type,
+        rawExperienceLevel: j.experience_level,
+        rawWorkMode: j.work_mode,
+        fresherFriendly: Boolean(j.fresher_friendly),
+      });
       return {
         ...j,
+        experience_level: j.experience_level || classified.experience_level,
+        employment_type: j.employment_type || classified.employment_type,
+        work_mode: j.work_mode || classified.work_mode,
+        classification_reason: j.classification_reason || classified.classification_reason,
         company_name: j.company_name || company?.name,
         company_slug: j.company_slug || company?.slug,
         company_logo: j.company_logo || company?.logo_url,

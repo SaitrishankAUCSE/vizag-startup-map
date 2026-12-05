@@ -77,8 +77,24 @@ function getJobFreshnessBadge(job: Job): { label: string; isNew: boolean } {
 export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
+  const [fresherOnly, setFresherOnly] = useState(false);
+  const [internshipOnly, setInternshipOnly] = useState(false);
+  const [remoteOnly, setRemoteOnly] = useState(false);
 
   const activeJobs = useMemo(() => jobs.filter((j) => j.is_active), [jobs]);
+
+  const fresherCount = useMemo(
+    () => activeJobs.filter((j) => j.experience_level === 'fresher').length,
+    [activeJobs]
+  );
+  const internshipCount = useMemo(
+    () => activeJobs.filter((j) => j.employment_type === 'internship').length,
+    [activeJobs]
+  );
+  const remoteCount = useMemo(
+    () => activeJobs.filter((j) => j.work_mode === 'remote').length,
+    [activeJobs]
+  );
 
   const departments = useMemo(() => {
     return Array.from(new Set(activeJobs.map((j) => j.department).filter(Boolean))) as string[];
@@ -89,6 +105,10 @@ export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {
       if (selectedDept !== 'all' && j.department !== selectedDept) {
         return false;
       }
+      if (fresherOnly && j.experience_level !== 'fresher') return false;
+      if (internshipOnly && j.employment_type !== 'internship') return false;
+      if (remoteOnly && j.work_mode !== 'remote') return false;
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesTitle = j.title.toLowerCase().includes(q);
@@ -98,7 +118,7 @@ export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {
       }
       return true;
     });
-  }, [activeJobs, selectedDept, searchQuery]);
+  }, [activeJobs, selectedDept, fresherOnly, internshipOnly, remoteOnly, searchQuery]);
 
   const distinctCompanies = useMemo(() => {
     return new Set(filteredJobs.map((j) => j.company_name || j.listing_id)).size;
@@ -160,6 +180,43 @@ export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {
                 <X className="w-3 h-3" />
               </button>
             )}
+          </div>
+
+          {/* Explicit Fresher / Internship / Remote Chips */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setFresherOnly((v) => !v)}
+              className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-colors cursor-pointer border ${
+                fresherOnly
+                  ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                  : 'bg-white text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+              }`}
+            >
+              Freshers ({fresherCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setInternshipOnly((v) => !v)}
+              className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-colors cursor-pointer border ${
+                internshipOnly
+                  ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                  : 'bg-white text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+              }`}
+            >
+              Internships ({internshipCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setRemoteOnly((v) => !v)}
+              className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-colors cursor-pointer border ${
+                remoteOnly
+                  ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                  : 'bg-white text-[#3A0F34] border-[#3A0F34]/20 hover:border-[#3A0F34]'
+              }`}
+            >
+              Remote ({remoteCount})
+            </button>
           </div>
 
           {departments.length > 0 && (
@@ -231,10 +288,15 @@ export const JobsPanel: React.FC<JobsPanelProps> = ({ jobs, onClose }) => {
                 </div>
 
                 {/* Role Title */}
-                <div>
+                <div className="space-y-1">
                   <h3 className="font-display font-bold text-sm text-zinc-900 group-hover:text-[#3A0F34] leading-snug transition-colors">
                     {job.title}
                   </h3>
+                  {job.fresher_friendly === true && (
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#EAAA00] text-[#3A0F34] text-[9.5px] font-bold uppercase tracking-wider">
+                      Fresher friendly
+                    </span>
+                  )}
                 </div>
 
                 {/* Bottom Row: Location / Meta & Clean Apply Button */}

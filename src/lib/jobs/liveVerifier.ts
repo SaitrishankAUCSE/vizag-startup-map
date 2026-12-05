@@ -1,5 +1,6 @@
 import { getAdminFirestore } from '@/lib/firebase/admin';
 import { detectAtsFromUrl } from '@/lib/ats/detect';
+import { classifyJobExplicitly } from './classify';
 import {
   DiscoveredJob,
   detectClosedPostingSignals,
@@ -363,13 +364,22 @@ export async function runLiveJobSync(): Promise<LiveJobSyncReport> {
           const activeTitles = companyJobs.filter((j) => j.data.is_active).map((j) => j.data.title);
           if (fuzzyTitleMatch(candidate.title, activeTitles)) continue;
 
+          const classified = classifyJobExplicitly({
+            title: candidate.title,
+            locationText: candidate.locationText,
+            rawEmploymentType: candidate.employmentType,
+          });
+
           await db.collection('jobs').add({
             listing_id: listingId,
             title: candidate.title,
             location_text: candidate.locationText,
             location: candidate.locationText,
             department: candidate.department,
-            employment_type: candidate.employmentType,
+            employment_type: classified.employment_type,
+            experience_level: classified.experience_level,
+            work_mode: classified.work_mode,
+            classification_reason: classified.classification_reason,
             apply_url: candidate.applyUrl,
             source: candidate.source,
             external_id: candidate.externalId,

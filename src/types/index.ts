@@ -133,6 +133,10 @@ export interface Listing {
   distance_to_beach_km?: number;
 }
 
+export type ExperienceLevel = 'fresher' | 'junior' | 'experienced' | 'unknown';
+export type JobEmploymentType = 'full_time' | 'internship' | 'contract' | 'part_time' | 'unknown';
+export type WorkMode = 'onsite' | 'hybrid' | 'remote' | 'unknown';
+
 export interface Job {
   id: string;
   listing_id: string;
@@ -140,7 +144,15 @@ export interface Job {
   location_text?: string;
   location?: string; // legacy alias
   department?: string | null;
-  employment_type?: string | null;
+  employment_type?: JobEmploymentType | string | null;
+  experience_level?: ExperienceLevel;
+  work_mode?: WorkMode;
+  fresher_friendly?: boolean;
+  classification_reason?: {
+    experience_level?: string;
+    employment_type?: string;
+    work_mode?: string;
+  };
   salary_range?: string | null;
   apply_url: string;
   source?: 'ats' | 'founder' | 'careers_page' | 'jsonld';
@@ -310,6 +322,9 @@ export interface FilterState {
   sector: string;
   hiringOnly: boolean;
   showEvents?: boolean;
+  fresherOnly?: boolean;
+  internshipOnly?: boolean;
+  remoteOnly?: boolean;
   search: string;
   maxBeachDistance?: number;
   foundedYearMax?: number;

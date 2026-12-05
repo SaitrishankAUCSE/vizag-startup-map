@@ -41,7 +41,7 @@ const DEFAULT_FILTERS: FilterState = {
   search: '',
 };
 
-function applyFilters(listings: Listing[], filters: FilterState): Listing[] {
+function applyFilters(listings: Listing[], jobs: Job[], filters: FilterState): Listing[] {
   let result = listings;
 
   if (filters.search?.trim()) {
@@ -70,6 +70,23 @@ function applyFilters(listings: Listing[], filters: FilterState): Listing[] {
   if (filters.hiringOnly) {
     result = result.filter((l) => (l.jobs_count || 0) > 0);
   }
+
+  // Explicit job role filters (never include "unknown" jobs under these chips)
+  if (filters.fresherOnly || filters.internshipOnly || filters.remoteOnly) {
+    const matchingListingIds = new Set(
+      jobs
+        .filter((j) => {
+          if (!j.is_active) return false;
+          if (filters.fresherOnly && j.experience_level !== 'fresher') return false;
+          if (filters.internshipOnly && j.employment_type !== 'internship') return false;
+          if (filters.remoteOnly && j.work_mode !== 'remote') return false;
+          return true;
+        })
+        .map((j) => j.listing_id)
+    );
+    result = result.filter((l) => matchingListingIds.has(l.id));
+  }
+
   return result;
 }
 
@@ -80,6 +97,9 @@ function countActiveFilters(filters: FilterState): number {
   if (filters.sector && filters.sector !== 'all') n++;
   if (filters.stage && filters.stage !== 'all') n++;
   if (filters.hiringOnly) n++;
+  if (filters.fresherOnly) n++;
+  if (filters.internshipOnly) n++;
+  if (filters.remoteOnly) n++;
   if (filters.search?.trim()) n++;
   return n;
 }
@@ -106,7 +126,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const [coastalTourActive, setCoastalTourActive] = useState(false);
   const [coastalStopIndex, setCoastalStopIndex] = useState(0);
 
-  const filteredListings = applyFilters(initialListings, filters);
+  const filteredListings = applyFilters(initialListings, initialJobs, filters);
   const activeFilterCount = countActiveFilters(filters);
   const selectedListing = selectedSlug
     ? initialListings.find((l) => l.slug === selectedSlug) || null
@@ -144,8 +164,37 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
 
   // Sync URL when selection changes
 
+  // Hydrate job role chips from URL & keep URL synced
+  useEffect(() => {
+    const fresher = searchParams.get('freshers') === '1';
+    const internship = searchParams.get('internships') === '1';
+    const remote = searchParams.get('remote') === '1';
+    if (fresher || internship || remote) {
+      setFilters((prev) => ({
+        ...prev,
+        fresherOnly: fresher,
+        internshipOnly: internship,
+        remoteOnly: remote,
+      }));
+    }
+  }, [searchParams]);
+
   const handleFilterChange = useCallback((updates: Partial<FilterState>) => {
-    setFilters((prev) => ({ ...prev, ...updates }));
+    setFilters((prev) => {
+      const next = { ...prev, ...updates };
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (next.fresherOnly) params.set('freshers', '1');
+        else params.delete('freshers');
+        if (next.internshipOnly) params.set('internships', '1');
+        else params.delete('internships');
+        if (next.remoteOnly) params.set('remote', '1');
+        else params.delete('remote');
+        const qs = params.toString();
+        window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
+      }
+      return next;
+    });
   }, []);
 
   const handleClearFilters = useCallback(() => {

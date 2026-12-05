@@ -140,6 +140,25 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             />
           </Section>
 
+          {/* Job Role Filters */}
+          <Section title="Role Filters">
+            <Chip
+              label="Freshers"
+              active={Boolean(filters.fresherOnly)}
+              onClick={() => onFilterChange({ fresherOnly: !filters.fresherOnly })}
+            />
+            <Chip
+              label="Internships"
+              active={Boolean(filters.internshipOnly)}
+              onClick={() => onFilterChange({ internshipOnly: !filters.internshipOnly })}
+            />
+            <Chip
+              label="Remote"
+              active={Boolean(filters.remoteOnly)}
+              onClick={() => onFilterChange({ remoteOnly: !filters.remoteOnly })}
+            />
+          </Section>
+
           {/* Funding Stage */}
           <Section title="Funding Stage">
             {STAGES.map((s) => (
