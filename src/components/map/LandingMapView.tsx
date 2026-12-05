@@ -4,9 +4,9 @@ import React, { useState, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Share2, Plus, Clock, MessageSquare } from 'lucide-react';
+import { Share2, Plus, MessageSquare, Calendar, MapPin, ExternalLink, Download, X } from 'lucide-react';
 import { CartoonButton } from '@/components/ui/cartoon-button';
-import { Listing, Job, FilterState, PublicStats } from '@/types';
+import { Listing, Job, EventItem, FilterState, PublicStats } from '@/types';
 import { FloatingTopBar } from '@/components/ui/FloatingTopBar';
 import { FilterPanel } from '@/components/ui/FilterPanel';
 import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
@@ -27,6 +27,7 @@ const FullScreenMap = dynamic(
 interface LandingMapViewProps {
   initialListings: Listing[];
   initialJobs: Job[];
+  initialEvents?: EventItem[];
   initialStats?: PublicStats;
 }
 
@@ -36,6 +37,7 @@ const DEFAULT_FILTERS: FilterState = {
   stage: 'all',
   sector: 'all',
   hiringOnly: false,
+  showEvents: false,
   search: '',
 };
 
@@ -85,6 +87,7 @@ function countActiveFilters(filters: FilterState): number {
 export const LandingMapView: React.FC<LandingMapViewProps> = ({
   initialListings,
   initialJobs,
+  initialEvents = [],
   initialStats,
 }) => {
   const router = useRouter();
@@ -95,6 +98,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
     searchParams.get('startup') || null
   );
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [showJobsPanel, setShowJobsPanel] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSurveyModal, setShowSurveyModal] = useState(false);
@@ -150,12 +154,21 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
 
   const handleSelectListing = useCallback((listing: Listing) => {
     setSelectedSlug(listing.slug);
+    setSelectedEvent(null);
+    setShowJobsPanel(false);
+    setShowFilterPanel(false);
+  }, []);
+
+  const handleSelectEvent = useCallback((event: EventItem) => {
+    setSelectedEvent(event);
+    setSelectedSlug(null);
     setShowJobsPanel(false);
     setShowFilterPanel(false);
   }, []);
 
   const handleDeselectListing = useCallback(() => {
     setSelectedSlug(null);
+    setSelectedEvent(null);
   }, []);
 
   const handleViewModeChange = useCallback(
@@ -191,8 +204,11 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       {/* ── Full-screen map ── */}
       <FullScreenMap
         listings={filteredListings}
+        events={initialEvents}
+        showEvents={Boolean(filters.showEvents)}
         selectedSlug={selectedSlug}
         onSelectListing={handleSelectListing}
+        onSelectEvent={handleSelectEvent}
         onDeselectListing={handleDeselectListing}
         coastalTourActive={coastalTourActive}
         coastalStopIndex={coastalStopIndex}
@@ -268,6 +284,74 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           jobs={initialJobs}
           onClose={handleDeselectListing}
         />
+      )}
+
+      {/* ── Event detail card (when event pin clicked) ── */}
+      {selectedEvent && (
+        <div
+          className="fixed z-[1300] md:left-4 md:top-[108px] md:w-[350px] max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:rounded-t-2xl md:rounded-2xl bg-[#DDE3E8] border border-[#3A0F34]/20 shadow-[0_12px_48px_rgba(58,15,52,0.25)] p-5 text-[#3A0F34] space-y-3"
+          role="dialog"
+          aria-label={selectedEvent.title}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EAAA00] text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider">
+              {selectedEvent.type.replace('_', ' ')} · {selectedEvent.cost_text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedEvent(null)}
+              aria-label="Close event card"
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#3A0F34]/10 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <h3 className="font-display font-extrabold text-lg leading-snug">
+            {selectedEvent.title}
+          </h3>
+          <p className="text-xs text-[#3A0F34]/80 leading-relaxed">
+            {selectedEvent.short_description}
+          </p>
+          <div className="space-y-1.5 text-xs text-[#3A0F34]/85">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {new Date(selectedEvent.start_at).toLocaleString('en-IN', {
+                  weekday: 'short',
+                  day: 'numeric',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: 'Asia/Kolkata',
+                })}{' '}
+                IST
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span>{selectedEvent.venue_name}</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#3A0F34]/15">
+            <a
+              href={`/api/events/${selectedEvent.slug}/ics`}
+              download={`${selectedEvent.slug}.ics`}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#EAAA00] text-[#3A0F34] text-xs font-bold"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Add to calendar</span>
+            </a>
+            <a
+              href={selectedEvent.official_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] text-xs font-bold"
+            >
+              <span>Event page</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
       )}
 
       {/* ── Coastal Tour Stop Card ── */}

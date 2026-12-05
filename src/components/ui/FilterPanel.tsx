@@ -131,6 +131,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             ))}
           </Section>
 
+          {/* Map Layers */}
+          <Section title="Map Layers">
+            <Chip
+              label="Show events"
+              active={Boolean(filters.showEvents)}
+              onClick={() => onFilterChange({ showEvents: !filters.showEvents })}
+            />
+          </Section>
+
           {/* Funding Stage */}
           <Section title="Funding Stage">
             {STAGES.map((s) => (

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getListings, getJobs, getEcosystemStats } from '@/lib/data';
+import { getUpcomingEvents } from '@/lib/events/service';
 import { LandingMapView } from '@/components/map/LandingMapView';
 
 export const metadata: Metadata = {
@@ -22,15 +23,21 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [listings, jobs, stats] = await Promise.all([
+  const [listings, jobs, stats, events] = await Promise.all([
     getListings(),
     getJobs(),
     getEcosystemStats(),
+    getUpcomingEvents(),
   ]);
 
   return (
     <Suspense fallback={<div className="fixed inset-0 bg-[#DDE3E8]" />}>
-      <LandingMapView initialListings={listings} initialJobs={jobs} initialStats={stats} />
+      <LandingMapView
+        initialListings={listings}
+        initialJobs={jobs}
+        initialEvents={events}
+        initialStats={stats}
+      />
     </Suspense>
   );
 }

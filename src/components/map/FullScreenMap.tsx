@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Listing } from '@/types';
+import { Listing, EventItem } from '@/types';
 import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
 import { FEATURES } from '@/config/features';
 import { getOriginalLogoUrl, extractCleanDomain } from '@/lib/logos';
@@ -14,8 +14,11 @@ if (typeof window !== 'undefined') {
 
 interface FullScreenMapProps {
   listings: Listing[];
+  events?: EventItem[];
+  showEvents?: boolean;
   selectedSlug: string | null;
   onSelectListing: (listing: Listing) => void;
+  onSelectEvent?: (event: EventItem) => void;
   onDeselectListing: () => void;
   coastalTourActive?: boolean;
   coastalStopIndex?: number;
@@ -226,6 +229,34 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
   return wrapper;
 }
 
+// Build a distinct calendar-shaped pin for Vizag Events
+function buildEventPinEl(event: EventItem): HTMLDivElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'vsm-marker-root';
+  wrapper.style.cssText = 'width: 40px; height: 44px; z-index: 22; cursor: pointer;';
+
+  const dt = new Date(event.start_at);
+  const dayNum = isNaN(dt.getTime()) ? 'EV' : String(dt.getDate());
+  const monthShort = isNaN(dt.getTime())
+    ? 'EVENT'
+    : dt.toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase();
+
+  wrapper.innerHTML = `
+    <div class="vsm-pin-container" style="display:flex;flex-direction:column;align-items:center;">
+      <div style="width:38px;height:40px;border-radius:10px;overflow:hidden;border:2px solid #3A0F34;background:#DDE3E8;box-shadow:0 4px 12px rgba(58,15,52,0.28);display:flex;flex-direction:column;">
+        <div style="background:#3A0F34;color:#EAAA00;font-size:8px;font-weight:800;text-align:center;padding:2px 0;letter-spacing:0.08em;">
+          ${monthShort}
+        </div>
+        <div style="flex:1;background:#EAAA00;color:#3A0F34;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+          ${dayNum}
+        </div>
+      </div>
+      <div class="vsm-pin-tooltip">${event.title}</div>
+    </div>
+  `;
+  return wrapper;
+}
+
 // Build cluster tile element (matches Hyderabad Startup Map green rounded squares)
 function buildClusterEl(count: number): HTMLDivElement {
   const size = count > 20 ? 46 : count > 10 ? 42 : 38;
@@ -363,8 +394,11 @@ function clusterListings(listings: Listing[], zoom: number): PinOrCluster[] {
 
 export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   listings,
+  events = [],
+  showEvents = false,
   selectedSlug,
   onSelectListing,
+  onSelectEvent,
   onDeselectListing,
   coastalTourActive,
   coastalStopIndex = 0,
@@ -372,6 +406,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const eventMarkersRef = useRef<Marker[]>([]);
   const landmarkMarkersRef = useRef<Marker[]>([]);
   const fallbackAppliedRef = useRef(false);
 
@@ -529,6 +564,8 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     return () => {
       clearTimeout(styleLoadTimeout);
       clearMarkers();
+      eventMarkersRef.current.forEach((m) => m.remove());
+      eventMarkersRef.current = [];
       landmarkMarkersRef.current.forEach((m) => m.remove());
       landmarkMarkersRef.current = [];
       map.remove();
@@ -543,6 +580,28 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       renderPins(mapRef.current, listings);
     }
   }, [listings, selectedSlug, renderPins]);
+
+  // Render or clear calendar-shaped Event pins when Show Events is toggled
+  useEffect(() => {
+    eventMarkersRef.current.forEach((m) => m.remove());
+    eventMarkersRef.current = [];
+
+    const map = mapRef.current;
+    if (!map || !showEvents || !events.length) return;
+
+    events.forEach((ev) => {
+      if (!ev.lat || !ev.lng) return;
+      const el = buildEventPinEl(ev);
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelectEvent?.(ev);
+      });
+      const marker = new Marker({ element: el, anchor: 'center' })
+        .setLngLat([ev.lng, ev.lat])
+        .addTo(map);
+      eventMarkersRef.current.push(marker);
+    });
+  }, [showEvents, events, onSelectEvent]);
 
   // Fly to selected listing
   useEffect(() => {

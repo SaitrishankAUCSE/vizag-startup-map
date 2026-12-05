@@ -26,8 +26,9 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Calendar,
 } from 'lucide-react';
-import { Listing, Submission, Claim } from '@/types';
+import { Listing, Submission, Claim, EventItem } from '@/types';
 import { ImportReport } from '@/app/api/admin/import/route';
 import { LeadQueueTab } from '@/components/admin/LeadQueueTab';
 
@@ -41,11 +42,12 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'queue' | 'leads' | 'quality' | 'claims' | 'all'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'leads' | 'quality' | 'claims' | 'events' | 'all'>('queue');
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [pendingListings, setPendingListings] = useState<Listing[]>([]);
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [eventsList, setEventsList] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
@@ -68,10 +70,11 @@ export default function AdminPage() {
         headers['x-admin-token'] = token;
       }
 
-      const [subsRes, listingsRes, claimsRes] = await Promise.all([
+      const [subsRes, listingsRes, claimsRes, eventsRes] = await Promise.all([
         fetch('/api/admin/submissions', { headers }).catch(() => null),
         fetch('/api/listings?status=all', { headers }).catch(() => null),
         fetch('/api/claim', { headers }).catch(() => null),
+        fetch('/api/admin/events', { headers }).catch(() => null),
       ]);
 
       if (subsRes && subsRes.ok) {
@@ -91,6 +94,11 @@ export default function AdminPage() {
       if (claimsRes && claimsRes.ok) {
         const claimsData = await claimsRes.json();
         setClaims(claimsData.claims || []);
+      }
+
+      if (eventsRes && eventsRes.ok) {
+        const eventsData = await eventsRes.json();
+        setEventsList(eventsData.events || []);
       }
     } catch (err) {
       console.error('Failed to load admin data:', err);
@@ -615,6 +623,21 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('events')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'events'
+                ? 'bg-[#0E4D64] text-white shadow-2xs'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Events</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
+              {eventsList.filter((e) => e.status === 'pending').length}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'all'
@@ -1044,6 +1067,98 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ── TAB 5: EVENTS MODERATION ── */}
+        {activeTab === 'events' && (
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
+              Events Moderation Queue ({eventsList.length})
+            </h2>
+            {eventsList.length === 0 ? (
+              <p className="text-xs text-gray-500">No events submitted yet.</p>
+            ) : (
+              <div className="divide-y divide-gray-100 text-xs">
+                {eventsList.map((ev) => (
+                  <div key={ev.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="font-bold text-gray-900">{ev.title}</div>
+                      <div className="text-gray-500">
+                        {ev.organizer_name} · {ev.venue_name} ·{' '}
+                        {new Date(ev.start_at).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          timeZone: 'Asia/Kolkata',
+                        })}
+                      </div>
+                      <a
+                        href={ev.official_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-teal-700 hover:underline inline-flex items-center gap-1"
+                      >
+                        Official Proof <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-bold uppercase text-[10px]">
+                        {ev.status}
+                      </span>
+                      {ev.status !== 'approved' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch('/api/admin/events', {
+                              method: 'PATCH',
+                              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                              body: JSON.stringify({ eventId: ev.id, status: 'approved' }),
+                            });
+                            await loadData();
+                          }}
+                          className="px-2.5 py-1 rounded bg-green-600 text-white font-bold cursor-pointer"
+                        >
+                          Approve
+                        </button>
+                      )}
+                      {ev.status === 'approved' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch('/api/admin/events', {
+                              method: 'PATCH',
+                              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                              body: JSON.stringify({ eventId: ev.id, status: 'cancelled' }),
+                            });
+                            await loadData();
+                          }}
+                          className="px-2.5 py-1 rounded bg-amber-600 text-white font-bold cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                      {ev.status !== 'rejected' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch('/api/admin/events', {
+                              method: 'PATCH',
+                              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                              body: JSON.stringify({ eventId: ev.id, status: 'rejected' }),
+                            });
+                            await loadData();
+                          }}
+                          className="px-2.5 py-1 rounded bg-red-600 text-white font-bold cursor-pointer"
+                        >
+                          Reject
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

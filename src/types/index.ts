@@ -268,12 +268,48 @@ export interface Submission {
   updated_at: string;
 }
 
+export type EventType =
+  | 'demo_day'
+  | 'hackathon'
+  | 'meetup'
+  | 'workshop'
+  | 'conference'
+  | 'other';
+
+export type EventStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export interface EventItem {
+  id: string;
+  title: string;
+  slug: string;
+  type: EventType;
+  start_at: string;
+  end_at: string;
+  timezone: string; // 'Asia/Kolkata'
+  venue_name: string;
+  address: string;
+  area?: Area | string;
+  lat: number;
+  lng: number;
+  organizer_name: string;
+  organizer_listing_id?: string | null;
+  official_url: string;
+  cost_text: string;
+  is_free?: boolean;
+  short_description: string; // max 200 chars
+  source_url: string;
+  status: EventStatus;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface FilterState {
   type: string;
   area: string;
   stage: string;
   sector: string;
   hiringOnly: boolean;
+  showEvents?: boolean;
   search: string;
   maxBeachDistance?: number;
   foundedYearMax?: number;
