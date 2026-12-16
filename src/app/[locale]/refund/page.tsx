@@ -62,7 +62,7 @@ export default function RefundPolicyPage() {
           <section className="space-y-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
             <h2 className="text-base font-bold text-[#3A0F34]">3. Community Contact</h2>
             <p>
-              For questions regarding listings, directory additions, or corrections, reach out to the editorial team: <strong>hello@vizagstartupmap.com</strong>.
+              For questions regarding listings, directory additions, or corrections, reach out to the editorial team: <strong>hello@vizag-startup-map.vercel.app</strong>.
             </p>
           </section>
         </div>

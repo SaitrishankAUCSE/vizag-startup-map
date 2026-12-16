@@ -27,7 +27,7 @@ export async function sendEmailAlert({
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          from: 'Vizag Startup Map <alerts@vizagstartupmap.com>',
+          from: 'Vizag Startup Map <alerts@vizag-startup-map.vercel.app>',
           to: [to],
           subject,
           html: htmlContent,
@@ -103,7 +103,7 @@ export async function notifySubscribersOfNewStartup(startup: {
   const sectorText = startup.sector || 'Technology';
   const areaText = startup.area || 'Visakhapatnam';
   const oneLiner = startup.one_liner || startup.description || 'A newly verified venture joining the Visakhapatnam tech corridor.';
-  const mapUrl = `https://vizagstartupmap.com/?startup=${startup.slug}`;
+  const mapUrl = `https://vizag-startup-map.vercel.app/?startup=${startup.slug}`;
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -139,7 +139,7 @@ export async function notifySubscribersOfNewStartup(startup: {
             ${startup.website ? `<a href="${startup.website}" class="website-link">Visit Official Website</a>` : ''}
           </div>
           <div class="footer">
-            You are receiving this update because you subscribed to alerts on <a href="https://vizagstartupmap.com" style="color:#3A0F34; font-weight:600;">Vizag Startup Map</a>.
+            You are receiving this update because you subscribed to alerts on <a href="https://vizag-startup-map.vercel.app" style="color:#3A0F34; font-weight:600;">Vizag Startup Map</a>.
           </div>
         </div>
       </body>

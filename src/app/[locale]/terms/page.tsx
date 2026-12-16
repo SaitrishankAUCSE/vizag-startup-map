@@ -90,7 +90,7 @@ export default function TermsPage() {
           <section className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
             <h2 className="text-base font-bold text-gray-950">7. Contact Information</h2>
             <p>
-              For inquiries regarding these Terms of Service or organization listings, contact us at: <strong>legal@vizagstartupmap.com</strong>.
+              For inquiries regarding these Terms of Service or organization listings, contact us at: <strong>legal@vizag-startup-map.vercel.app</strong>.
             </p>
           </section>
         </div>

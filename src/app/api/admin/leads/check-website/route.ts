@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       const timeoutId = setTimeout(() => controller.abort(), 4000);
       const robotsRes = await fetch(`${domain}/robots.txt`, {
         signal: controller.signal,
-        headers: { 'User-Agent': 'VizagStartupMapBot/1.0 (+https://vizagstartupmap.com)' },
+        headers: { 'User-Agent': 'VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app)' },
       });
       clearTimeout(timeoutId);
 
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         method: 'GET',
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; VizagStartupMapBot/1.0; +https://vizagstartupmap.com)',
+          'User-Agent': 'Mozilla/5.0 (compatible; VizagStartupMapBot/1.0; +https://vizag-startup-map.vercel.app)',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         },
       });

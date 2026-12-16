@@ -84,7 +84,7 @@ async function sendSubmissionConfirmationEmail(params: {
 }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
-  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizagstartupmap.com';
+  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
 
   await fetch('https://api.resend.com/emails', {
     method: 'POST',

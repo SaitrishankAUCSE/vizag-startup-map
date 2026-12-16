@@ -66,7 +66,7 @@ export function generateEventIcs(event: EventItem, appUrl = 'https://vizag-start
     'END:STANDARD',
     'END:VTIMEZONE',
     'BEGIN:VEVENT',
-    `UID:${escapeIcsText(event.id || event.slug)}@vizagstartupmap.com`,
+    `UID:${escapeIcsText(event.id || event.slug)}@vizag-startup-map.vercel.app`,
     `DTSTAMP:${dtStamp}`,
     `DTSTART;TZID=Asia/Kolkata:${dtStart}`,
     `DTEND;TZID=Asia/Kolkata:${dtEnd}`,

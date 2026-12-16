@@ -51,9 +51,9 @@ export default async function StartupDetailPage({ params }: PageProps) {
 
   const jsonLd = generateStartupJsonLd(listing);
   const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: 'Home', url: 'https://vizagstartupmap.com' },
-    { name: listing.area, url: `https://vizagstartupmap.com/area/${listing.area.toLowerCase().replace(/\s+/g, '-')}` },
-    { name: listing.name, url: `https://vizagstartupmap.com/startup/${listing.slug}` },
+    { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
+    { name: listing.area, url: `https://vizag-startup-map.vercel.app/area/${listing.area.toLowerCase().replace(/\s+/g, '-')}` },
+    { name: listing.name, url: `https://vizag-startup-map.vercel.app/startup/${listing.slug}` },
   ]);
 
   return (

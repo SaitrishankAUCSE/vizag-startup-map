@@ -3,7 +3,7 @@ import { Listing } from '@/types';
 /**
  * Generates Schema.org JSON-LD for a startup listing
  */
-export function generateStartupJsonLd(listing: Listing, appUrl: string = 'https://vizagstartupmap.com') {
+export function generateStartupJsonLd(listing: Listing, appUrl: string = 'https://vizag-startup-map.vercel.app') {
   return {
     '@context': 'https://schema.org',
     '@type': listing.type === 'campus' ? 'EducationalOrganization' : 'Organization',

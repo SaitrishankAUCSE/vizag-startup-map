@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
               You are now subscribed to <strong>New Company Alerts</strong>. You will receive an instant email alert whenever a newly verified company or startup is added to the Visakhapatnam map.
             </p>
             <div style="text-align: center; margin: 28px 0 16px 0;">
-              <a href="https://vizagstartupmap.com" style="background: #3A0F34; color: #DDE3E8; padding: 10px 22px; border-radius: 9999px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-block;">
+              <a href="https://vizag-startup-map.vercel.app" style="background: #3A0F34; color: #DDE3E8; padding: 10px 22px; border-radius: 9999px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-block;">
                 Explore the Interactive Map →
               </a>
             </div>

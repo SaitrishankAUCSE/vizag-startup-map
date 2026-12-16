@@ -71,7 +71,7 @@ export async function geocodeVizagAddress(address: string, area?: string): Promi
 
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'VizagStartupMap/1.0 (https://vizagstartupmap.com; contact@vizagstartupmap.com)',
+        'User-Agent': 'VizagStartupMap/1.0 (https://vizag-startup-map.vercel.app; contact@vizag-startup-map.vercel.app)',
         'Accept-Language': 'en',
       },
       signal: controller.signal,

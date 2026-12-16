@@ -13,7 +13,7 @@ export async function fetchLeverJobs(boardSlug: string): Promise<NormalizedAtsJo
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'VizagStartupMap-AtsSync/1.0 (+https://vizagstartupmap.com)',
+      'User-Agent': 'VizagStartupMap-AtsSync/1.0 (+https://vizag-startup-map.vercel.app)',
       Accept: 'application/json',
     },
     signal: controller.signal,

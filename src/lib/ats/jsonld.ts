@@ -3,7 +3,7 @@
  *
  * Rules:
  *  1. Checks and respects robots.txt before fetching.
- *  2. Custom User-Agent: VizagStartupMapBot/1.0 (+https://vizagstartupmap.com/bot; contact@vizagstartupmap.com).
+ *  2. Custom User-Agent: VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app/bot; contact@vizag-startup-map.vercel.app).
  *  3. Maximum once a day per company.
  *  4. Extracts only schema.org/JobPosting structured data.
  *  5. Never scrapes LinkedIn, Naukri, Indeed, or unallowed pages.
@@ -69,7 +69,7 @@ export async function fetchJsonLdJobs(careersUrl: string): Promise<NormalizedAts
     const timeoutId = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(careersUrl, {
       headers: {
-        'User-Agent': 'VizagStartupMapBot/1.0 (+https://vizagstartupmap.com/bot; contact@vizagstartupmap.com)',
+        'User-Agent': 'VizagStartupMapBot/1.0 (+https://vizag-startup-map.vercel.app/bot; contact@vizag-startup-map.vercel.app)',
         Accept: 'text/html,application/xhtml+xml',
       },
       signal: controller.signal,

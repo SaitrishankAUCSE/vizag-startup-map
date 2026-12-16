@@ -23,7 +23,7 @@ async function sendAdminReportEmail(params: {
   const apiKey = process.env.RESEND_API_KEY;
   if (!adminTo || !apiKey) return false;
 
-  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizagstartupmap.com';
+  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
   const subject =
     params.kind === 'remove_listing'
       ? `[URGENT Removal Request] ${params.listingName}`

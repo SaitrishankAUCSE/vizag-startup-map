@@ -27,8 +27,8 @@ export const VIZAG_LAND_RULES = {
 };
 
 // User-Agent and Contact
-export const USER_AGENT = process.env.BOT_USER_AGENT || 'VizagStartupMapBot/1.0 (contact@vizagstartupmap.com)';
-export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'contact@vizagstartupmap.com';
+export const USER_AGENT = process.env.BOT_USER_AGENT || 'VizagStartupMapBot/1.0 (contact@vizag-startup-map.vercel.app)';
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'contact@vizag-startup-map.vercel.app';
 
 // Request constraints
 export const TIMEOUT_MS = 8000;

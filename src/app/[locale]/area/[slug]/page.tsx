@@ -64,9 +64,9 @@ export default async function AreaPage({ params }: PageProps) {
       : [83.32, 17.72];
 
   const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: 'Home', url: 'https://vizagstartupmap.com' },
-    { name: 'Areas', url: 'https://vizagstartupmap.com' },
-    { name: areaInfo.title, url: `https://vizagstartupmap.com/area/${slug}` },
+    { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
+    { name: 'Areas', url: 'https://vizag-startup-map.vercel.app' },
+    { name: areaInfo.title, url: `https://vizag-startup-map.vercel.app/area/${slug}` },
   ]);
 
   return (

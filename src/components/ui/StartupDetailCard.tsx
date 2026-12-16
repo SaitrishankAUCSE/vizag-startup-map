@@ -648,7 +648,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
         <ShareModal
           title={`${listing.name} on Vizag Startup Map`}
           description={listing.one_liner || listing.description}
-          url={`https://vizagstartupmap.com/?startup=${listing.slug}`}
+          url={`https://vizag-startup-map.vercel.app/?startup=${listing.slug}`}
           onClose={() => setShowShareModal(false)}
         />
       )}

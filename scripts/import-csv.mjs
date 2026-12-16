@@ -82,7 +82,7 @@ async function geocode(address, area) {
   try {
     const q = encodeURIComponent(`${address}, ${area || ''}, Visakhapatnam, Andhra Pradesh, India`);
     const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`, {
-      headers: { 'User-Agent': 'VizagStartupMapCLI/1.0 (contact@vizagstartupmap.com)' },
+      headers: { 'User-Agent': 'VizagStartupMapCLI/1.0 (contact@vizag-startup-map.vercel.app)' },
     });
     const data = await res.json();
     if (Array.isArray(data) && data.length > 0) {

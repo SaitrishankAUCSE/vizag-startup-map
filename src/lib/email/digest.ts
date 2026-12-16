@@ -350,7 +350,7 @@ export async function dispatchMorningDigest(): Promise<{
                 ${s.one_liner || s.description || 'Newly verified venture in Visakhapatnam.'}
               </p>
               <div>
-                <a href="https://vizagstartupmap.com/?startup=${s.slug}" style="background: #EAAA00; color: #3A0F34; text-decoration: none; font-size: 11px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; text-transform: uppercase; display: inline-block;">
+                <a href="https://vizag-startup-map.vercel.app/?startup=${s.slug}" style="background: #EAAA00; color: #3A0F34; text-decoration: none; font-size: 11px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; text-transform: uppercase; display: inline-block;">
                   View on Live Map →
                 </a>
               </div>
@@ -439,13 +439,13 @@ export async function dispatchMorningDigest(): Promise<{
               <p style="font-size: 12px; margin: 0 0 12px 0; color: #DDE3E8; line-height: 1.5;">
                 Vizag Startup Map is 100% free and open. All subscribers receive continuous daily updates, verified founder contacts, and open CSV ecosystem exports with zero fees.
               </p>
-              <a href="https://vizagstartupmap.com" style="background: #EAAA00; color: #3A0F34; text-decoration: none; font-size: 11px; font-weight: 800; padding: 8px 18px; border-radius: 9999px; display: inline-block;">
+              <a href="https://vizag-startup-map.vercel.app" style="background: #EAAA00; color: #3A0F34; text-decoration: none; font-size: 11px; font-weight: 800; padding: 8px 18px; border-radius: 9999px; display: inline-block;">
                 Explore Interactive Map →
               </a>
             </div>
           </div>
           <div class="footer">
-            You are receiving this morning digest because you subscribed on <a href="https://vizagstartupmap.com" style="color: #3A0F34; font-weight: 700;">Vizag Startup Map</a>.<br />
+            You are receiving this morning digest because you subscribed on <a href="https://vizag-startup-map.vercel.app" style="color: #3A0F34; font-weight: 700;">Vizag Startup Map</a>.<br />
             100% free public interest atlas for the Visakhapatnam tech corridor.
           </div>
         </div>

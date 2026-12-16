@@ -21,7 +21,7 @@ export async function fetchGreenhouseJobs(boardSlug: string): Promise<Normalized
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'VizagStartupMap-AtsSync/1.0 (+https://vizagstartupmap.com)',
+      'User-Agent': 'VizagStartupMap-AtsSync/1.0 (+https://vizag-startup-map.vercel.app)',
       Accept: 'application/json',
     },
     signal: controller.signal,

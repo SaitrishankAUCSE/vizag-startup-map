@@ -64,9 +64,9 @@ export default async function SectorPage({ params }: PageProps) {
       : [83.32, 17.72];
 
   const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: 'Home', url: 'https://vizagstartupmap.com' },
-    { name: 'Sectors', url: 'https://vizagstartupmap.com' },
-    { name: sectorInfo.title, url: `https://vizagstartupmap.com/sector/${slug}` },
+    { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
+    { name: 'Sectors', url: 'https://vizag-startup-map.vercel.app' },
+    { name: sectorInfo.title, url: `https://vizag-startup-map.vercel.app/sector/${slug}` },
   ]);
 
   return (
