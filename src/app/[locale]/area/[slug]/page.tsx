@@ -20,6 +20,15 @@ function normalizeSlug(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
+export async function generateStaticParams() {
+  const listings = await getListings();
+  const slugs = new Set<string>();
+  for (const l of listings) {
+    if (l.area) slugs.add(normalizeSlug(l.area));
+  }
+  return Array.from(slugs).map((slug) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const areaKey = normalizeSlug(slug);

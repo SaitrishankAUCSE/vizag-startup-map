@@ -4,18 +4,29 @@ import { getListings, getJobs, getEcosystemStats } from '@/lib/data';
 import { getUpcomingEvents } from '@/lib/events/service';
 import { LandingMapView } from '@/components/map/LandingMapView';
 
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
+
 export const metadata: Metadata = {
   title: 'Vizag Startup Map | Visakhapatnam Startup Ecosystem',
   description:
     'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam on one interactive living map.',
+  alternates: {
+    canonical: BASE_URL,
+  },
   openGraph: {
     title: 'Vizag Startup Map — An Ecosystem Mapped',
     description:
       'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
-    url: 'https://vizagstartupmap.com',
+    url: BASE_URL,
     siteName: 'Vizag Startup Map',
     locale: 'en_IN',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Vizag Startup Map — Visakhapatnam Startup Ecosystem',
+    description:
+      'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam.',
   },
 };
 
@@ -30,14 +41,48 @@ export default async function HomePage() {
     getUpcomingEvents(),
   ]);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Vizag Startup Map Directory',
+    numberOfItems: listings.length,
+    itemListElement: listings.slice(0, 100).map((l, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'Organization',
+        name: l.name,
+        url: `${BASE_URL}/startup/${l.slug}`,
+      },
+    })),
+  };
+
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#DDE3E8]" />}>
-      <LandingMapView
-        initialListings={listings}
-        initialJobs={jobs}
-        initialEvents={events}
-        initialStats={stats}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </Suspense>
+      <section className="sr-only" aria-label="Visakhapatnam Startups Directory">
+        <h1>Vizag Startup Map — Visakhapatnam Startup Ecosystem</h1>
+        <ul>
+          {listings.map((l) => (
+            <li key={l.id}>
+              <a href={`/startup/${l.slug}`}>
+                {l.name} — {l.type} · {l.sector} · {l.area}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Suspense fallback={<div className="fixed inset-0 bg-[#DDE3E8]" />}>
+        <LandingMapView
+          initialListings={listings}
+          initialJobs={jobs}
+          initialEvents={events}
+          initialStats={stats}
+        />
+      </Suspense>
+    </>
   );
 }

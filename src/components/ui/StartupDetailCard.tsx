@@ -459,8 +459,19 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           )}
 
-          {/* Action Buttons: VISIT WEBSITE & CAREERS */}
+          {/* Action Buttons: VISIT WEBSITE & GET DIRECTIONS */}
           <div className="flex gap-2 flex-wrap pt-1">
+            {listing.lat && listing.lng && (
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8] hover:bg-[#3A0F34] text-[#3A0F34] hover:text-[#DDE3E8] px-3.5 py-2 text-xs font-bold transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Get directions</span>
+              </a>
+            )}
             {listing.website && (
               <a
                 href={listing.website}
