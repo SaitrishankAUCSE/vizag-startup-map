@@ -12,12 +12,6 @@ import {
   createNewsletterToken,
   verifyNewsletterToken,
 } from '../src/lib/newsletter/provider.ts';
-import { classifyJobExplicitly } from '../src/lib/jobs/classify.ts';
-import {
-  detectClosedPostingSignals,
-  extractJsonLdJobPostings,
-  fuzzyTitleMatch,
-} from '../src/lib/jobs/parser.ts';
 import { checkRateLimit } from '../src/lib/security/rateLimit.ts';
 
 test('Phase A2: ICS generation includes Asia/Kolkata timezone and escaped fields', () => {
@@ -101,62 +95,6 @@ test('Phase A3: Newsletter double opt-in & unsubscribe tokens verify and reject 
   assert.equal(validUnsub.email, 'founder@vizag.io');
 });
 
-test('Phase A4: Explicit job classifier sets values ONLY from explicit signals and defaults to unknown', () => {
-  const internJob = classifyJobExplicitly({
-    title: 'Software Engineering Intern',
-    locationText: 'Visakhapatnam (Remote)',
-  });
-  assert.equal(internJob.employment_type, 'internship');
-  assert.equal(internJob.experience_level, 'fresher');
-  assert.equal(internJob.work_mode, 'remote');
-
-  const ambiguousJob = classifyJobExplicitly({
-    title: 'Backend Developer',
-    locationText: 'Rushikonda IT Park, Visakhapatnam',
-  });
-  assert.equal(ambiguousJob.employment_type, 'unknown');
-  assert.equal(ambiguousJob.experience_level, 'unknown');
-  assert.equal(ambiguousJob.work_mode, 'unknown');
-
-  const founderMarked = classifyJobExplicitly({
-    title: 'Product Associate',
-    fresherFriendly: true,
-  });
-  assert.equal(founderMarked.experience_level, 'fresher');
-});
-
-test('Live Job Verifier Parser: detects closed postings, parses JSON-LD JobPosting, and fuzzy-matches titles', () => {
-  assert.equal(detectClosedPostingSignals('', 404).closed, true);
-  assert.equal(
-    detectClosedPostingSignals('<html><body>Sorry, this position has been filled.</body></html>', 200).closed,
-    true
-  );
-  assert.equal(
-    detectClosedPostingSignals('<html><body>Apply now for Firmware Engineer</body></html>', 200).closed,
-    false
-  );
-
-  const html = `
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org/",
-        "@type": "JobPosting",
-        "title": "Embedded Firmware Engineer",
-        "url": "/careers/embedded-firmware",
-        "employmentType": "FULL_TIME",
-        "datePosted": "2026-12-01"
-      }
-    </script>
-  `;
-  const parsed = extractJsonLdJobPostings(html, 'https://example.com/careers');
-  assert.equal(parsed.length, 1);
-  assert.equal(parsed[0].title, 'Embedded Firmware Engineer');
-  assert.equal(parsed[0].applyUrl, 'https://example.com/careers/embedded-firmware');
-
-  assert.equal(fuzzyTitleMatch('BMS Firmware & Embedded Hardware Engineer', ['Embedded Firmware Engineer']), true);
-  assert.equal(fuzzyTitleMatch('Marketing Manager', ['Embedded Firmware Engineer']), false);
-});
-
 test('Phase A1 & A5: Rate limiter blocks bursts and i18n/review.csv marks Telugu strings needs_review', () => {
   const key = `test-rate-${Date.now()}`;
   assert.equal(checkRateLimit(key, 2, 60_000).allowed, true);
@@ -166,5 +104,5 @@ test('Phase A1 & A5: Rate limiter blocks bursts and i18n/review.csv marks Telugu
   const csv = fs.readFileSync('i18n/review.csv', 'utf8');
   const lines = csv.trim().split('\n');
   assert.ok(lines.length > 50, 'i18n/review.csv should contain all translation keys');
-  assert.ok(lines.slice(1).every((l) => l.endsWith(',needs_review')));
+  assert.ok(lines.slice(1).every((l) => l.trim().endsWith(',needs_review')));
 });

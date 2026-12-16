@@ -8,7 +8,6 @@ import { Header } from '@/components/layout/Header';
 import { HeroPanel } from '@/components/directory/HeroPanel';
 import { CompanyDrawer } from './CompanyDrawer';
 import { BangaloreGridView } from './BangaloreGridView';
-import { JobAlertModal } from './JobAlertModal';
 import { ProLockModal } from './ProLockModal';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SegmentedToggle } from '@/components/ui/Button';
@@ -421,12 +420,6 @@ export function MapDirectoryView({
         listing={selectedListing}
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-      />
-
-      {/* Job Alert Modal */}
-      <JobAlertModal
-        isOpen={alertModalOpen}
-        onClose={() => setAlertModalOpen(false)}
       />
 
       {/* Pro Lock Modal */}

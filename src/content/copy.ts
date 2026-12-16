@@ -187,8 +187,8 @@ export const COPY = {
         body: 'We check MCA master data for Registered companies or verify all 5 public evidence checks for Early-stage startups. Nothing goes live until approved.',
       },
       {
-        title: '4. Daily job sync & upgrades',
-        body: 'Connect Greenhouse, Lever, Ashby, or post manual jobs from your Founder Dashboard. Early-stage startups start with a 30-day "New" probation (max 3 active jobs) and can upgrade to Registered anytime.',
+        title: '4. Keep your profile & registration up to date',
+        body: 'Update your startup details anytime from your Founder Dashboard. Early-stage startups start with a 30-day "New" probation and can upgrade to Registered anytime.',
       },
     ],
     faqTitle: 'Frequently asked questions',

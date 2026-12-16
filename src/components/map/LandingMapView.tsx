@@ -10,7 +10,6 @@ import { Listing, Job, EventItem, FilterState, PublicStats } from '@/types';
 import { FloatingTopBar } from '@/components/ui/FloatingTopBar';
 import { FilterPanel } from '@/components/ui/FilterPanel';
 import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
-import { BottomJobsPill, JobsPanel } from '@/components/ui/JobsPanel';
 import { FloatingCreatorCard } from '@/components/ui/FloatingCreatorCard';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { CommunitySurveyWidget } from '@/components/ui/CommunitySurveyWidget';
@@ -21,7 +20,17 @@ import { MAP_CONFIG } from '@/config/map';
 // SSR-disabled map (MapLibre requires browser APIs)
 const FullScreenMap = dynamic(
   () => import('@/components/map/FullScreenMap').then((m) => m.FullScreenMap),
-  { ssr: false, loading: () => <div className="absolute inset-0 bg-[#DDE3E8]" /> }
+  {
+    ssr: false,
+    loading: () => (
+      <div className="absolute inset-0 bg-[#DDE3E8] flex items-center justify-center p-6">
+        <div className="w-full max-w-md space-y-3 animate-pulse">
+          <div className="h-10 rounded-full bg-[#3A0F34]/10" />
+          <div className="h-64 rounded-2xl bg-[#3A0F34]/10" />
+        </div>
+      </div>
+    ),
+  }
 );
 
 interface LandingMapViewProps {
@@ -439,12 +448,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </div>
       )}
 
-      {/* ── Bottom center: jobs pill ── */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1100] pointer-events-auto">
-        <BottomJobsPill jobs={initialJobs} onOpenJobsPanel={() => setShowJobsPanel(true)} />
-      </div>
-
-      {/* ── Bottom left: stats / creator card ── */}
+      {/* ── Bottom left: honest stats & quick links ── */}
       <div className="absolute bottom-6 left-4 z-[1100] space-y-2 max-w-[420px]">
         {FEATURES.creatorCard && initialListings.length > 0 && (
           <FloatingCreatorCard
@@ -454,14 +458,17 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         )}
         {/* Link row: Sculpted Geometric Micro-Cards */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="bg-white/75 border border-[#3A0F34]/20 backdrop-blur-md text-[#3A0F34] rounded-xl rounded-tr-xs rounded-bl-xs px-3 py-1.5 text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_6px_rgba(16,185,129,0.8)] animate-pulse" />
-            <span>{initialListings.length} startups</span>
+          <div className="bg-white/90 border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl rounded-tr-xs rounded-bl-xs px-3 py-1.5 text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
+            <span>
+              {initialStats?.total_startups ?? initialListings.filter((l) => l.type === 'startup').length} startups ·{' '}
+              {initialStats?.total_investors ?? initialListings.filter((l) => l.type === 'investor').length} investor ·{' '}
+              {initialStats?.total_incubators ?? initialListings.filter((l) => l.type === 'incubator').length} incubators
+            </span>
           </div>
           {[
             { href: '/about', label: 'About' },
-            { href: '/news', label: 'News' },
-            { href: '/submit', label: 'List yours' },
+            { href: '/for-founders', label: 'For founders' },
+            { href: '/add-startup', label: 'Suggest a startup' },
           ].map(({ href, label }) => (
             <Link
               key={href}
@@ -512,17 +519,12 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </button>
       </div>
 
-      {/* ── Jobs panel ── */}
-      {showJobsPanel && (
-        <JobsPanel jobs={initialJobs} onClose={() => setShowJobsPanel(false)} />
-      )}
-
       {/* ── Multi-Platform Share Modal ── */}
       {showShareModal && (
         <ShareModal
           title="Vizag Startup Map — Visakhapatnam Tech Ecosystem"
-          url={typeof window !== 'undefined' ? window.location.href : 'https://vizagstartupmap.com'}
-          description="Explore startups, tech labs, investors, and active jobs across Visakhapatnam."
+          url={typeof window !== 'undefined' ? window.location.href : 'https://vizag-startup-map.vercel.app'}
+          description="Explore startups, investors, incubators, campuses, and coworking spaces across Visakhapatnam."
           onClose={() => setShowShareModal(false)}
         />
       )}

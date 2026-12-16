@@ -16,8 +16,6 @@ export const Footer: React.FC = () => {
     { label: 'For founders', href: '/for-founders' },
     { label: t('dataAndTrust'), href: '/data-and-trust' },
     { label: t('submit'), href: '/add-startup' },
-    { label: t('jobs'), href: '/jobs' },
-    { label: t('news'), href: '/news' },
     { label: t('privacy'), href: '/privacy' },
     { label: t('terms'), href: '/terms' },
   ];

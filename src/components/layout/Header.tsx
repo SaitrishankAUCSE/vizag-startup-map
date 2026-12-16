@@ -29,11 +29,9 @@ export const Header: React.FC<HeaderProps> = ({
   const navItems = [
     { label: t('map'), href: '/', icon: VizagNavIcons.map, fx: 'spin' as const },
     { label: t('grid'), href: '/grid', icon: VizagNavIcons.grid, fx: 'pop' as const },
-    { label: t('jobs'), href: '/jobs', icon: VizagNavIcons.jobs, fx: 'drop' as const },
     ...(FEATURES.events
       ? [{ label: t('events'), href: '/events', icon: VizagNavIcons.about, fx: 'glow' as const }]
       : []),
-    { label: t('news'), href: '/news', icon: VizagNavIcons.news, fx: 'wave' as const },
     { label: t('about'), href: '/about', icon: VizagNavIcons.about, fx: 'glow' as const },
   ];
 
