@@ -484,7 +484,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       {/* ── Bottom right: Data freshness + Coastal tour & Share button ── */}
       <div className="absolute bottom-6 right-4 z-[1100] flex items-center gap-2">
         {minutesAgo && (
-          <div className="hidden sm:flex items-center gap-1.5 bg-white/75 border border-[#3A0F34]/20 backdrop-blur-md text-[#3A0F34]/80 rounded-xl rounded-tr-xs rounded-bl-xs px-3 py-1.5 text-[10px] font-medium shadow-xs">
+          <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl rounded-tr-xs rounded-bl-xs px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
             <span>Data updated {minutesAgo}</span>
           </div>
