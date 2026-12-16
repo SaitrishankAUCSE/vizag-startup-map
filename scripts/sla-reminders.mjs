@@ -1,9 +1,11 @@
 import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-const projectId = process.env.FIREBASE_PROJECT_ID;
-const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+const projectId = process.env.FIREBASE_PROJECT_ID?.trim().replace(/^["']|["']$/g, '');
+const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim().replace(/^["']|["']$/g, '');
+const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim()
+  .replace(/^["']|["']$/g, '')
+  .replace(/\\n/g, '\n');
 
 if (!projectId || !clientEmail || !privateKey) {
   console.log('Firebase credentials missing; exiting.');

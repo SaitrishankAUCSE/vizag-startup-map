@@ -1,9 +1,7 @@
 name: Sync Tech News RSS
 
 on:
-  schedule:
-    - cron: '15 * * * *' # Hourly RSS sync
-  workflow_dispatch:
+  workflow_dispatch: # Manual trigger only (no hourly schedule / emails)
 
 jobs:
   sync:
