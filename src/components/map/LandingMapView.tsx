@@ -13,7 +13,6 @@ import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
 import { FloatingCreatorCard } from '@/components/ui/FloatingCreatorCard';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { CommunitySurveyWidget } from '@/components/ui/CommunitySurveyWidget';
-import { NewsletterSubscribeCard } from '@/components/ui/NewsletterSubscribeCard';
 import { FEATURES } from '@/config/features';
 import { MAP_CONFIG } from '@/config/map';
 
@@ -232,10 +231,10 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const handleViewModeChange = useCallback(
     (mode: 'map' | 'grid') => {
       if (mode === 'grid') {
-        router.push('/grid');
+        window.location.assign('/grid');
       }
     },
-    [router]
+    []
   );
 
   const handleSharePage = useCallback(() => {
@@ -528,9 +527,6 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           onClose={() => setShowShareModal(false)}
         />
       )}
-
-      {/* ── 30-Second Timed Newsletter Subscribe Prompt ── */}
-      <NewsletterSubscribeCard />
 
       {/* ── Community Pulse Survey Dialog (Triggered cleanly from bottom-right Feedback action) ── */}
       <CommunitySurveyWidget

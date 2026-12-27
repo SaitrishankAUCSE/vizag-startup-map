@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { COPY } from '@/content/copy';
 import { isProbationActive } from '@/lib/verification/earlyStage';
 import {
@@ -21,6 +22,8 @@ import {
   Info,
   Newspaper,
   Layers,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { Listing, Job } from '@/types';
 import { ReportModal } from './ReportModal';
@@ -79,6 +82,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
   const [reportModalKind, setReportModalKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const logoSrc = getOriginalLogoUrl(listing);
 
   const listingJobs = (jobs || []).filter((j) => j && j.listing_id === listing?.id && j.is_active);
@@ -113,10 +117,10 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
 
   const formattedVerifiedDate = verifiedDateStr
     ? new Date(verifiedDateStr).toLocaleDateString('en-IN', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
     : null;
 
   // Primary source
@@ -125,16 +129,16 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
     primarySource?.source_type === 'founder_submission'
       ? 'Submitted by founder'
       : primarySource?.source_type === 'incubator_page'
-      ? 'Incubator portfolio'
-      : primarySource?.source_type === 'startup_india'
-      ? 'Startup India directory'
-      : primarySource?.source_type === 'company_website'
-      ? 'Official company website'
-      : primarySource?.source_type === 'news'
-      ? 'Verified news source'
-      : primarySource?.source_url
-      ? 'Verified source'
-      : 'Verified directory entry';
+        ? 'Incubator portfolio'
+        : primarySource?.source_type === 'startup_india'
+          ? 'Startup India directory'
+          : primarySource?.source_type === 'company_website'
+            ? 'Official company website'
+            : primarySource?.source_type === 'news'
+              ? 'Verified news source'
+              : primarySource?.source_url
+                ? 'Verified source'
+                : 'Verified directory entry';
 
   // Traceable facts
   const hasFounded = Boolean(listing.founded_year && listing.founded_year_source);
@@ -144,51 +148,83 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
 
   return (
     <>
-      <div
-        className="
+      <motion.div
+        key={listing.id}
+        initial={{ opacity: 0, x: 40, scale: 0.98 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        exit={{ opacity: 0, x: 40, scale: 0.98 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.85 }}
+        className={`
           fixed z-[1300]
-          md:left-4 md:top-[108px] md:bottom-4 md:w-[370px] md:rounded-2xl md:slide-in-left
-          max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:max-h-[75dvh] max-md:rounded-t-2xl max-md:slide-up
-          bg-[#DDE3E8] border border-[#3A0F34]/12 shadow-[0_12px_48px_rgba(58,15,52,0.25)]
-          flex flex-col overflow-hidden text-[#3A0F34]
-        "
+          md:right-4 md:top-[84px] md:bottom-4 ${isExpanded ? 'md:w-[min(680px,50vw)]' : 'md:w-[400px]'} md:rounded-2xl
+          max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[78dvh]'} max-md:rounded-t-2xl
+          bg-[#DDE3E8] border border-[#3A0F34]/12 shadow-[0_20px_60px_rgba(58,15,52,0.28)]
+          flex flex-col overflow-hidden text-[#3A0F34] transition-[width,height] duration-300 ease-out
+        `}
       >
-        {/* Google Maps-style Hero Image Banner */}
+        {/* Google Maps-style Hero Image / Live Satellite Preview */}
         {(() => {
           const heroImg =
             (listing as any).cover_image_url ||
             (Array.isArray((listing as any).images) && (listing as any).images[0]) ||
             null;
-          const googleMapsUrl =
+          const mapQuery =
             listing.lat && listing.lng
-              ? `https://www.google.com/maps/search/?api=1&query=${listing.lat},${listing.lng}`
-              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  `${listing.name}, ${listing.address || listing.area || 'Visakhapatnam'}`
-                )}`;
+              ? `${listing.lat},${listing.lng}`
+              : `${listing.name}, ${listing.address || listing.area || 'Visakhapatnam'}`;
+          const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+          const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=k&z=17&ie=UTF8&iwloc=&output=embed`;
           return (
-            <div className="relative w-full h-36 shrink-0 overflow-hidden bg-gradient-to-br from-[#3A0F34] via-[#5c1e52] to-[#EAAA00]/80">
+            <div className={`relative w-full ${isExpanded ? 'h-56' : 'h-40'} shrink-0 overflow-hidden bg-[#3A0F34] transition-[height] duration-300 ease-out`}>
               {heroImg ? (
                 <img
                   src={heroImg}
                   alt={`${listing.name} location`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col justify-end p-4 bg-[radial-gradient(circle_at_top_right,rgba(234,170,0,0.35),transparent_60%)]">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#DDE3E8]/80">
-                    <MapPin className="w-3 h-3 text-[#EAAA00]" />
-                    <span>{listing.area || 'Visakhapatnam'}</span>
-                  </div>
-                  <div className="text-lg font-display font-extrabold text-white leading-tight truncate mt-0.5">
-                    {listing.sector || TYPE_LABELS[listing.type] || 'Tech & Innovation'}
-                  </div>
-                </div>
+                <iframe
+                  title={`${listing.name} Google Maps preview`}
+                  src={googleMapsEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full border-0 pointer-events-none scale-[1.35]"
+                />
               )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A0F34]/90 via-[#3A0F34]/20 to-black/25" />
+              <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded((v) => !v)}
+                  className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md text-white flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+                  title={isExpanded ? 'Collapse view' : 'Expand view'}
+                  aria-label={isExpanded ? 'Collapse view' : 'Expand view'}
+                >
+                  {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md text-white flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="pointer-events-none absolute bottom-3 left-3.5 right-32">
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#EAAA00]">
+                  <MapPin className="w-3 h-3" />
+                  <span className="truncate">{listing.area || 'Visakhapatnam'}</span>
+                </div>
+                <div className="text-sm font-display font-extrabold text-white leading-tight truncate mt-0.5">
+                  {listing.sector || TYPE_LABELS[listing.type] || 'Tech & Innovation'}
+                </div>
+              </div>
               <a
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 hover:bg-white text-[#3A0F34] text-[10px] font-bold px-2.5 py-1 shadow-md transition-colors"
+                className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 hover:bg-white text-[#3A0F34] text-[10px] font-bold px-2.5 py-1 shadow-md transition-all duration-200 hover:scale-105"
                 title="Open in Google Maps"
               >
                 <MapPin className="w-3 h-3" />
@@ -235,11 +271,10 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
 
                   {/* Business Model: Product or Service Based */}
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wide border ${
-                      isProductBased
-                        ? 'bg-emerald-500/10 text-emerald-800 border-emerald-500/25'
-                        : 'bg-indigo-500/10 text-indigo-900 border-indigo-500/25'
-                    }`}
+                    className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wide border ${isProductBased
+                      ? 'bg-emerald-500/10 text-emerald-800 border-emerald-500/25'
+                      : 'bg-indigo-500/10 text-indigo-900 border-indigo-500/25'
+                      }`}
                   >
                     {isProductBased ? '📦 Product' : '⚙️ Service'}
                   </span>
@@ -262,14 +297,14 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                         {listing.listing_tier === 'registered'
                           ? COPY.labels.registeredCompany
                           : listing.verified_on
-                          ? `Verified on ${listing.verified_on}`
-                          : listing.verified_at
-                          ? `Verified on ${new Date(listing.verified_at).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })}`
-                          : 'Verified'}
+                            ? `Verified on ${listing.verified_on}`
+                            : listing.verified_at
+                              ? `Verified on ${new Date(listing.verified_at).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}`
+                              : 'Verified'}
                       </span>
                     </span>
                   ) : null}
@@ -293,21 +328,127 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                   )}
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[#3A0F34]/10 text-[#3A0F34] cursor-pointer shrink-0"
-                aria-label="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </div>
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Google Maps-style Photos Strip */}
+          {(() => {
+            const customImages: string[] = Array.isArray((listing as any).images)
+              ? (listing as any).images
+              : (listing as any).cover_image_url
+                ? [(listing as any).cover_image_url]
+                : [];
+            const websiteUrl =
+              listing.website &&
+                !listing.website.includes('zaubacorp.com') &&
+                !listing.website.includes('tracxn.com')
+                ? listing.website.startsWith('http')
+                  ? listing.website
+                  : `https://${listing.website}`
+                : null;
+            const websiteShotUrl = websiteUrl
+              ? `https://api.microlink.io/?url=${encodeURIComponent(websiteUrl)}&screenshot=true&meta=false&embed=screenshot.url`
+              : null;
+            const googlePhotosUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              `${listing.name} ${listing.area || ''} Visakhapatnam`
+            )}`;
+            const streetEmbedUrl =
+              listing.lat && listing.lng
+                ? `https://maps.google.com/maps?q=${listing.lat},${listing.lng}&t=m&z=18&ie=UTF8&iwloc=&output=embed`
+                : null;
+
+            return (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#3A0F34]/60">
+                    Photos &amp; Views
+                  </span>
+                  <a
+                    href={googlePhotosUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] font-bold text-[#3A0F34] hover:underline flex items-center gap-1"
+                  >
+                    <span>All Google Maps photos</span>
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                </div>
+                <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {customImages.map((imgUrl, idx) => (
+                    <a
+                      key={idx}
+                      href={imgUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${listing.name} photo ${idx + 1}`}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </a>
+                  ))}
+                  {websiteShotUrl && (
+                    <a
+                      href={websiteUrl!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
+                      title="Live website preview"
+                    >
+                      <img
+                        src={websiteShotUrl}
+                        alt={`${listing.name} website preview`}
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
+                        }}
+                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5">
+                        Website
+                      </span>
+                    </a>
+                  )}
+                  {streetEmbedUrl && (
+                    <a
+                      href={googlePhotosUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
+                      title="Street map view"
+                    >
+                      <iframe
+                        title={`${listing.name} street map`}
+                        src={streetEmbedUrl}
+                        loading="lazy"
+                        className="w-full h-full border-0 pointer-events-none scale-[1.45]"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5">
+                        Street Map
+                      </span>
+                    </a>
+                  )}
+                  <a
+                    href={googlePhotosUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-32 h-24 shrink-0 rounded-xl border border-dashed border-[#3A0F34]/25 bg-white/50 hover:bg-white/80 flex flex-col items-center justify-center gap-1 text-center px-2 transition-colors"
+                  >
+                    <MapPin className="w-4 h-4 text-[#3A0F34]" />
+                    <span className="text-[10px] font-bold text-[#3A0F34] leading-tight">
+                      Google Maps Photos
+                    </span>
+                  </a>
+                </div>
+              </div>
+            );
+          })()}
+
           {listing.listing_tier === 'early_stage' && (
             <p className="text-[11px] font-medium text-[#3A0F34]/80 bg-[#DDE3E8] border border-[#3A0F34]/20 rounded-xl px-3 py-2">
               {COPY.labels.earlyStageSubtext}
@@ -413,94 +554,53 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           </div>
 
-          {/* 2. Direct Founder Contact Dossier (Real Data Only) */}
-          <div className="bg-[#3A0F34]/5 border border-[#3A0F34]/12 rounded-xl p-3 space-y-2">
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#3A0F34] flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
+          {/* 2. Leadership / Founder (only shown when real data exists) */}
+          {(listing.founder_name || listing.founder_linkedin || listing.linkedin_url || listing.linkedin) && (
+            <div className="bg-[#3A0F34]/5 border border-[#3A0F34]/12 rounded-xl p-3 space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#3A0F34] flex items-center gap-1.5">
                 <Users className="w-3 h-3 text-[#EAAA00]" />
-                <span>Founder Contact Dossier</span>
-              </span>
-              <span className="text-[9px] font-bold text-emerald-800 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.2 rounded-full">
-                Real Data Only
-              </span>
-            </div>
-
-            {listing.founder_name ? (
-              <div className="space-y-1.5">
-                <div className="text-xs font-bold text-[#3A0F34] flex items-center justify-between">
-                  <span>{listing.founder_name}</span>
-                  <span className="text-[10px] font-medium text-[#3A0F34]/60">Founder / Executive</span>
+                <span>Leadership</span>
+              </div>
+              {listing.founder_name && (
+                <div className="text-xs font-bold text-[#3A0F34]">
+                  {listing.founder_name}
                 </div>
-
-                {listing.founder_linkedin || listing.linkedin_url || listing.linkedin ? (
-                  <a
-                    href={listing.founder_linkedin || listing.linkedin_url || listing.linkedin || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0077B5] hover:underline"
-                  >
-                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
-                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.77v8.37H6.46v-8.37M7.84 6.7a1.61 1.61 0 1 0 0 3.22 1.61 1.61 0 0 0 0-3.22Z" />
-                    </svg>
-                    <span>Verified Founder LinkedIn ↗</span>
-                  </a>
-                ) : (
-                  <div className="text-[10px] text-[#3A0F34]/60 italic">
-                    No direct personal contact publicly listed. Contact via official website.
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="text-[10px] text-[#3A0F34]/60 italic">
-                No direct founder contact publicly listed. Official communications available via company website.
-              </div>
-            )}
-          </div>
-
-          {/* 3. Recent News & Press Coverage */}
-          <div className="space-y-2 pt-1 border-t border-[#3A0F34]/10">
-            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#3A0F34]/60 flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <Newspaper className="w-3 h-3 text-[#3A0F34]" />
-                <span>Recent News & Press</span>
-              </span>
-              <a
-                href={`https://news.google.com/search?q=${encodeURIComponent(`${listing.name} Visakhapatnam OR Vizag`)}&hl=en-IN&gl=IN&ceid=IN:en`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[9.5px] font-bold text-[#3A0F34]/70 hover:text-[#3A0F34] underline"
-              >
-                Google News ↗
-              </a>
-            </div>
-            <div className="bg-white/50 border border-[#3A0F34]/10 rounded-xl p-2.5 text-xs space-y-1">
-              <p className="font-semibold text-[11px] text-[#3A0F34] leading-snug">
-                {listing.area === 'AMTZ'
-                  ? 'MedTech manufacturing corridor & medical device innovation in Visakhapatnam'
-                  : listing.area === 'Rushikonda'
-                  ? 'Rushikonda IT SEZ technological exports and coastal AI engineering'
-                  : `${listing.name} tech developments and ecosystem momentum in Visakhapatnam`}
-              </p>
-              <div className="text-[10px] text-[#3A0F34]/55 flex items-center gap-2 pt-0.5">
-                <span>Verified Coverage</span>
-                <span>·</span>
+              )}
+              {(listing.founder_linkedin || listing.linkedin_url || listing.linkedin) && (
                 <a
-                  href={`https://news.google.com/search?q=${encodeURIComponent(`${listing.name} Visakhapatnam`)}`}
+                  href={listing.founder_linkedin || listing.linkedin_url || listing.linkedin || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#3A0F34] font-bold underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0077B5] hover:underline"
                 >
-                  Explore Articles ↗
+                  <span>LinkedIn Profile ↗</span>
                 </a>
-              </div>
+              )}
             </div>
+          )}
+
+          {/* 3. Press & News Search */}
+          <div className="flex items-center justify-between pt-2 border-t border-[#3A0F34]/10">
+            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#3A0F34]/60 flex items-center gap-1.5">
+              <Newspaper className="w-3 h-3 text-[#3A0F34]" />
+              <span>News &amp; Press</span>
+            </span>
+            <a
+              href={`https://news.google.com/search?q=${encodeURIComponent(`${listing.name} Visakhapatnam OR Vizag`)}&hl=en-IN&gl=IN&ceid=IN:en`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-bold text-[#3A0F34] hover:underline flex items-center gap-1"
+            >
+              <span>Search Google News</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
 
           {/* Location */}
-          {listing.address && (
-            <div className="flex items-start gap-2 text-xs text-[#3A0F34]/70">
-              <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#3A0F34]/50" />
-              <span>{listing.address}</span>
+          {(listing.address || listing.area) && (
+            <div className="flex items-start gap-2.5 bg-white/60 border border-[#3A0F34]/10 rounded-xl px-3.5 py-2.5 text-xs text-[#3A0F34]/85">
+              <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#3A0F34]" />
+              <span className="leading-snug">{listing.address || `${listing.area}, Visakhapatnam`}</span>
             </div>
           )}
 
@@ -527,7 +627,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ listingId: listing.id, event: 'website_click' }),
-                  }).catch(() => {});
+                  }).catch(() => { });
                 }}
                 className="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs"
               >
@@ -546,7 +646,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ listingId: listing.id, event: 'website_click' }),
-                  }).catch(() => {});
+                  }).catch(() => { });
                 }}
                 className="flex-1 min-w-[110px] flex items-center justify-center gap-1.5 bg-white border border-[#3A0F34]/20 hover:border-[#3A0F34] text-[#3A0F34] rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs"
               >
@@ -612,8 +712,8 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                         {j.posted_at
                           ? ` · Posted ${getDaysAgo(j.posted_at)}`
                           : j.first_seen_at
-                          ? ` · Seen ${getDaysAgo(j.first_seen_at)}`
-                          : ''}
+                            ? ` · Seen ${getDaysAgo(j.first_seen_at)}`
+                            : ''}
                       </div>
                     </div>
                     {j.apply_url && (
@@ -634,13 +734,13 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
 
           {/* Full profile button */}
           <div className="pt-2 flex items-center gap-2">
-            <Link
-              href={`/startup/${listing.slug}`}
-              className="flex-1 flex items-center justify-center gap-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] rounded-full py-2.5 text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs"
+            <a
+              href={`/startup/${listing.slug || listing.id}`}
+              className="relative z-10 flex-1 flex items-center justify-center gap-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] rounded-full py-2.5 text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs cursor-pointer"
             >
               <span>Full profile</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </a>
 
             <button
               type="button"
@@ -679,7 +779,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {reportModalKind && (
         <ReportModal

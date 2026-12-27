@@ -19,20 +19,22 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'relative inline-flex items-center justify-center font-sans select-none transition-all duration-200 min-h-[44px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]';
+    'group relative inline-flex items-center justify-center overflow-hidden font-sans select-none transition-all duration-300 min-h-[44px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]';
 
   let variantClasses = '';
 
   if (variant === 'primary') {
     variantClasses =
-      'bg-[#EAAA00] text-[#3A0F34] font-semibold text-[12px] uppercase tracking-[0.12em] px-5 py-3 rounded-full hover:bg-[#3A0F34] hover:text-[#EAAA00] border border-transparent shadow-sm';
+      'bg-[#EAAA00] text-[#3A0F34] font-semibold text-[12px] uppercase tracking-[0.12em] px-6 py-3 rounded-full border border-transparent shadow-sm';
   } else if (variant === 'secondary') {
     variantClasses =
-      'bg-transparent text-[#3A0F34] font-medium text-[12px] uppercase tracking-[0.12em] px-5 py-3 rounded-full border-[1.5px] border-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8]';
+      'bg-transparent text-[#3A0F34] font-medium text-[12px] uppercase tracking-[0.12em] px-6 py-3 rounded-full border-[1.5px] border-[#3A0F34]';
   } else if (variant === 'ghost') {
     variantClasses =
-      'bg-transparent text-[#3A0F34] font-medium text-[13px] px-2 py-2 group underline-offset-4 hover:underline';
+      'bg-transparent text-[#3A0F34] font-medium text-[13px] px-2 py-2 underline-offset-4 hover:underline';
   }
+
+  const isInteractive = (variant === 'primary' || variant === 'secondary') && !isLoading && !disabled;
 
   return (
     <button
@@ -63,6 +65,21 @@ export const Button: React.FC<ButtonProps> = ({
           </svg>
           <span>Loading...</span>
         </span>
+      ) : isInteractive ? (
+        <>
+          <span className="relative z-10 inline-flex items-center gap-2 translate-x-0.5 transition-all duration-300 group-hover:translate-x-10 group-hover:opacity-0">
+            {children}
+          </span>
+          <span
+            className={`absolute inset-0 z-10 flex h-full w-full translate-x-10 items-center justify-center gap-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${
+              variant === 'primary' ? 'text-[#EAAA00]' : 'text-[#DDE3E8]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">{children}</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </span>
+          <span className="pointer-events-none absolute left-[12%] top-[42%] h-2 w-2 scale-[1] rounded-full bg-[#3A0F34] transition-all duration-300 group-hover:left-0 group-hover:top-0 group-hover:h-full group-hover:w-full group-hover:scale-[1.8]" />
+        </>
       ) : (
         children
       )}
