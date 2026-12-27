@@ -81,6 +81,23 @@ export function FounderDashboardClient({
   const [claimSuccess, setClaimSuccess] = useState(false);
   const [claimError, setClaimError] = useState('');
 
+  // Auto-open Claim tab and pre-select company when navigated via /dashboard?claim=<slug>
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const claimParam = params.get('claim');
+    if (claimParam) {
+      const matched = listings.find(
+        (l) => l.slug === claimParam || l.id === claimParam
+      );
+      if (matched) {
+        setSelectedListingId(matched.id);
+        setClaimListingId(matched.id);
+      }
+      setActiveTab('claim');
+    }
+  }, [listings]);
+
   // Analytics Stats state
   const [analytics, setAnalytics] = useState({ views: 0, clicks: 0 });
   const [notifications, setNotifications] = useState<
