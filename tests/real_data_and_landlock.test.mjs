@@ -65,9 +65,9 @@ describe('Real World Ecosystem & Geographic Landlock Verification', () => {
       assert.ok(l.lat >= 17.58 && l.lat <= 17.92, `${l.name} lat ${l.lat} is outside Vizag bounds`);
 
       // Longitude landlock rules:
-      // At Rushikonda, the coast is at ~83.380°E. All IT SEZ pins must be <= 83.378°E.
+      // At Rushikonda IT SEZ (Hills 1-3), the coastline curves east to ~83.396°E; all IT SEZ pins must be <= 83.395°E.
       if (l.area === 'Rushikonda') {
-        assert.ok(l.lng >= 83.370 && l.lng <= 83.378, `${l.name} in Rushikonda is placed offshore: ${l.lng}`);
+        assert.ok(l.lng >= 83.370 && l.lng <= 83.395, `${l.name} in Rushikonda is placed offshore: ${l.lng}`);
       }
       // In downtown/Siripuram/Dwaraka Nagar/Beach Road, pins must be <= 83.325°E.
       if (l.area === 'Siripuram' || l.area === 'Dwaraka Nagar' || l.area === 'Beach Road') {
