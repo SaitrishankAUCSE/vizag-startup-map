@@ -41,6 +41,25 @@ let localNewsItems: NewsItem[] = [];
 let localListingSources: ListingSource[] = [];
 let localAnalytics: { listing_id: string; event: 'view' | 'website_click' | 'apply_click'; created_at: string }[] = [];
 
+// Protect Vercel 10s serverless timeout when Firestore Spark quota is exhausted
+let firestoreQuotaCooldownUntil = 0;
+let cachedListings: { data: Listing[]; expiresAt: number } | null = null;
+
+function isQuotaOrTimeoutError(err: unknown): boolean {
+  const code = (err as { code?: number })?.code;
+  const msg = String((err as { message?: string })?.message || err || '');
+  return code === 8 || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('Quota exceeded') || msg.includes('FIRESTORE_TIMEOUT');
+}
+
+function withFirestoreTimeout<T>(promise: Promise<T>, ms = 2500): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error('FIRESTORE_TIMEOUT')), ms)
+    ),
+  ]);
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Convert a Firestore doc snapshot to a plain object with its id. */
@@ -74,24 +93,38 @@ function docData<T>(doc: FirebaseFirestore.DocumentSnapshot): T & { id: string }
  * Ordered: boosted first, then alphabetical by name.
  */
 export async function getListings(): Promise<Listing[]> {
+  if (cachedListings && Date.now() < cachedListings.expiresAt) {
+    return cachedListings.data;
+  }
+
   const db = getAdminFirestore();
 
-  if (db) {
+  if (db && Date.now() >= firestoreQuotaCooldownUntil) {
     try {
       let snap;
       try {
-        snap = await db
-          .collection('listings')
-          .where('status', '==', 'approved')
-          .orderBy('is_boosted', 'desc')
-          .orderBy('name', 'asc')
-          .get();
-      } catch (queryErr: any) {
-        console.warn('[firebase/service] Composite query index pending, falling back to client sort:', queryErr?.message);
-        const simpleSnap = await db
-          .collection('listings')
-          .where('status', '==', 'approved')
-          .get();
+        snap = await withFirestoreTimeout(
+          db
+            .collection('listings')
+            .where('status', '==', 'approved')
+            .orderBy('is_boosted', 'desc')
+            .orderBy('name', 'asc')
+            .get(),
+          2500
+        );
+      } catch (queryErr: unknown) {
+        if (isQuotaOrTimeoutError(queryErr)) {
+          firestoreQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+          throw queryErr;
+        }
+        console.warn('[firebase/service] Composite query index pending, falling back to client sort:', (queryErr as Error)?.message);
+        const simpleSnap = await withFirestoreTimeout(
+          db
+            .collection('listings')
+            .where('status', '==', 'approved')
+            .get(),
+          2500
+        );
         const docs = [...simpleSnap.docs].sort((a, b) => {
           const aData = a.data();
           const bData = b.data();
@@ -104,19 +137,18 @@ export async function getListings(): Promise<Listing[]> {
       }
 
       if (snap && snap.docs.length > 0) {
-        const jobsSnap = await db
-          .collection('jobs')
-          .where('is_active', '==', true)
-          .get();
-
-        const sourcesSnap = await db
-          .collection('listing_sources')
-          .get();
+        const [jobsSnap, sourcesSnap] = await withFirestoreTimeout(
+          Promise.all([
+            db.collection('jobs').where('is_active', '==', true).get(),
+            db.collection('listing_sources').get(),
+          ]),
+          2500
+        );
 
         const jobs = jobsSnap.docs.map((d: any) => docData<Job>(d));
         const sources = sourcesSnap.docs.map((d: any) => docData<ListingSource>(d));
 
-        return snap.docs.map((d: any) => {
+        const result = snap.docs.map((d: any) => {
           const item = docData<Listing>(d);
           const itemJobs = jobs.filter((j: any) => j.listing_id === item.id);
           const itemSources = sources.filter((s: any) => s.listing_id === item.id);
@@ -128,8 +160,13 @@ export async function getListings(): Promise<Listing[]> {
             distance_to_beach_km: getDistanceToVizagCoastlineKm(item.lat, item.lng),
           };
         });
+        cachedListings = { data: result, expiresAt: Date.now() + 5 * 60 * 1000 };
+        return result;
       }
     } catch (err) {
+      if (isQuotaOrTimeoutError(err)) {
+        firestoreQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+      }
       console.error('[firebase/service] getListings error:', err);
     }
   }
@@ -190,23 +227,34 @@ export async function getAllListings(statusFilter?: ListingStatus | 'all'): Prom
  * Fetch a single approved listing by slug.
  */
 export async function getListingBySlug(slug: string): Promise<Listing | null> {
+  if (cachedListings && Date.now() < cachedListings.expiresAt) {
+    const cached = cachedListings.data.find((l) => l.slug === slug || l.id === slug);
+    if (cached) return cached;
+  }
+
   const db = getAdminFirestore();
 
-  if (db) {
+  if (db && Date.now() >= firestoreQuotaCooldownUntil) {
     try {
-      const snap = await db
-        .collection('listings')
-        .where('slug', '==', slug)
-        .where('status', '==', 'approved')
-        .limit(1)
-        .get();
+      const snap = await withFirestoreTimeout(
+        db
+          .collection('listings')
+          .where('slug', '==', slug)
+          .where('status', '==', 'approved')
+          .limit(1)
+          .get(),
+        2500
+      );
 
       if (!snap.empty) {
         const item = docData<Listing>(snap.docs[0]);
-        const [jobsSnap, sourcesSnap] = await Promise.all([
-          db.collection('jobs').where('listing_id', '==', item.id).where('is_active', '==', true).get(),
-          db.collection('listing_sources').where('listing_id', '==', item.id).get(),
-        ]);
+        const [jobsSnap, sourcesSnap] = await withFirestoreTimeout(
+          Promise.all([
+            db.collection('jobs').where('listing_id', '==', item.id).where('is_active', '==', true).get(),
+            db.collection('listing_sources').where('listing_id', '==', item.id).get(),
+          ]),
+          2500
+        );
 
         const jobs = jobsSnap.docs.map((d) => docData<Job>(d));
         const sources = sourcesSnap.docs.map((d) => docData<ListingSource>(d));
@@ -219,6 +267,9 @@ export async function getListingBySlug(slug: string): Promise<Listing | null> {
         };
       }
     } catch (err) {
+      if (isQuotaOrTimeoutError(err)) {
+        firestoreQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+      }
       console.error('[firebase/service] getListingBySlug error:', err);
     }
   }
