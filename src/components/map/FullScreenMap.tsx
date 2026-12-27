@@ -550,6 +550,9 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       }
 
       renderPins(map, listings);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('vsm:map-ready'));
+      }
     };
 
     if (map.isStyleLoaded() || map.loaded()) {
