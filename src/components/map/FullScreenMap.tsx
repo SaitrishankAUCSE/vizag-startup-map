@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useCallback, useState } from 'react';
-import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, GeolocateControl, setWorkerUrl } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
 import { Crosshair } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing, EventItem } from '@/types';
@@ -504,18 +504,36 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       'bottom-right'
     );
 
-    // User GPS location control (asks permission & shows live blue dot on map)
-    const geolocate = new GeolocateControl({
-      positionOptions: { enableHighAccuracy: true },
-      trackUserLocation: true,
-      showAccuracyCircle: true,
-      fitBoundsOptions: { maxZoom: 14 },
-    });
-    map.addControl(geolocate, 'bottom-right');
+    // One-time initial location center (never overrides when user pans/scrolls elsewhere)
     map.once('load', () => {
-      try {
-        geolocate.trigger();
-      } catch {}
+      if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { longitude, latitude } = pos.coords;
+          if (!userMarkerRef.current) {
+            const el = document.createElement('div');
+            el.style.cssText = 'position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;';
+            el.innerHTML = `
+              <span style="position:absolute;inset:-6px;border-radius:9999px;background:rgba(59,130,246,0.28);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+              <span style="width:14px;height:14px;border-radius:9999px;background:#2563EB;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(37,99,235,0.55);"></span>
+            `;
+            userMarkerRef.current = new Marker({ element: el, anchor: 'center' })
+              .setLngLat([longitude, latitude])
+              .addTo(map);
+          } else {
+            userMarkerRef.current.setLngLat([longitude, latitude]);
+          }
+          map.flyTo({
+            center: [longitude, latitude],
+            zoom: 14,
+            speed: 1.4,
+            curve: 1.2,
+            essential: true,
+          });
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      );
     });
 
     const applyRasterFallback = () => {
@@ -713,7 +731,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         disabled={locating}
         title="Zoom to my exact location"
         aria-label="Zoom to my exact location"
-        className="absolute bottom-[198px] right-2.5 z-[1100] w-[29px] h-[29px] rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
+        className="absolute bottom-[132px] right-2.5 z-[1100] w-[29px] h-[29px] rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
       >
         <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
       </button>

@@ -60,30 +60,39 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
     return () => document.removeEventListener('keydown', handler);
   }, []);
 
+  // Keep input synced with external filter resets
+  useEffect(() => {
+    setSearchQuery(filters.search || '');
+  }, [filters.search]);
+
   // Build live suggestions grouped by category
   const suggestions = React.useMemo(() => {
     if (!searchQuery.trim() || searchQuery.length < 2) return null;
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase().trim();
 
     const startups = listings
-      .filter((l) => l.name.toLowerCase().includes(q) || l.description.toLowerCase().includes(q))
-      .slice(0, 4);
+      .filter(
+        (l) =>
+          l.name.toLowerCase().includes(q) ||
+          (l.sector && l.sector.toLowerCase().includes(q)) ||
+          (l.area && l.area.toLowerCase().includes(q)) ||
+          (l.address && l.address.toLowerCase().includes(q)) ||
+          (l.one_liner && l.one_liner.toLowerCase().includes(q)) ||
+          (l.description && l.description.toLowerCase().includes(q))
+      )
+      .slice(0, 6);
 
-    const areas = ['Rushikonda', 'Madhurawada', 'MVP Colony', 'Siripuram', 'Dwaraka Nagar', 'Beach Road', 'Gajuwaka']
+    const areas = ['Rushikonda', 'Madhurawada', 'MVP Colony', 'Siripuram', 'Dwaraka Nagar', 'Beach Road', 'Asilmetta', 'Gajuwaka']
       .filter((a) => a.toLowerCase().includes(q))
       .slice(0, 3);
 
-    const sectors = ['AI', 'SaaS', 'Fintech', 'Edtech', 'Healthtech', 'Deeptech', 'Logistics and Port']
+    const sectors = ['AI', 'SaaS', 'Fintech', 'Edtech', 'Healthtech', 'Deeptech', 'IT Services', 'Software', 'Coworking']
       .filter((s) => s.toLowerCase().includes(q))
       .slice(0, 3);
 
-    const roles = jobs
-      .filter((j) => j.title.toLowerCase().includes(q))
-      .slice(0, 3);
-
-    if (!startups.length && !areas.length && !sectors.length && !roles.length) return null;
-    return { startups, areas, sectors, roles };
-  }, [searchQuery, listings, jobs]);
+    if (!startups.length && !areas.length && !sectors.length) return null;
+    return { startups, areas, sectors };
+  }, [searchQuery, listings]);
 
   const hiringCount = listings.filter((l) => (l.jobs_count || 0) > 0).length;
   const totalJobs = jobs.length;
@@ -103,6 +112,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
   const handleSelectSuggestion = (listing: Listing) => {
     setSearchQuery(listing.name);
     setShowSuggestions(false);
+    onFilterChange({ search: '' });
     onSelectListing(listing);
   };
 
@@ -148,7 +158,13 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
             onFocus={() => searchQuery.length >= 2 && setShowSuggestions(true)}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') { setShowSuggestions(false); inputRef.current?.blur(); }
+              if (e.key === 'Escape') {
+                setShowSuggestions(false);
+                inputRef.current?.blur();
+              } else if (e.key === 'Enter' && suggestions?.startups?.length) {
+                e.preventDefault();
+                handleSelectSuggestion(suggestions.startups[0]);
+              }
             }}
             placeholder="Search startups, companies, or areas..."
             className="w-full bg-transparent pl-7 pr-2 py-1 text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
@@ -208,16 +224,6 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#3A0F34]/6 text-sm text-[#3A0F34] cursor-pointer">
                       🏷 {s}
                     </button>
-                  ))}
-                </div>
-              )}
-              {suggestions.roles.length > 0 && (
-                <div>
-                  <div className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#3A0F34]/50">Roles</div>
-                  {suggestions.roles.map((j) => (
-                    <div key={j.id} className="flex items-center gap-2 px-3 py-2 text-sm text-[#3A0F34]">
-                      💼 {j.title} <span className="text-[#3A0F34]/50 text-xs">· {j.company_name}</span>
-                    </div>
                   ))}
                 </div>
               )}
