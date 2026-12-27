@@ -149,7 +149,6 @@ export const Header: React.FC<HeaderProps> = ({
           {[
             { href: '/', label: t('map') },
             { href: '/grid', label: t('grid') },
-            { href: '/jobs', label: t('jobs') },
             ...(FEATURES.events ? [{ href: '/events', label: t('events') }] : []),
             { href: '/news', label: t('news') },
             ...(FEATURES.boostAndProPayments ? [{ href: '/pricing', label: t('pricing') }] : []),

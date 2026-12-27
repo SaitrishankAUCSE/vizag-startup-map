@@ -122,11 +122,6 @@ export function BangaloreGridView({
                   {item.founded_year && (
                     <span className="text-zinc-400">· {item.founded_year}</span>
                   )}
-                  {item.jobs_count && item.jobs_count > 0 ? (
-                    <span className="ml-auto rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 font-semibold text-[#E04F36]">
-                      💼 {item.jobs_count} open role{item.jobs_count > 1 ? 's' : ''}
-                    </span>
-                  ) : null}
                 </div>
               </div>
             );

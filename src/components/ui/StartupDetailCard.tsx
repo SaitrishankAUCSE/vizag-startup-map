@@ -320,12 +320,6 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                       Featured
                     </span>
                   )}
-
-                  {listingJobs.length > 0 && listing.careers_status !== 'unknown' && (
-                    <span className="bg-[#10B981]/15 text-[#047857] border border-[#10B981]/30 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
-                      {listingJobs.length} {listingJobs.length === 1 ? 'JOB' : 'JOBS'}
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -691,46 +685,6 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
               <span className="font-medium">{sourceLabel}</span>
             )}
           </div>
-
-          {/* Jobs section */}
-          {listingJobs.length > 0 && listing.careers_status !== 'unknown' && (
-            <div className="space-y-2.5 pt-2 border-t border-[#3A0F34]/10">
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#3A0F34]/60 flex items-center gap-1.5">
-                <Briefcase className="w-3 h-3 text-[#10B981]" />
-                {listingJobs.length} Verified Open Role{listingJobs.length > 1 ? 's' : ''}
-              </div>
-              {listingJobs.map((j) => (
-                <div
-                  key={j.id}
-                  className="bg-[#3A0F34]/5 border border-[#3A0F34]/8 rounded-xl p-3 space-y-1.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-[#3A0F34] truncate">{j.title}</div>
-                      <div className="text-[10px] text-[#3A0F34]/60 mt-0.5">
-                        {j.location_text || j.location}
-                        {j.posted_at
-                          ? ` · Posted ${getDaysAgo(j.posted_at)}`
-                          : j.first_seen_at
-                            ? ` · Seen ${getDaysAgo(j.first_seen_at)}`
-                            : ''}
-                      </div>
-                    </div>
-                    {j.apply_url && (
-                      <a
-                        href={j.apply_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full transition-colors shrink-0"
-                      >
-                        Apply
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
 
           {/* Full profile button */}
           <div className="pt-2 flex items-center gap-2">
