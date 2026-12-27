@@ -47,9 +47,9 @@ export const RASTER_FALLBACK_STYLE = {
 };
 
 export const MAP_CONFIG = {
-  // Map style: Detailed OpenFreeMap Liberty vector style (3D buildings, crisp streets & POIs)
-  style: process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty',
-  styleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty',
+  // Map style: Fast, crisp CARTO Voyager GL vector style
+  style: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
+  styleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
 
   // CARTO / OSM attribution
   attribution:

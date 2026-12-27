@@ -121,6 +121,8 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
     const img = document.createElement('img');
     img.src = logoSrc;
     img.alt = listing.name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
     img.style.cssText = 'width:100%;height:100%;object-fit:contain;padding:5px;';
     
     img.onload = () => {
