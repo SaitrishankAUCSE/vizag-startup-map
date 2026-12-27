@@ -474,8 +474,16 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       minZoom: MAP_CONFIG.minZoom,
       maxZoom: MAP_CONFIG.maxZoom,
       attributionControl: false,
-      fadeDuration: 150,
+      fadeDuration: 200,
+      pitchWithRotate: true,
+      dragRotate: true,
+      touchZoomRotate: true,
+      maxPitch: 45,
     });
+
+    // Smooth Google Maps-like wheel zoom
+    map.scrollZoom.setWheelZoomRate(1 / 450);
+    map.scrollZoom.setZoomRate(1 / 100);
 
     mapRef.current = map;
 
@@ -485,8 +493,11 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       'bottom-right'
     );
 
-    // Navigation controls (+ and - square buttons)
-    map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
+    // Navigation controls (+, -, and compass)
+    map.addControl(
+      new NavigationControl({ showCompass: true, visualizePitch: true }),
+      'bottom-right'
+    );
 
     const applyRasterFallback = () => {
       if (fallbackAppliedRef.current) return;
