@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClaim, getClaims, getAdminFirestore } from '@/lib/firebase/service';
+import { isFreeEmailDomain } from '@/lib/verification/earlyStage';
+import { isDisposableEmail, isVerificationTokenValid } from '@/lib/verification/otp';
 import { z } from 'zod';
 
 const claimSchema = z.object({
   listingId: z.string().min(1, 'Listing ID is required'),
   founderName: z.string().min(2, 'Founder name must be at least 2 characters'),
   workEmail: z.string().email('Please enter a valid company work email'),
+  otpToken: z.string().min(10, 'Work email OTP verification is required'),
   proofUrl: z.string().min(3, 'Proof URL or description is required'),
   notes: z.string().optional(),
 });
@@ -32,7 +35,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { listingId, workEmail } = parsed.data;
+    const { listingId, workEmail, otpToken } = parsed.data;
+
+    if (isFreeEmailDomain(workEmail) || isDisposableEmail(workEmail)) {
+      return NextResponse.json(
+        { error: 'Only official company work emails are accepted (Gmail, Yahoo, Outlook, and disposable emails are not allowed).' },
+        { status: 400 }
+      );
+    }
+
+    if (!isVerificationTokenValid(workEmail, otpToken)) {
+      return NextResponse.json(
+        { error: 'Work email OTP verification failed or expired. Please request a new OTP.' },
+        { status: 400 }
+      );
+    }
 
     // Fetch listing to verify domain match
     const { getListingById } = await import('@/lib/firebase/service');
@@ -48,6 +65,11 @@ export async function POST(req: NextRequest) {
 
         if (emailDomain && (emailDomain === listingHost || listingHost.endsWith(`.${emailDomain}`) || emailDomain.endsWith(`.${listingHost}`))) {
           method = 'domain_match';
+        } else {
+          return NextResponse.json(
+            { error: `Work email domain (@${emailDomain}) must match the company website (${listingHost}).` },
+            { status: 400 }
+          );
         }
       } catch {}
     }

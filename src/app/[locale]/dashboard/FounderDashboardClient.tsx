@@ -80,6 +80,10 @@ export function FounderDashboardClient({
   const [claimSubmitting, setClaimSubmitting] = useState(false);
   const [claimSuccess, setClaimSuccess] = useState(false);
   const [claimError, setClaimError] = useState('');
+  const [claimOtpCode, setClaimOtpCode] = useState('');
+  const [claimOtpSent, setClaimOtpSent] = useState(false);
+  const [claimOtpSending, setClaimOtpSending] = useState(false);
+  const [claimDevOtp, setClaimDevOtp] = useState('');
 
   // Auto-open Claim tab and pre-select company when navigated via /dashboard?claim=<slug>
   useEffect(() => {
@@ -266,21 +270,81 @@ export function FounderDashboardClient({
     }
   };
 
-  // Handle Submit Claim
+  // Send OTP to official company work email
+  const handleSendClaimOtp = async () => {
+    setClaimError('');
+    setClaimDevOtp('');
+    if (!claimWorkEmail || !claimWorkEmail.includes('@')) {
+      setClaimError('Please enter a valid company work email first.');
+      return;
+    }
+    const domain = claimWorkEmail.split('@')[1]?.toLowerCase().trim() || '';
+    const freeDomains = new Set(['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'live.com', 'aol.com', 'zoho.com', 'yandex.com', 'rediffmail.com']);
+    if (freeDomains.has(domain)) {
+      setClaimError('Only official company work emails are accepted (no Gmail, Yahoo, Outlook, etc.).');
+      return;
+    }
+    setClaimOtpSending(true);
+    try {
+      const targetListing = listings.find((l) => l.id === claimListingId);
+      const res = await fetch('/api/submit/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: claimWorkEmail.trim(),
+          startupName: targetListing?.name || 'Company',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setClaimError(data.error || 'Failed to send OTP');
+      } else {
+        setClaimOtpSent(true);
+        if (data.dev_code) setClaimDevOtp(data.dev_code);
+      }
+    } catch {
+      setClaimError('Network error while sending OTP');
+    } finally {
+      setClaimOtpSending(false);
+    }
+  };
+
+  // Handle Submit Claim (verifies OTP first, then submits claim)
   const handleSubmitClaim = async (e: React.FormEvent) => {
     e.preventDefault();
-    setClaimSubmitting(true);
     setClaimError('');
     setClaimSuccess(false);
 
+    if (!claimOtpSent || claimOtpCode.trim().length !== 6) {
+      setClaimError('Please send and enter the 6-digit OTP sent to your work email.');
+      return;
+    }
+
+    setClaimSubmitting(true);
     try {
+      const verifyRes = await fetch('/api/submit/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: claimWorkEmail.trim(),
+          code: claimOtpCode.trim(),
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.token) {
+        setClaimError(verifyData.error || 'Invalid or expired OTP code.');
+        setClaimSubmitting(false);
+        return;
+      }
+
       const res = await fetch('/api/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           listingId: claimListingId,
           founderName: claimFounderName,
-          workEmail: claimWorkEmail,
+          workEmail: claimWorkEmail.trim(),
+          otpToken: verifyData.token,
           proofUrl: claimProofUrl,
           notes: claimNotes,
         }),
@@ -293,6 +357,9 @@ export function FounderDashboardClient({
         setClaimSuccess(true);
         setClaimFounderName('');
         setClaimWorkEmail('');
+        setClaimOtpCode('');
+        setClaimOtpSent(false);
+        setClaimDevOtp('');
         setClaimProofUrl('');
         setClaimNotes('');
       }
@@ -859,18 +926,54 @@ export function FounderDashboardClient({
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Official Work Email *
+                  Official Work Email * (Company domain only)
                 </label>
-                <input
-                  type="email"
-                  required
-                  value={claimWorkEmail}
-                  onChange={(e) => setClaimWorkEmail(e.target.value)}
-                  placeholder="e.g. ramesh@companydomain.com"
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={claimWorkEmail}
+                    onChange={(e) => {
+                      setClaimWorkEmail(e.target.value);
+                      setClaimOtpSent(false);
+                    }}
+                    placeholder="e.g. founder@company.com"
+                    className="flex-1 text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendClaimOtp}
+                    disabled={claimOtpSending}
+                    className="px-3 py-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] disabled:opacity-50 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                  >
+                    {claimOtpSending ? 'Sending...' : claimOtpSent ? 'Resend OTP' : 'Send OTP'}
+                  </button>
+                </div>
               </div>
             </div>
+
+            {claimOtpSent && (
+              <div className="p-3 bg-teal-50/70 border border-teal-200 rounded-xl space-y-2">
+                <label className="block text-xs font-semibold text-teal-900">
+                  Enter 6-digit OTP sent to {claimWorkEmail} *
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={claimOtpCode}
+                  onChange={(e) => setClaimOtpCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="6-digit OTP"
+                  className="w-full sm:w-48 text-sm font-mono tracking-widest px-3 py-2 rounded-lg border border-teal-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                />
+                {claimDevOtp && (
+                  <p className="text-[11px] text-amber-800 font-mono">
+                    Dev preview code (no email key configured locally): <strong>{claimDevOtp}</strong>
+                  </p>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
