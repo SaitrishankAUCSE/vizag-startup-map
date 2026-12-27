@@ -197,16 +197,15 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                       <ExternalLink className="w-3 h-3 opacity-60" />
                     </a>
                   )}
-                  {listing.careers_url && (
+                  {listing.lat && listing.lng && (
                     <a
-                      href={listing.careers_url}
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-white border border-[#3A0F34]/20 text-[#3A0F34] hover:border-[#3A0F34] transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-white border border-[#3A0F34]/20 text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8] transition-colors shadow-xs"
                     >
-                      <Briefcase className="w-3.5 h-3.5 text-teal-700" />
-                      <span>CAREERS</span>
-                      <ExternalLink className="w-3 h-3 opacity-60" />
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>GET DIRECTIONS</span>
                     </a>
                   )}
                   {listing.linkedin && (
@@ -226,14 +225,68 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
               </div>
             </div>
 
-            {/* Description */}
-            <div className="mt-6 pt-6 border-t border-[#3A0F34]/15">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#3A0F34]/70 mb-2">
-                About
-              </h2>
-              <p className="text-sm text-[#3A0F34]/85 leading-relaxed">
-                {listing.description || listing.one_liner}
-              </p>
+            {/* Detailed Description & Company Overview */}
+            <div className="mt-6 pt-6 border-t border-[#3A0F34]/15 space-y-4">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#3A0F34]/70 mb-2">
+                  About {listing.name}
+                </h2>
+                {listing.one_liner && listing.one_liner !== listing.description && (
+                  <p className="text-base font-semibold text-[#3A0F34] leading-snug mb-2">
+                    {listing.one_liner}
+                  </p>
+                )}
+                <p className="text-sm text-[#3A0F34]/85 leading-relaxed">
+                  {listing.description || listing.one_liner}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-white/50 p-4 rounded-xl border border-[#3A0F34]/12">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                    Sector / Focus
+                  </span>
+                  <span className="text-xs font-bold text-[#3A0F34]">
+                    {listing.sector || 'Technology'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                    Stage / Scale
+                  </span>
+                  <span className="text-xs font-bold text-[#3A0F34]">
+                    {listing.stage || 'Active'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                    Visakhapatnam Hub
+                  </span>
+                  <span className="text-xs font-bold text-[#3A0F34]">
+                    {listing.area}
+                  </span>
+                </div>
+                {listing.founder_name && (
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                      Leadership / Founder
+                    </span>
+                    <span className="text-xs font-bold text-[#3A0F34]">
+                      {listing.founder_name}
+                    </span>
+                  </div>
+                )}
+                {listing.address && (
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                      Office Address
+                    </span>
+                    <span className="text-xs font-medium text-[#3A0F34]/85">
+                      {listing.address}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Key Metadata Grid */}
@@ -340,84 +393,6 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Open Jobs Section */}
-          <div className="bg-[#DDE3E8] rounded-2xl border border-[#3A0F34]/25 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display font-extrabold text-lg text-[#3A0F34] flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#EAAA00]" />
-                <span>Open Roles</span>
-                <span className="text-xs font-normal text-[#3A0F34]/60">
-                  ({listing.open_jobs?.length || 0})
-                </span>
-              </h2>
-            </div>
-
-            {listing.careers_status === 'unknown' ? (
-              listing.careers_url ? (
-                <div className="p-4 rounded-xl border border-[#3A0F34]/20 bg-[#DDE3E8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display font-bold text-sm text-[#3A0F34]">Official Careers Page</h3>
-                    <p className="text-xs text-[#3A0F34]/70 mt-0.5">
-                      Explore active opportunities and submit your profile directly.
-                    </p>
-                  </div>
-                  <a
-                    href={listing.careers_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] transition-colors shrink-0 flex items-center justify-center gap-1.5 uppercase tracking-wider"
-                  >
-                    <span>Careers Page</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              ) : (
-                <div className="text-center py-6 text-xs text-[#3A0F34]/65">
-                  No active openings listed right now. Check back soon or visit their website.
-                </div>
-              )
-            ) : listing.open_jobs && listing.open_jobs.length > 0 ? (
-              <div className="space-y-3">
-                {listing.open_jobs.map((job) => (
-                  <div
-                    key={job.id}
-                    className="p-4 rounded-xl border border-[#3A0F34]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#DDE3E8]"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-sm text-[#3A0F34]">{job.title}</h3>
-                      <p className="text-xs text-[#3A0F34]/70 mt-0.5">{job.location_text || job.location}</p>
-                    </div>
-                    <div className="flex flex-col sm:items-end gap-1 shrink-0">
-                      <a
-                        href={job.apply_url || listing.careers_url || listing.website || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          fetch('/api/analytics', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ listingId: listing.id, event: 'apply_click' }),
-                          }).catch(() => {});
-                        }}
-                        className="px-5 py-2 rounded-full text-xs font-bold bg-[#EAAA00] text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#EAAA00] transition-colors flex items-center justify-center gap-1.5 uppercase tracking-wider shadow-xs"
-                      >
-                        <span>Apply</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                      <p className="text-[10px] text-[#3A0F34]/55 italic text-right">
-                        You will apply on {listing.name}&apos;s website.
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6 text-xs text-[#3A0F34]/65">
-                No active openings listed right now. Check back soon or visit their website.
-              </div>
-            )}
           </div>
 
           {/* Location & Mini Map Section */}
