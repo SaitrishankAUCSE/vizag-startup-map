@@ -13,6 +13,7 @@ import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
 import { FloatingCreatorCard } from '@/components/ui/FloatingCreatorCard';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { CommunitySurveyWidget } from '@/components/ui/CommunitySurveyWidget';
+import { MapPuzzleIntro } from '@/components/ui/MapPuzzleIntro';
 import { FEATURES } from '@/config/features';
 import { MAP_CONFIG } from '@/config/map';
 
@@ -258,6 +259,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
 
   return (
     <div className="fixed inset-0 w-full h-full overflow-hidden" role="main">
+      <MapPuzzleIntro />
       {/* ── Full-screen map ── */}
       <FullScreenMap
         listings={filteredListings}
