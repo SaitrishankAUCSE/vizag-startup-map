@@ -19,6 +19,7 @@ interface FloatingCreatorCardProps {
   totalListings?: number;
   hiringCount?: number;
   onDismiss?: () => void;
+  onOpen?: () => void;
 }
 
 function LinkedinIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -49,7 +50,9 @@ function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
-export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = () => {
+export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
+  onOpen,
+}) => {
   const [showFullDossier, setShowFullDossier] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -66,7 +69,10 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = () => {
       {/* ── Permanent Prestigious Creator Badge (No abrupt popup) ── */}
       <button
         type="button"
-        onClick={() => setShowFullDossier(true)}
+        onClick={() => {
+          onOpen?.();
+          setShowFullDossier(true);
+        }}
         className="group flex items-center gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/40 rounded-xl rounded-tr-xs rounded-bl-xs px-3.5 py-1.5 text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-105 active:scale-95 cursor-pointer select-none"
         title="View Platform Architect Dossier & Direct Contact Channels"
         aria-label="Developer Information: Venkata Sai Trishank Kamma"

@@ -453,6 +453,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           <FloatingCreatorCard
             totalListings={initialListings.length}
             hiringCount={hiringCount}
+            onOpen={handleDeselectListing}
           />
         )}
         {/* Link row: Sculpted Geometric Micro-Cards */}
