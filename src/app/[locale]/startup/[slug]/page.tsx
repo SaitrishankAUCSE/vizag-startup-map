@@ -9,6 +9,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   try {
     const { slug } = await params;
@@ -49,23 +51,34 @@ export default async function StartupDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const jsonLd = generateStartupJsonLd(listing);
-  const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
-    { name: listing.area, url: `https://vizag-startup-map.vercel.app/area/${listing.area.toLowerCase().replace(/\s+/g, '-')}` },
-    { name: listing.name, url: `https://vizag-startup-map.vercel.app/startup/${listing.slug}` },
-  ]);
+  let jsonLd: Record<string, unknown> | null = null;
+  let breadcrumbLd: Record<string, unknown> | null = null;
+  try {
+    jsonLd = generateStartupJsonLd(listing);
+    const areaName = listing.area || 'Visakhapatnam';
+    breadcrumbLd = generateBreadcrumbJsonLd([
+      { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
+      { name: areaName, url: `https://vizag-startup-map.vercel.app/area/${areaName.toLowerCase().replace(/\s+/g, '-')}` },
+      { name: listing.name, url: `https://vizag-startup-map.vercel.app/startup/${listing.slug}` },
+    ]);
+  } catch (err) {
+    console.error('[StartupDetailPage] JSON-LD generation failed:', err);
+  }
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      {breadcrumbLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        />
+      )}
       <StartupDetailClient listing={listing} />
     </>
   );
