@@ -84,6 +84,12 @@ export function FounderDashboardClient({
   const [claimOtpSent, setClaimOtpSent] = useState(false);
   const [claimOtpSending, setClaimOtpSending] = useState(false);
   const [claimDevOtp, setClaimDevOtp] = useState('');
+  const [claimVerifyMethod, setClaimVerifyMethod] = useState<'email_otp' | 'dns_txt'>('email_otp');
+  const [claimDnsDomain, setClaimDnsDomain] = useState('');
+  const [claimDnsRecord, setClaimDnsRecord] = useState('');
+  const [claimDnsVerifying, setClaimDnsVerifying] = useState(false);
+  const [claimDnsToken, setClaimDnsToken] = useState('');
+  const [claimContactEmail, setClaimContactEmail] = useState('');
 
   // Auto-open Claim tab and pre-select company when navigated via /dashboard?claim=<slug>
   useEffect(() => {
@@ -309,11 +315,109 @@ export function FounderDashboardClient({
     }
   };
 
-  // Handle Submit Claim (verifies OTP first, then submits claim)
+  // Fetch DNS TXT record token when DNS TXT method or domain changes
+  useEffect(() => {
+    if (claimVerifyMethod !== 'dns_txt') return;
+    const targetListing = listings.find((l) => l.id === claimListingId);
+    let domainToUse = claimDnsDomain.trim();
+    if (!domainToUse && targetListing?.website) {
+      try {
+        domainToUse = new URL(
+          targetListing.website.startsWith('http')
+            ? targetListing.website
+            : `https://${targetListing.website}`
+        ).hostname.replace(/^www\./i, '');
+        setClaimDnsDomain(domainToUse);
+      } catch {}
+    }
+    if (!claimListingId || !domainToUse || !domainToUse.includes('.')) {
+      setClaimDnsRecord('');
+      return;
+    }
+    fetch(
+      `/api/claim/dns-verify?listingId=${encodeURIComponent(claimListingId)}&domain=${encodeURIComponent(domainToUse)}`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.value) setClaimDnsRecord(d.value);
+      })
+      .catch(() => {});
+  }, [claimVerifyMethod, claimListingId, claimDnsDomain, listings]);
+
+  const handleVerifyDnsTxt = async () => {
+    setClaimError('');
+    if (!claimDnsDomain.trim()) {
+      setClaimError('Please enter your company domain (e.g. company.com).');
+      return;
+    }
+    setClaimDnsVerifying(true);
+    try {
+      const res = await fetch('/api/claim/dns-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          listingId: claimListingId,
+          domain: claimDnsDomain.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified) {
+        setClaimError(data.error || 'DNS TXT record not found yet.');
+      } else {
+        setClaimDnsToken(data.dnsToken);
+        setToast({ message: `DNS TXT record verified for ${data.domain}!`, type: 'success' });
+      }
+    } catch {
+      setClaimError('Network error while checking DNS TXT record.');
+    } finally {
+      setClaimDnsVerifying(false);
+    }
+  };
+
+  // Handle Submit Claim (verifies Email OTP or DNS TXT, then submits claim)
   const handleSubmitClaim = async (e: React.FormEvent) => {
     e.preventDefault();
     setClaimError('');
     setClaimSuccess(false);
+
+    if (claimVerifyMethod === 'dns_txt') {
+      if (!claimDnsToken) {
+        setClaimError('Please click "Verify DNS TXT Record" first.');
+        return;
+      }
+      setClaimSubmitting(true);
+      try {
+        const res = await fetch('/api/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            verificationMethod: 'dns_txt',
+            listingId: claimListingId,
+            founderName: claimFounderName,
+            dnsDomain: claimDnsDomain.trim(),
+            dnsToken: claimDnsToken,
+            contactEmail: claimContactEmail.trim(),
+            proofUrl: claimProofUrl,
+            notes: claimNotes,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setClaimError(data.error || 'Failed to submit claim');
+        } else {
+          setClaimSuccess(true);
+          setClaimFounderName('');
+          setClaimDnsToken('');
+          setClaimProofUrl('');
+          setClaimNotes('');
+        }
+      } catch {
+        setClaimError('Network error while submitting claim');
+      } finally {
+        setClaimSubmitting(false);
+      }
+      return;
+    }
 
     if (!claimOtpSent || claimOtpCode.trim().length !== 6) {
       setClaimError('Please send and enter the 6-digit OTP sent to your work email.');
@@ -341,6 +445,7 @@ export function FounderDashboardClient({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          verificationMethod: 'email_otp',
           listingId: claimListingId,
           founderName: claimFounderName,
           workEmail: claimWorkEmail.trim(),
@@ -909,69 +1014,200 @@ export function FounderDashboardClient({
               </select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Your Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={claimFounderName}
-                  onChange={(e) => setClaimFounderName(e.target.value)}
-                  placeholder="e.g. Ramesh Naidu"
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Official Work Email * (Company domain only)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    required
-                    value={claimWorkEmail}
-                    onChange={(e) => {
-                      setClaimWorkEmail(e.target.value);
-                      setClaimOtpSent(false);
-                    }}
-                    placeholder="e.g. founder@company.com"
-                    className="flex-1 text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSendClaimOtp}
-                    disabled={claimOtpSending}
-                    className="px-3 py-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] disabled:opacity-50 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                  >
-                    {claimOtpSending ? 'Sending...' : claimOtpSent ? 'Resend OTP' : 'Send OTP'}
-                  </button>
-                </div>
+            {/* Verification Method Switcher */}
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                Verification Method *
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setClaimVerifyMethod('email_otp');
+                    setClaimError('');
+                  }}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    claimVerifyMethod === 'email_otp'
+                      ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                      : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  Work Email OTP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setClaimVerifyMethod('dns_txt');
+                    setClaimError('');
+                  }}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    claimVerifyMethod === 'dns_txt'
+                      ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]'
+                      : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  DNS TXT Record (No Work Email)
+                </button>
               </div>
             </div>
 
-            {claimOtpSent && (
-              <div className="p-3 bg-teal-50/70 border border-teal-200 rounded-xl space-y-2">
-                <label className="block text-xs font-semibold text-teal-900">
-                  Enter 6-digit OTP sent to {claimWorkEmail} *
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={claimOtpCode}
-                  onChange={(e) => setClaimOtpCode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="6-digit OTP"
-                  className="w-full sm:w-48 text-sm font-mono tracking-widest px-3 py-2 rounded-lg border border-teal-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
-                />
-                {claimDevOtp && (
-                  <p className="text-[11px] text-amber-800 font-mono">
-                    Dev preview code (no email key configured locally): <strong>{claimDevOtp}</strong>
-                  </p>
+            {claimVerifyMethod === 'email_otp' ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Your Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={claimFounderName}
+                      onChange={(e) => setClaimFounderName(e.target.value)}
+                      placeholder="e.g. Ramesh Naidu"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Official Work Email * (Company domain only)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="email"
+                        required
+                        value={claimWorkEmail}
+                        onChange={(e) => {
+                          setClaimWorkEmail(e.target.value);
+                          setClaimOtpSent(false);
+                        }}
+                        placeholder="e.g. founder@company.com"
+                        className="flex-1 text-xs px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSendClaimOtp}
+                        disabled={claimOtpSending}
+                        className="px-3 py-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] disabled:opacity-50 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                      >
+                        {claimOtpSending ? 'Sending...' : claimOtpSent ? 'Resend OTP' : 'Send OTP'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {claimOtpSent && (
+                  <div className="p-3 bg-teal-50/70 border border-teal-200 rounded-xl space-y-2">
+                    <label className="block text-xs font-semibold text-teal-900">
+                      Enter 6-digit OTP sent to {claimWorkEmail} *
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      value={claimOtpCode}
+                      onChange={(e) => setClaimOtpCode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="6-digit OTP"
+                      className="w-full sm:w-48 text-sm font-mono tracking-widest px-3 py-2 rounded-lg border border-teal-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                    />
+                    {claimDevOtp && (
+                      <p className="text-[11px] text-amber-800 font-mono">
+                        Dev preview code (no email key configured locally): <strong>{claimDevOtp}</strong>
+                      </p>
+                    )}
+                  </div>
                 )}
+              </>
+            ) : (
+              <div className="space-y-4 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Your Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={claimFounderName}
+                      onChange={(e) => setClaimFounderName(e.target.value)}
+                      placeholder="e.g. Ramesh Naidu"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Company Domain *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={claimDnsDomain}
+                      onChange={(e) => {
+                        setClaimDnsDomain(e.target.value);
+                        setClaimDnsToken('');
+                      }}
+                      placeholder="e.g. company.com"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                    />
+                  </div>
+                </div>
+
+                {claimDnsRecord && (
+                  <div className="p-3 bg-white border border-gray-200 rounded-lg space-y-2">
+                    <p className="text-xs font-semibold text-gray-800">
+                      Add this TXT record to your domain&apos;s DNS settings:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono bg-gray-50 p-2.5 rounded border border-gray-200">
+                      <div><span className="text-gray-500">Type:</span> <strong>TXT</strong></div>
+                      <div><span className="text-gray-500">Host/Name:</span> <strong>@</strong></div>
+                      <div className="sm:col-span-3 flex items-center justify-between gap-2 pt-1 border-t border-gray-200">
+                        <span className="break-all">
+                          <span className="text-gray-500">Value:</span>{' '}
+                          <strong className="text-[#3A0F34]">{claimDnsRecord}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(claimDnsRecord);
+                            setToast({ message: 'DNS TXT value copied!', type: 'success' });
+                          }}
+                          className="px-2.5 py-1 rounded bg-gray-200 hover:bg-gray-300 text-gray-800 font-sans text-[11px] font-semibold shrink-0 cursor-pointer"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleVerifyDnsTxt}
+                        disabled={claimDnsVerifying}
+                        className="px-3.5 py-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] disabled:opacity-50 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        {claimDnsVerifying ? 'Checking DNS...' : claimDnsToken ? 'DNS Verified ✓' : 'Verify DNS TXT Record'}
+                      </button>
+                      {claimDnsToken && (
+                        <span className="text-xs font-semibold text-emerald-700">
+                          Verified! Now submit below.
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Contact Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    value={claimContactEmail}
+                    onChange={(e) => setClaimContactEmail(e.target.value)}
+                    placeholder="Optional email for claim confirmation"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D64]"
+                  />
+                </div>
               </div>
             )}
 
