@@ -44,8 +44,27 @@ let localAnalytics: { listing_id: string; event: 'view' | 'website_click' | 'app
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Convert a Firestore doc snapshot to a plain object with its id. */
+function serializeValue(val: unknown): unknown {
+  if (val && typeof val === 'object') {
+    const maybeTs = val as { toDate?: () => Date };
+    if (typeof maybeTs.toDate === 'function') {
+      return maybeTs.toDate().toISOString();
+    }
+    if (Array.isArray(val)) {
+      return val.map(serializeValue);
+    }
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      out[k] = serializeValue(v);
+    }
+    return out;
+  }
+  return val;
+}
+
 function docData<T>(doc: FirebaseFirestore.DocumentSnapshot): T & { id: string } {
-  return { id: doc.id, ...(doc.data() as T) };
+  const raw = doc.data() || {};
+  return { id: doc.id, ...(serializeValue(raw) as T) };
 }
 
 // ── Listings ─────────────────────────────────────────────────────────────────
@@ -204,7 +223,9 @@ export async function getListingBySlug(slug: string): Promise<Listing | null> {
     }
   }
 
-  const found = localListings.find((l) => l.slug === slug && l.status === 'approved');
+  const found = localListings.find(
+    (l) => (l.slug === slug || l.id === slug) && l.status === 'approved'
+  );
   if (!found) return null;
   const matchingJobs = localJobs.filter((j) => j.listing_id === found.id && j.is_active);
   const matchingSources = localListingSources.filter((s) => s.listing_id === found.id);

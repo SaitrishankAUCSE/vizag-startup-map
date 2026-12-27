@@ -51,15 +51,17 @@ export default async function StartupDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const safeListing = JSON.parse(JSON.stringify(listing));
+
   let jsonLd: Record<string, unknown> | null = null;
   let breadcrumbLd: Record<string, unknown> | null = null;
   try {
-    jsonLd = generateStartupJsonLd(listing);
-    const areaName = listing.area || 'Visakhapatnam';
+    jsonLd = generateStartupJsonLd(safeListing);
+    const areaName = safeListing.area || 'Visakhapatnam';
     breadcrumbLd = generateBreadcrumbJsonLd([
       { name: 'Home', url: 'https://vizag-startup-map.vercel.app' },
       { name: areaName, url: `https://vizag-startup-map.vercel.app/area/${areaName.toLowerCase().replace(/\s+/g, '-')}` },
-      { name: listing.name, url: `https://vizag-startup-map.vercel.app/startup/${listing.slug}` },
+      { name: safeListing.name, url: `https://vizag-startup-map.vercel.app/startup/${safeListing.slug}` },
     ]);
   } catch (err) {
     console.error('[StartupDetailPage] JSON-LD generation failed:', err);
@@ -79,7 +81,7 @@ export default async function StartupDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
       )}
-      <StartupDetailClient listing={listing} />
+      <StartupDetailClient listing={safeListing} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, GeolocateControl, setWorkerUrl } from 'maplibre-gl';
+import { Crosshair } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing, EventItem } from '@/types';
 import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
@@ -410,7 +411,9 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   const markersRef = useRef<Marker[]>([]);
   const eventMarkersRef = useRef<Marker[]>([]);
   const landmarkMarkersRef = useRef<Marker[]>([]);
+  const userMarkerRef = useRef<Marker | null>(null);
   const fallbackAppliedRef = useRef(false);
+  const [locating, setLocating] = useState(false);
 
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
@@ -660,12 +663,60 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     });
   }, [coastalTourActive, coastalStopIndex]);
 
+  const handleLocateMe = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || typeof navigator === 'undefined' || !navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { longitude, latitude } = pos.coords;
+        if (userMarkerRef.current) {
+          userMarkerRef.current.setLngLat([longitude, latitude]);
+        } else {
+          const el = document.createElement('div');
+          el.style.cssText = 'position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;';
+          el.innerHTML = `
+            <span style="position:absolute;inset:-6px;border-radius:9999px;background:rgba(59,130,246,0.28);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+            <span style="width:14px;height:14px;border-radius:9999px;background:#2563EB;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(37,99,235,0.55);"></span>
+          `;
+          userMarkerRef.current = new Marker({ element: el, anchor: 'center' })
+            .setLngLat([longitude, latitude])
+            .addTo(map);
+        }
+        map.flyTo({
+          center: [longitude, latitude],
+          zoom: 16,
+          speed: 1.4,
+          curve: 1.2,
+          essential: true,
+        });
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }, []);
+
   return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0 w-full h-full bg-[#f4f3f0]"
-      role="application"
-      aria-label="Vizag Startup Map"
-    />
+    <div className="absolute inset-0 w-full h-full bg-[#f4f3f0]">
+      <div
+        ref={containerRef}
+        className="w-full h-full"
+        role="application"
+        aria-label="Vizag Startup Map"
+      />
+      <button
+        type="button"
+        onClick={handleLocateMe}
+        disabled={locating}
+        title="Zoom to my exact location"
+        aria-label="Zoom to my exact location"
+        className="absolute bottom-[198px] right-2.5 z-[1100] w-[29px] h-[29px] rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
+      >
+        <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
+      </button>
+    </div>
   );
 };
