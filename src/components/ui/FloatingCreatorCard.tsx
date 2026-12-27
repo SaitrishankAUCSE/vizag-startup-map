@@ -72,7 +72,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
           onOpen?.();
           setShowFullDossier(true);
         }}
-        className="group flex items-center gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/40 rounded-xl rounded-tr-xs rounded-bl-xs px-3.5 py-1.5 text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-105 active:scale-95 cursor-pointer select-none"
+        className="group flex items-center gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/40 rounded-xl px-3.5 py-1.5 text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-105 active:scale-95 cursor-pointer select-none"
         title="View Platform Architect Dossier & Direct Contact Channels"
         aria-label="Developer Information: Venkata Sai Trishank Kamma"
       >
@@ -97,7 +97,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-xl bg-[#FAF9F6] border border-[#3A0F34]/20 rounded-tl-[36px] rounded-br-[36px] rounded-tr-[14px] rounded-bl-[18px] shadow-[0_24px_70px_rgba(58,15,52,0.35)] overflow-hidden z-10 my-auto text-[#3A0F34] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+          <div className="relative w-full max-w-xl bg-[#FAF9F6] border border-[#3A0F34]/20 rounded-2xl shadow-[0_24px_70px_rgba(58,15,52,0.35)] overflow-hidden z-10 my-auto text-[#3A0F34] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
             {/* Header Banner */}
             <div className="bg-[#3A0F34] text-[#DDE3E8] p-6 sm:p-7 relative overflow-hidden shrink-0">
               <div className="absolute -right-8 -bottom-8 w-44 h-44 bg-[#EAAA00]/15 rounded-full blur-2xl pointer-events-none" />
@@ -105,12 +105,12 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
               <div className="flex items-start justify-between gap-4 relative z-10">
                 <div className="flex items-center gap-4">
                   {/* Monogram Badge */}
-                  <div className="w-14 h-14 rounded-tl-2xl rounded-br-2xl rounded-tr-xs rounded-bl-xs bg-[#EAAA00] text-[#3A0F34] flex items-center justify-center font-display font-extrabold text-2xl shadow-md shrink-0 border border-white/20">
+                  <div className="w-14 h-14 rounded-xl bg-[#EAAA00] text-[#3A0F34] flex items-center justify-center font-display font-extrabold text-2xl shadow-md shrink-0 border border-white/20">
                     {CREATOR_CONFIG.initials}
                   </div>
 
                   <div>
-                    <div className="inline-flex items-center gap-1.5 bg-[#EAAA00]/20 border border-[#EAAA00]/40 text-[#EAAA00] px-2.5 py-0.5 rounded-lg rounded-tr-xs text-[9.5px] font-extrabold uppercase tracking-widest mb-1">
+                    <div className="text-[#EAAA00]/90 text-[10px] font-semibold uppercase tracking-[0.14em] mb-1">
                       Platform Creator &amp; Lead Engineer
                     </div>
                     <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white tracking-tight">
@@ -126,7 +126,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowFullDossier(false)}
-                  className="w-8 h-8 rounded-lg rounded-tr-xs bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   aria-label="Close modal"
                 >
                   <X className="w-4 h-4" />
@@ -157,7 +157,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                   {CREATOR_CONFIG.architectureHighlights.map((item, i) => (
                     <div
                       key={i}
-                      className="bg-white/80 border border-[#3A0F34]/10 rounded-xl rounded-tr-xs p-2.5 flex items-start gap-2"
+                      className="bg-white/80 border border-[#3A0F34]/10 rounded-xl p-2.5 flex items-start gap-2"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-[#EAAA00] shrink-0 mt-1.5" />
                       <div>
@@ -185,10 +185,10 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                     href={CREATOR_CONFIG.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3 rounded-2xl rounded-tr-xs bg-[#0077B5]/10 hover:bg-[#0077B5]/15 border border-[#0077B5]/25 text-[#0077B5] transition-all group shadow-2xs hover:scale-[1.02]"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-[#0077B5]/10 hover:bg-[#0077B5]/15 border border-[#0077B5]/25 text-[#0077B5] transition-all group shadow-2xs hover:scale-[1.02]"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg rounded-tr-xs bg-[#0077B5] text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-8 h-8 rounded-lg bg-[#0077B5] text-white flex items-center justify-center shrink-0 shadow-xs">
                         <LinkedinIcon className="w-4 h-4" />
                       </div>
                       <div>
@@ -204,10 +204,10 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                     href={CREATOR_CONFIG.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3 rounded-2xl rounded-tr-xs bg-zinc-900 text-zinc-100 hover:bg-black transition-all group shadow-2xs hover:scale-[1.02]"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-zinc-900 text-zinc-100 hover:bg-black transition-all group shadow-2xs hover:scale-[1.02]"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg rounded-tr-xs bg-white text-zinc-900 flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-8 h-8 rounded-lg bg-white text-zinc-900 flex items-center justify-center shrink-0 shadow-xs">
                         <GithubIcon className="w-4 h-4 text-zinc-900" />
                       </div>
                       <div>
@@ -220,9 +220,9 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                 </div>
 
                 {/* Email Copy */}
-                <div className="p-3.5 rounded-2xl rounded-tr-xs bg-[#3A0F34]/5 border border-[#3A0F34]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg rounded-tr-xs bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-8 h-8 rounded-lg bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center shrink-0 shadow-xs">
                       <Mail className="w-4 h-4 text-[#EAAA00]" />
                     </div>
                     <div className="min-w-0">
@@ -242,7 +242,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="px-3 py-1.5 rounded-xl rounded-tr-xs bg-white border border-[#3A0F34]/20 hover:border-[#3A0F34] text-xs font-bold text-[#3A0F34] transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#3A0F34]/20 hover:border-[#3A0F34] text-xs font-bold text-[#3A0F34] transition-all flex items-center gap-1 cursor-pointer active:scale-95"
                     >
                       {copiedEmail ? (
                         <>
@@ -258,7 +258,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                     </button>
                     <a
                       href={`mailto:${CREATOR_CONFIG.email}?subject=Regarding%20Vizag%20Startup%20Map`}
-                      className="px-3 py-1.5 rounded-xl rounded-tr-xs bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] text-xs font-bold transition-all shadow-xs active:scale-95"
+                      className="px-3 py-1.5 rounded-xl bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] text-xs font-bold transition-all shadow-xs active:scale-95"
                     >
                       Compose ↗
                     </a>
