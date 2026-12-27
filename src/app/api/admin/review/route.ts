@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const [subSnap, privSnap, syncSnap, auditSnap] = await Promise.all([
-      db.collection('submissions').orderBy('submitted_at', 'asc').limit(200).get(),
+      db.collection('submissions').limit(200).get(),
       db.collection('company_private').limit(200).get(),
       db.collection('sync_logs').orderBy('ran_at', 'desc').limit(15).get(),
       db.collection('admin_audit_logs').orderBy('when', 'desc').limit(30).get(),
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
 
     for (const doc of subSnap.docs) {
       const data = doc.data();
-      const submittedAt = String(data.submitted_at || now.toISOString());
+      const submittedAt = String(data.submitted_at || data.created_at || now.toISOString());
       const sla = getSlaStatus(submittedAt, now, REVIEW_SLA_DAYS, HOLIDAYS);
       const priv = privateBySubmission.get(doc.id) || null;
       const item = {

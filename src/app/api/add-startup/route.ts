@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminFirestore } from '@/lib/firebase/admin';
+import { getListings } from '@/lib/firebase/service';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+import { isVerificationTokenValid } from '@/lib/verification/otp';
 import {
   validateCIN,
   validateLLPIN,
@@ -21,6 +23,7 @@ const addStartupSchema = z.object({
   path: z.enum(['registered', 'early_stage']),
   founder_name: z.string().min(2, 'Founder name is required').max(120),
   contact_email: z.string().email('Valid company email is required'),
+  email_verification_token: z.string().min(10, 'Please verify your company email with the 6-digit OTP code before submitting.'),
   name: z.string().min(2, 'Company name is required').max(120),
   one_liner: z
     .string()
@@ -156,23 +159,41 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getAdminFirestore();
-    if (!db) {
-      return NextResponse.json({ success: false, error: 'Database unavailable' }, { status: 500 });
+    if (!isVerificationTokenValid(parsed.contact_email, parsed.email_verification_token)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Email verification code is invalid or expired. Please verify your company email again in Step 1.',
+        },
+        { status: 403 }
+      );
     }
 
-    const [listingsSnap, subsSnap, privateSnap] = await Promise.all([
-      db.collection('listings').get(),
-      db.collection('submissions').get(),
-      db.collection('company_private').get(),
-    ]);
+    const db = getAdminFirestore();
+
+    const existingListings = await getListings();
+    let subDocs: Array<Record<string, unknown>> = [];
+    let privateDocs: Array<Record<string, unknown>> = [];
+
+    if (db) {
+      try {
+        const [subsSnap, privateSnap] = await Promise.all([
+          db.collection('submissions').limit(200).get(),
+          db.collection('company_private').limit(200).get(),
+        ]);
+        subDocs = subsSnap.docs.map((d) => d.data() as Record<string, unknown>);
+        privateDocs = privateSnap.docs.map((d) => d.data() as Record<string, unknown>);
+      } catch (readErr) {
+        console.warn('[add-startup] Firestore read warning (proceeding with cached listings):', readErr);
+      }
+    }
 
     const existingDomains = [
-      ...listingsSnap.docs.map((d) => d.data().website || ''),
-      ...subsSnap.docs.map((d) => d.data().listing_data?.website || ''),
+      ...existingListings.map((l) => l.website || ''),
+      ...subDocs.map((d) => String((d.listing_data as Record<string, unknown> | undefined)?.website || '')),
     ].filter(Boolean);
 
-    if (webDomain && listingsSnap.docs.some((d) => extractDomain(d.data().website || '') === webDomain)) {
+    if (webDomain && existingListings.some((l) => extractDomain(l.website || '') === webDomain)) {
       return NextResponse.json(
         {
           success: false,
@@ -220,8 +241,8 @@ export async function POST(req: NextRequest) {
 
       // Duplicate CIN/LLPIN check in company_private
       if (
-        privateSnap.docs.some(
-          (d) => (d.data().reg_number || '').toUpperCase() === regNumberNormalized
+        privateDocs.some(
+          (d) => String(d.reg_number || '').toUpperCase() === regNumberNormalized
         )
       ) {
         return NextResponse.json(
@@ -254,8 +275,8 @@ export async function POST(req: NextRequest) {
         }
 
         if (
-          privateSnap.docs.some(
-            (d) => (d.data().gstin || '').toUpperCase() === gstinNormalized
+          privateDocs.some(
+            (d) => String(d.gstin || '').toUpperCase() === gstinNormalized
           )
         ) {
           return NextResponse.json(
@@ -275,16 +296,16 @@ export async function POST(req: NextRequest) {
 
       const normEmail = parsed.contact_email.trim().toLowerCase();
       const existingEarlyByFounder =
-        listingsSnap.docs.filter(
-          (d) =>
-            d.data().listing_tier === 'early_stage' &&
-            (d.data().founder_email || '').toLowerCase() === normEmail
+        existingListings.filter(
+          (l) =>
+            l.listing_tier === 'early_stage' &&
+            (l.founder_email || '').toLowerCase() === normEmail
         ).length +
-        subsSnap.docs.filter(
+        subDocs.filter(
           (d) =>
-            d.data().path === 'early_stage' &&
-            (d.data().contact_email || '').toLowerCase() === normEmail &&
-            d.data().status !== 'rejected'
+            d.path === 'early_stage' &&
+            String(d.contact_email || '').toLowerCase() === normEmail &&
+            d.status !== 'rejected'
         ).length;
 
       if (existingEarlyByFounder >= 1) {
@@ -305,12 +326,12 @@ export async function POST(req: NextRequest) {
         websiteText: websiteCheck.text,
         existingDomains,
         existingFounderEmails: [
-          ...listingsSnap.docs.map((d) => d.data().founder_email || ''),
-          ...subsSnap.docs.map((d) => d.data().contact_email || ''),
+          ...existingListings.map((l) => l.founder_email || ''),
+          ...subDocs.map((d) => String(d.contact_email || '')),
         ].filter(Boolean),
         existingActivityUrls: [
-          ...listingsSnap.docs.map((d) => d.data().activity_proof_url || ''),
-          ...subsSnap.docs.map((d) => d.data().activity_proof_url || ''),
+          ...existingListings.map((l) => l.activity_proof_url || ''),
+          ...subDocs.map((d) => String(d.activity_proof_url || '')),
         ].filter(Boolean),
         existingEarlyStageByFounderCount: existingEarlyByFounder,
       });
@@ -336,6 +357,7 @@ export async function POST(req: NextRequest) {
       upgrade_listing_id: parsed.upgrade_listing_id || null,
       expected_review_at: sla.expectedReviewDate.toISOString(),
       status: 'pending' as const,
+      submitted_at: nowIso,
       company_name: parsed.name.trim(),
       description: parsed.one_liner.trim(),
       sector: parsed.sector,
@@ -372,31 +394,75 @@ export async function POST(req: NextRequest) {
       updated_at: nowIso,
     };
 
-    const subRef = await db.collection('submissions').add(submissionDoc);
+    let submissionId = `sub_${Date.now()}`;
+    let persistedToFirestore = false;
 
-    // Store CIN, LLPIN, GSTIN strictly in private server-only collection
-    if (parsed.path === 'registered') {
-      await db.collection('company_private').doc(subRef.id).set({
-        submission_id: subRef.id,
-        company_name: parsed.name.trim(),
-        reg_type: parsed.reg_type,
-        reg_number: regNumberNormalized,
-        gstin: gstinNormalized || null,
-        show_cin_publicly: Boolean(parsed.show_cin_publicly),
-        created_at: nowIso,
-      });
+    if (db) {
+      try {
+        const subRef = await db.collection('submissions').add(submissionDoc);
+        submissionId = subRef.id;
+        persistedToFirestore = true;
+
+        // Store CIN, LLPIN, GSTIN strictly in private server-only collection
+        if (parsed.path === 'registered') {
+          await db.collection('company_private').doc(subRef.id).set({
+            submission_id: subRef.id,
+            company_name: parsed.name.trim(),
+            reg_type: parsed.reg_type,
+            reg_number: regNumberNormalized,
+            gstin: gstinNormalized || null,
+            show_cin_publicly: Boolean(parsed.show_cin_publicly),
+            created_at: nowIso,
+          });
+        }
+
+        await db.collection('founder_notifications').add({
+          founder_email: parsed.contact_email.trim().toLowerCase(),
+          submission_id: subRef.id,
+          company_name: parsed.name.trim(),
+          type: 'submission_received',
+          title: `Submission received for ${parsed.name.trim()}`,
+          message: `We will review within ${REVIEW_SLA_DAYS} working days (expected by ${sla.expectedReviewDateFormatted}).`,
+          read: false,
+          created_at: nowIso,
+        });
+      } catch (writeErr) {
+        console.warn('[add-startup] Firestore write fallback triggered:', writeErr);
+      }
     }
 
-    await db.collection('founder_notifications').add({
-      founder_email: parsed.contact_email.trim().toLowerCase(),
-      submission_id: subRef.id,
-      company_name: parsed.name.trim(),
-      type: 'submission_received',
-      title: `Submission received for ${parsed.name.trim()}`,
-      message: `We will review within ${REVIEW_SLA_DAYS} working days (expected by ${sla.expectedReviewDateFormatted}).`,
-      read: false,
-      created_at: nowIso,
-    });
+    if (!persistedToFirestore) {
+      // Fallback: notify admin via Resend email so no submission is ever lost during Firestore quota exhaustion
+      const apiKey = process.env.RESEND_API_KEY;
+      const adminEmail = process.env.ADMIN_REPORT_EMAIL || process.env.CONTACT_EMAIL;
+      const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
+      if (apiKey && adminEmail) {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: `Vizag Startup Map <${fromEmail}>`,
+            to: [adminEmail],
+            subject: `[New Submission] ${parsed.name.trim()} (${parsed.path})`,
+            text: JSON.stringify(
+              {
+                id: submissionId,
+                ...submissionDoc,
+                private_registration:
+                  parsed.path === 'registered'
+                    ? { reg_type: parsed.reg_type, reg_number: regNumberNormalized, gstin: gstinNormalized || null }
+                    : null,
+              },
+              null,
+              2
+            ),
+          }),
+        }).catch(() => {});
+      }
+    }
 
     await sendSubmissionConfirmationEmail({
       to: parsed.contact_email.trim(),
@@ -408,7 +474,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        id: subRef.id,
+        id: submissionId,
         expectedReviewDate: sla.expectedReviewDateFormatted,
         message: `We will review within ${REVIEW_SLA_DAYS} working days.`,
       },

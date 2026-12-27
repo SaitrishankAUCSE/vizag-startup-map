@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Link } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
@@ -35,10 +35,14 @@ export default function AddStartupPage() {
     message?: string;
   } | null>(null);
 
-  // Firebase Email-Link sign-in / domain confirmation state
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
+  // Work Email OTP verification state
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
   const [emailVerified, setEmailVerified] = useState(false);
-  const [sendingLink, setSendingLink] = useState(false);
+  const [emailVerificationToken, setEmailVerificationToken] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     founder_name: '',
@@ -73,28 +77,7 @@ export default function AddStartupPage() {
     website_hp: '',
   });
 
-  // Check if returning from Firebase Email-Link sign-in
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    import('firebase/auth').then(async ({ isSignInWithEmailLink, signInWithEmailLink }) => {
-      try {
-        const { getClientAuth } = await import('@/lib/firebase/client');
-        const auth = getClientAuth();
-        if (auth && isSignInWithEmailLink(auth, window.location.href)) {
-          const savedEmail = window.localStorage.getItem('vsm_onboarding_email') || '';
-          if (savedEmail) {
-            await signInWithEmailLink(auth, savedEmail, window.location.href);
-            setForm((prev) => ({ ...prev, contact_email: savedEmail }));
-            setEmailVerified(true);
-          }
-        }
-      } catch {
-        // Fallback cleanly if Firebase Auth link is expired
-      }
-    });
-  }, []);
-
-  const handleSendMagicLink = async () => {
+  const handleSendOtp = async () => {
     setError(null);
     if (!form.contact_email.includes('@')) {
       setError('Enter a valid company email address.');
@@ -107,26 +90,56 @@ export default function AddStartupPage() {
       return;
     }
 
-    setSendingLink(true);
+    setSendingOtp(true);
     try {
-      const { sendSignInLinkToEmail } = await import('firebase/auth');
-      const { getClientAuth } = await import('@/lib/firebase/client');
-      const auth = getClientAuth();
-      if (auth) {
-        window.localStorage.setItem('vsm_onboarding_email', form.contact_email.trim());
-        await sendSignInLinkToEmail(auth, form.contact_email.trim(), {
-          url: `${window.location.origin}/add-startup`,
-          handleCodeInApp: true,
-        });
+      const res = await fetch('/api/submit/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: form.contact_email.trim(),
+          startupName: form.name.trim() || 'your startup',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to send verification code');
       }
-      setMagicLinkSent(true);
-      setEmailVerified(true);
-    } catch {
-      // Allow proceeding to Step 2 where server also enforces domain match
-      setMagicLinkSent(true);
-      setEmailVerified(true);
+      setOtpSent(true);
+      setDevOtpHint(data.dev_code || null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to send verification code');
     } finally {
-      setSendingLink(false);
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setError(null);
+    if (otpCode.trim().length !== 6) {
+      setError('Please enter the 6-digit verification code sent to your email.');
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      const res = await fetch('/api/submit/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: form.contact_email.trim(),
+          code: otpCode.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.token) {
+        throw new Error(data.error || 'Invalid verification code');
+      }
+      setEmailVerificationToken(data.token);
+      setEmailVerified(true);
+      setDevOtpHint(null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Verification failed');
+    } finally {
+      setVerifyingOtp(false);
     }
   };
 
@@ -140,6 +153,10 @@ export default function AddStartupPage() {
       setError(
         'Please use an official company email (free providers like Gmail, Yahoo, Outlook, Proton, and iCloud are blocked).'
       );
+      return;
+    }
+    if (!emailVerified || !emailVerificationToken) {
+      setError('Please verify your company email with the 6-digit OTP code before continuing.');
       return;
     }
     setStep(2);
@@ -194,6 +211,7 @@ export default function AddStartupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          email_verification_token: emailVerificationToken,
           path: upgradeId ? 'registered' : form.path,
           upgrade_listing_id: upgradeId,
         }),
@@ -373,23 +391,63 @@ export default function AddStartupPage() {
                           type="email"
                           required
                           value={form.contact_email}
-                          onChange={(e) => setForm({ ...form, contact_email: e.target.value })}
+                          onChange={(e) => {
+                            setForm({ ...form, contact_email: e.target.value });
+                            setEmailVerified(false);
+                            setEmailVerificationToken('');
+                            setOtpSent(false);
+                            setOtpCode('');
+                          }}
                           placeholder="you@yourcompany.com"
                           className="flex-1 bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
                         />
                         <button
                           type="button"
-                          onClick={handleSendMagicLink}
-                          disabled={sendingLink}
-                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5"
+                          onClick={handleSendOtp}
+                          disabled={sendingOtp || emailVerified}
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                         >
                           <Mail className="w-3.5 h-3.5" />
-                          <span>{sendingLink ? 'Sending...' : magicLinkSent ? 'Link Sent' : 'Send Sign-In Link'}</span>
+                          <span>{sendingOtp ? 'Sending...' : emailVerified ? 'Verified' : otpSent ? 'Resend OTP' : 'Send OTP'}</span>
                         </button>
                       </div>
+
+                      {otpSent && !emailVerified && (
+                        <div className="mt-3 p-3.5 rounded-xl bg-[#DDE3E8]/50 border border-[#3A0F34]/15 space-y-2">
+                          <label className="block text-xs font-bold text-[#3A0F34]">
+                            Enter 6-Digit Verification Code *
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              value={otpCode}
+                              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                              placeholder="123456"
+                              className="flex-1 bg-white border border-[#3A0F34]/20 rounded-xl px-3.5 py-2 text-sm font-mono tracking-[0.25em]"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleVerifyOtp}
+                              disabled={verifyingOtp || otpCode.length !== 6}
+                              className="min-h-[40px] px-5 py-2 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                            >
+                              {verifyingOtp ? 'Verifying...' : 'Verify Code'}
+                            </button>
+                          </div>
+                          {devOtpHint && (
+                            <p className="text-[11px] font-mono text-[#3A0F34]/75">
+                              Local dev OTP: <strong>{devOtpHint}</strong>
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       {emailVerified && (
-                        <p className="text-[11px] font-semibold text-[#3A0F34] mt-1.5">
-                          Sign-in link dispatched to {form.contact_email}. You may proceed.
+                        <p className="text-[11px] font-semibold text-emerald-700 mt-1.5 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Email verified for {form.contact_email}. You may continue.</span>
                         </p>
                       )}
                     </div>
@@ -514,27 +572,15 @@ export default function AddStartupPage() {
                       onChange={(lat, lng) => setForm((p) => ({ ...p, lat, lng }))}
                     />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold mb-1">Careers URL (Optional)</label>
-                        <input
-                          type="url"
-                          value={form.careers_url}
-                          onChange={(e) => setForm({ ...form, careers_url: e.target.value })}
-                          placeholder="https://yourcompany.com/careers"
-                          className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold mb-1">LinkedIn URL (Optional)</label>
-                        <input
-                          type="url"
-                          value={form.linkedin_url}
-                          onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
-                          placeholder="https://linkedin.com/company/..."
-                          className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-xs font-bold mb-1">LinkedIn URL (Optional)</label>
+                      <input
+                        type="url"
+                        value={form.linkedin_url}
+                        onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
+                        placeholder="https://linkedin.com/company/..."
+                        className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
+                      />
                     </div>
 
                     <div className="flex justify-between pt-2">
@@ -676,7 +722,7 @@ export default function AddStartupPage() {
                         <p className="text-xs text-[#3A0F34]/80">
                           Early-stage startups are labeled{' '}
                           <strong>&ldquo;Early-stage startup · Not yet registered. Verified by website and company email.&rdquo;</strong>{' '}
-                          and enter a 30-day probation (max 3 active jobs). You can upgrade to Registered anytime.
+                          and enter a 30-day probation period. You can upgrade to Registered anytime.
                         </p>
 
                         <div>
