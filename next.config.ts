@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
 
   serverExternalPackages: ['firebase-admin'],
 
+  experimental: {
+    agentUpgrade: 'security',
+  },
+
   turbopack: {
     root: __dirname,
     rules: {
