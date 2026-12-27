@@ -57,16 +57,20 @@ export function MapPuzzleIntro() {
           style={{ perspective: 1200 }}
           className="fixed inset-0 z-[1500] pointer-events-none overflow-hidden"
         >
+          {/* Solid backing during loading phase prevents 1px sub-pixel seams */}
+          {phase === 'loading' && (
+            <div className="absolute inset-0 bg-[#240820]" />
+          )}
           {/* 6x4 GPU-composited architectural puzzle grid */}
-          <div className="grid grid-cols-6 grid-rows-4 w-full h-full">
+          <div className="relative grid grid-cols-6 grid-rows-4 w-full h-full">
             {TILES.map((tile) => (
               <motion.div
                 key={tile.id}
-                initial={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
+                initial={{ opacity: 1, scale: 1.01, rotateX: 0, y: 0 }}
                 animate={
                   phase === 'revealing'
                     ? { opacity: 0, scale: 0.78, rotateX: 16, y: -12 }
-                    : { opacity: 1, scale: 1, rotateX: 0, y: 0 }
+                    : { opacity: 1, scale: 1.01, rotateX: 0, y: 0 }
                 }
                 transition={{
                   duration: 0.52,
@@ -98,19 +102,16 @@ export function MapPuzzleIntro() {
             style={{ willChange: 'transform, opacity' }}
             className="absolute inset-0 flex flex-col items-center justify-center px-4"
           >
-            <div className="relative flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-[#1f061c]/95 border border-[#EAAA00]/40 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
-              <div className="relative w-10 h-10 rounded-xl bg-[#EAAA00] text-[#3A0F34] flex items-center justify-center font-display font-black text-xl shadow-md">
+            <div className="relative flex items-center gap-3.5 px-6 py-3.5 rounded-xl bg-[#1f061c]/95 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+              <div className="w-9 h-9 rounded-lg bg-[#EAAA00] text-[#3A0F34] flex items-center justify-center font-sans font-extrabold text-lg tracking-tight">
                 V
-                <span className="absolute -inset-1 rounded-xl border border-[#EAAA00]/50 animate-ping opacity-40" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-base tracking-tight text-white">
+                <div className="font-sans font-semibold text-[15px] tracking-[-0.01em] text-white">
                   Vizag Startup Map
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#EAAA00] mt-0.5">
-                  <span>17.78° N · 83.37° E</span>
-                  <span className="text-white/30">•</span>
-                  <span className="text-[#DDE3E8]/80">Rushikonda &amp; Vizag</span>
+                <div className="font-sans text-[11px] font-medium text-[#DDE3E8]/75 tracking-normal">
+                  Visakhapatnam Tech &amp; Startup Directory
                 </div>
               </div>
             </div>

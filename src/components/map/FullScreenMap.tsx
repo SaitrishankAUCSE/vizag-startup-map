@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useCallback } from 'react';
-import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, GeolocateControl, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing, EventItem } from '@/types';
 import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
@@ -498,6 +498,20 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       new NavigationControl({ showCompass: true, visualizePitch: true }),
       'bottom-right'
     );
+
+    // User GPS location control (asks permission & shows live blue dot on map)
+    const geolocate = new GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: true,
+      showAccuracyCircle: true,
+      fitBoundsOptions: { maxZoom: 14 },
+    });
+    map.addControl(geolocate, 'bottom-right');
+    map.once('load', () => {
+      try {
+        geolocate.trigger();
+      } catch {}
+    });
 
     const applyRasterFallback = () => {
       if (fallbackAppliedRef.current) return;
