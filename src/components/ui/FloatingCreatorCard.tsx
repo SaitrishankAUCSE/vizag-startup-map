@@ -10,7 +10,6 @@ import {
   Code2,
   GraduationCap,
   Compass,
-  Phone,
   Sparkles,
 } from 'lucide-react';
 import { CREATOR_CONFIG } from '@/config/creator';
@@ -181,25 +180,6 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {/* WhatsApp */}
-                  <a
-                    href={CREATOR_CONFIG.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3 rounded-2xl rounded-tr-xs bg-emerald-50 hover:bg-emerald-100/90 border border-emerald-200 text-emerald-900 transition-all group shadow-2xs hover:scale-[1.02]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg rounded-tr-xs bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <WhatsAppIcon className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold">WhatsApp Direct</div>
-                        <div className="text-[10px] text-emerald-700/80 font-mono">Chat on WhatsApp</div>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-emerald-600 group-hover:translate-x-0.5 transition-transform" />
-                  </a>
-
                   {/* LinkedIn */}
                   <a
                     href={CREATOR_CONFIG.linkedinUrl}
@@ -236,23 +216,6 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
                       </div>
                     </div>
                     <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
-                  </a>
-
-                  {/* Phone Call */}
-                  <a
-                    href={`tel:${CREATOR_CONFIG.phone}`}
-                    className="flex items-center justify-between p-3 rounded-2xl rounded-tr-xs bg-white hover:bg-white/90 border border-[#3A0F34]/15 text-[#3A0F34] hover:border-[#3A0F34] transition-all group shadow-2xs hover:scale-[1.02]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg rounded-tr-xs bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center shrink-0 shadow-xs">
-                        <Phone className="w-4 h-4" />
-                      </div>
-                      <div className="text-left">
-                        <div className="text-xs font-bold text-[#3A0F34]">Direct Call</div>
-                        <div className="text-[10px] text-[#3A0F34]/60 font-mono">{CREATOR_CONFIG.phoneFormatted}</div>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#3A0F34]/40 group-hover:translate-x-0.5 transition-transform" />
                   </a>
                 </div>
 
