@@ -153,6 +153,51 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
           flex flex-col overflow-hidden text-[#3A0F34]
         "
       >
+        {/* Google Maps-style Hero Image Banner */}
+        {(() => {
+          const heroImg =
+            (listing as any).cover_image_url ||
+            (Array.isArray((listing as any).images) && (listing as any).images[0]) ||
+            null;
+          const googleMapsUrl =
+            listing.lat && listing.lng
+              ? `https://www.google.com/maps/search/?api=1&query=${listing.lat},${listing.lng}`
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${listing.name}, ${listing.address || listing.area || 'Visakhapatnam'}`
+                )}`;
+          return (
+            <div className="relative w-full h-36 shrink-0 overflow-hidden bg-gradient-to-br from-[#3A0F34] via-[#5c1e52] to-[#EAAA00]/80">
+              {heroImg ? (
+                <img
+                  src={heroImg}
+                  alt={`${listing.name} location`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col justify-end p-4 bg-[radial-gradient(circle_at_top_right,rgba(234,170,0,0.35),transparent_60%)]">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#DDE3E8]/80">
+                    <MapPin className="w-3 h-3 text-[#EAAA00]" />
+                    <span>{listing.area || 'Visakhapatnam'}</span>
+                  </div>
+                  <div className="text-lg font-display font-extrabold text-white leading-tight truncate mt-0.5">
+                    {listing.sector || TYPE_LABELS[listing.type] || 'Tech & Innovation'}
+                  </div>
+                </div>
+              )}
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 hover:bg-white text-[#3A0F34] text-[10px] font-bold px-2.5 py-1 shadow-md transition-colors"
+                title="Open in Google Maps"
+              >
+                <MapPin className="w-3 h-3" />
+                <span>View on Maps</span>
+              </a>
+            </div>
+          );
+        })()}
+
         {/* Header */}
         <div className="flex items-start gap-3 p-4 border-b border-[#3A0F34]/10 bg-white/40">
           <div
