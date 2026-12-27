@@ -3,119 +3,146 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const COLS = 6;
-const ROWS = 4;
+// Visakhapatnam (GVMC) city & coastline silhouette path:
+// Bheemunipatnam -> Rushikonda -> Kailasagiri -> RK Beach -> Dolphin's Nose -> Yarada -> Gajuwaka -> Pendurthi -> Simhachalam -> Madhurawada -> Bheemunipatnam
+const VIZAG_BORDER_PATH =
+  'M 292 38 ' +
+  'C 286 58, 274 74, 266 94 ' +
+  'C 258 112, 248 128, 242 146 ' +
+  'C 235 164, 224 176, 212 192 ' +
+  'C 202 206, 198 220, 190 236 ' +
+  'C 182 252, 168 264, 152 276 ' +
+  'C 134 290, 114 298, 96 310 ' +
+  'C 82 320, 74 334, 62 344 ' +
+  'C 52 330, 44 312, 42 292 ' +
+  'C 40 272, 48 250, 54 230 ' +
+  'C 60 212, 68 196, 78 180 ' +
+  'C 88 164, 96 146, 110 132 ' +
+  'C 126 116, 146 106, 166 94 ' +
+  'C 186 82, 206 68, 228 56 ' +
+  'C 250 44, 272 38, 292 38 Z';
 
-const TILES = Array.from({ length: COLS * ROWS }, (_, idx) => {
-  const row = Math.floor(idx / COLS);
-  const col = idx % COLS;
-  // Diagonal coastal sweep from Rushikonda (top-right) across Vizag
-  const sweep = (COLS - 1 - col) * 0.55 + row * 0.75;
-  const isAccent = (row + col) % 2 === 0;
-  return { id: idx, row, col, sweep, isAccent };
-});
+const HUB_POINTS = [
+  { x: 248, y: 128, label: 'Rushikonda IT SEZ', delay: 0.7 },
+  { x: 190, y: 236, label: 'City Center', delay: 1.35 },
+  { x: 96, y: 310, label: 'Gajuwaka', delay: 1.9 },
+];
 
 export function MapPuzzleIntro() {
-  const [phase, setPhase] = useState<'loading' | 'revealing' | 'done'>('loading');
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPhase('done');
+      setVisible(false);
       return;
     }
 
-    let revealStarted = false;
-    const startReveal = () => {
-      if (revealStarted) return;
-      revealStarted = true;
-      setPhase('revealing');
-      setTimeout(() => setPhase('done'), 1050);
-    };
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 3000);
 
-    const onMapReady = () => {
-      setTimeout(startReveal, 160);
-    };
-
-    window.addEventListener('vsm:map-ready', onMapReady, { once: true });
-    const fallbackTimer = setTimeout(startReveal, 1350);
-
-    return () => {
-      window.removeEventListener('vsm:map-ready', onMapReady);
-      clearTimeout(fallbackTimer);
-    };
+    return () => clearTimeout(timer);
   }, []);
 
   return (
     <AnimatePresence>
-      {phase !== 'done' && (
+      {visible && (
         <motion.div
           aria-hidden="true"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          style={{ perspective: 1200 }}
-          className="fixed inset-0 z-[1500] pointer-events-none overflow-hidden"
+          initial={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.03 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{ willChange: 'transform, opacity' }}
+          className="fixed inset-0 z-[1500] pointer-events-none flex flex-col items-center justify-center bg-[#1c061a] px-6"
         >
-          {/* Solid backing during loading phase prevents 1px sub-pixel seams */}
-          {phase === 'loading' && (
-            <div className="absolute inset-0 bg-[#240820]" />
-          )}
-          {/* 6x4 GPU-composited architectural puzzle grid */}
-          <div className="relative grid grid-cols-6 grid-rows-4 w-full h-full">
-            {TILES.map((tile) => (
-              <motion.div
-                key={tile.id}
-                initial={{ opacity: 1, scale: 1.01, rotateX: 0, y: 0 }}
-                animate={
-                  phase === 'revealing'
-                    ? { opacity: 0, scale: 0.78, rotateX: 16, y: -12 }
-                    : { opacity: 1, scale: 1.01, rotateX: 0, y: 0 }
-                }
-                transition={{
-                  duration: 0.52,
-                  delay: phase === 'revealing' ? tile.sweep * 0.055 : 0,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                style={{ willChange: 'transform, opacity' }}
-                className={`relative border border-[#EAAA00]/12 ${
-                  tile.isAccent
-                    ? 'bg-gradient-to-br from-[#2b0a26] to-[#3A0F34]'
-                    : 'bg-gradient-to-br from-[#350d2f] to-[#240820]'
-                }`}
-              >
-                {/* Subtle blueprint crosshair dot in corner */}
-                <span className="absolute top-2 left-2 w-1 h-1 rounded-full bg-[#EAAA00]/25" />
-              </motion.div>
-            ))}
-          </div>
+          {/* Subtle architectural background grid */}
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #EAAA00 1px, transparent 1px), linear-gradient(to bottom, #EAAA00 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            }}
+          />
 
-          {/* Center Crisp Brand Lockup */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 8 }}
-            animate={
-              phase === 'revealing'
-                ? { opacity: 0, scale: 1.06, y: -8 }
-                : { opacity: 1, scale: 1, y: 0 }
-            }
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            style={{ willChange: 'transform, opacity' }}
-            className="absolute inset-0 flex flex-col items-center justify-center px-4"
-          >
-            <div className="relative flex items-center gap-3.5 px-6 py-3.5 rounded-xl bg-[#1f061c]/95 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-              <div className="w-9 h-9 rounded-lg bg-[#EAAA00] text-[#3A0F34] flex items-center justify-center font-sans font-extrabold text-lg tracking-tight">
-                V
+          <div className="relative flex flex-col items-center">
+            {/* Visakhapatnam City Border SVG */}
+            <svg
+              viewBox="0 0 340 380"
+              className="w-[230px] h-[255px] sm:w-[270px] sm:h-[300px] overflow-visible"
+            >
+              <defs>
+                <filter id="vizag-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* Soft fill fade-in after outline draws */}
+              <motion.path
+                d={VIZAG_BORDER_PATH}
+                fill="#EAAA00"
+                initial={{ fillOpacity: 0 }}
+                animate={{ fillOpacity: 0.1 }}
+                transition={{ duration: 0.8, delay: 1.8, ease: 'easeOut' }}
+              />
+
+              {/* Faint guide border */}
+              <path
+                d={VIZAG_BORDER_PATH}
+                fill="none"
+                stroke="#EAAA00"
+                strokeOpacity={0.14}
+                strokeWidth="1.5"
+              />
+
+              {/* Animated 2.4s Visakhapatnam city border trace */}
+              <motion.path
+                d={VIZAG_BORDER_PATH}
+                fill="none"
+                stroke="#EAAA00"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                filter="url(#vizag-glow)"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 2.35, ease: [0.22, 1, 0.36, 1] }}
+              />
+
+              {/* Key Vizag hub nodes lighting up along the border */}
+              {HUB_POINTS.map((pt) => (
+                <motion.g
+                  key={pt.label}
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3, delay: pt.delay, ease: 'easeOut' }}
+                >
+                  <circle cx={pt.x} cy={pt.y} r="4.5" fill="#EAAA00" />
+                  <circle cx={pt.x} cy={pt.y} r="9" fill="#EAAA00" fillOpacity={0.22} />
+                </motion.g>
+              ))}
+            </svg>
+
+            {/* Clean Enterprise Lockup */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-2 text-center"
+            >
+              <div className="font-sans font-semibold text-lg tracking-[-0.015em] text-white">
+                Vizag Startup Map
               </div>
-              <div>
-                <div className="font-sans font-semibold text-[15px] tracking-[-0.01em] text-white">
-                  Vizag Startup Map
-                </div>
-                <div className="font-sans text-[11px] font-medium text-[#DDE3E8]/75 tracking-normal">
-                  Visakhapatnam Tech &amp; Startup Directory
-                </div>
+              <div className="font-sans text-xs font-medium text-[#DDE3E8]/70 mt-0.5">
+                Visakhapatnam Tech &amp; Startup Ecosystem
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
