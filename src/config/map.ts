@@ -47,9 +47,9 @@ export const RASTER_FALLBACK_STYLE = {
 };
 
 export const MAP_CONFIG = {
-  // Map style: Official CARTO Voyager GL style matching Hyderabad & Bangalore Startup Maps
-  style: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
-  styleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
+  // Map style: Detailed OpenFreeMap Liberty vector style (3D buildings, crisp streets & POIs)
+  style: process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty',
+  styleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty',
 
   // CARTO / OSM attribution
   attribution:
@@ -66,7 +66,7 @@ export const MAP_CONFIG = {
   // Default zoom matching exact overview scale of Rushikonda/Endada tech cluster
   defaultZoom: 13.0,
   minZoom: 10.5,
-  maxZoom: 17.5,
+  maxZoom: 19,
 
   // Zoom threshold below which we collapse pins into cluster tiles
   clusterZoomThreshold: 13.2,
