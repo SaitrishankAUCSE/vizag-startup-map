@@ -150,9 +150,9 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Escape') { setShowSuggestions(false); inputRef.current?.blur(); }
             }}
-            placeholder="Search startups or roles..."
+            placeholder="Search startups, companies, or areas..."
             className="w-full bg-transparent pl-7 pr-2 py-1 text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
-            aria-label="Search startups, areas, sectors, or roles"
+            aria-label="Search startups, companies, areas, or sectors"
           />
           {searchQuery && (
             <button

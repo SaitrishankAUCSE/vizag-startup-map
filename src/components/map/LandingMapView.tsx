@@ -65,16 +65,20 @@ function applyFilters(listings: Listing[], jobs: Job[], filters: FilterState): L
     );
   }
   if (filters.type && filters.type !== 'all') {
-    result = result.filter((l) => l.type === filters.type);
+    const t = filters.type.toLowerCase().trim();
+    result = result.filter((l) => l.type.toLowerCase() === t);
   }
   if (filters.area && filters.area !== 'all') {
-    result = result.filter((l) => l.area === filters.area);
+    const a = filters.area.toLowerCase().trim();
+    result = result.filter((l) => (l.area || '').toLowerCase() === a);
   }
   if (filters.sector && filters.sector !== 'all') {
-    result = result.filter((l) => l.sector === filters.sector);
+    const s = filters.sector.toLowerCase().trim();
+    result = result.filter((l) => (l.sector || '').toLowerCase().includes(s));
   }
   if (filters.stage && filters.stage !== 'all') {
-    result = result.filter((l) => l.stage === filters.stage);
+    const st = filters.stage.toLowerCase().trim();
+    result = result.filter((l) => (l.stage || '').toLowerCase() === st);
   }
   if (filters.hiringOnly) {
     result = result.filter((l) => (l.jobs_count || 0) > 0);
