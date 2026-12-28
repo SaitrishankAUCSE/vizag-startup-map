@@ -177,14 +177,24 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
 
   // Sync URL when selection changes
 
-  // Hydrate job role chips from URL & keep URL synced
+  // Hydrate filters from URL & keep URL synced
   useEffect(() => {
+    const type = searchParams.get('type');
+    const area = searchParams.get('area');
+    const sector = searchParams.get('sector');
+    const stage = searchParams.get('stage');
+    const q = searchParams.get('q');
     const fresher = searchParams.get('freshers') === '1';
     const internship = searchParams.get('internships') === '1';
     const remote = searchParams.get('remote') === '1';
-    if (fresher || internship || remote) {
+    if (type || area || sector || stage || q || fresher || internship || remote) {
       setFilters((prev) => ({
         ...prev,
+        ...(type ? { type } : {}),
+        ...(area ? { area } : {}),
+        ...(sector ? { sector } : {}),
+        ...(stage ? { stage } : {}),
+        ...(q ? { search: q } : {}),
         fresherOnly: fresher,
         internshipOnly: internship,
         remoteOnly: remote,
@@ -259,10 +269,17 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const handleViewModeChange = useCallback(
     (mode: 'map' | 'grid') => {
       if (mode === 'grid') {
-        window.location.assign('/grid');
+        const params = new URLSearchParams();
+        if (filters.type && filters.type !== 'all') params.set('type', filters.type);
+        if (filters.area && filters.area !== 'all') params.set('area', filters.area);
+        if (filters.sector && filters.sector !== 'all') params.set('sector', filters.sector);
+        if (filters.stage && filters.stage !== 'all') params.set('stage', filters.stage);
+        if (filters.search?.trim()) params.set('q', filters.search.trim());
+        const qs = params.toString();
+        window.location.assign(qs ? `/grid?${qs}` : '/grid');
       }
     },
-    []
+    [filters]
   );
 
   const handleSharePage = useCallback(() => {
@@ -489,15 +506,15 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
           <div className="bg-white/90 border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[9.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
             <span>
-              {initialStats?.total_startups ?? initialListings.filter((l) => l.type === 'startup').length} startups ·{' '}
-              {initialStats?.total_investors ?? initialListings.filter((l) => l.type === 'investor').length} investor ·{' '}
-              {initialStats?.total_incubators ?? initialListings.filter((l) => l.type === 'incubator').length} incubators
+              {initialListings.length} total ·{' '}
+              {initialListings.filter((l) => l.type === 'startup').length} companies ·{' '}
+              {initialListings.filter((l) => l.type === 'incubator').length} incubators
             </span>
           </div>
           {[
             { href: '/about', label: 'About', hideMobile: false },
             { href: '/for-founders', label: 'For founders', hideMobile: false },
-            { href: '/add-startup', label: 'Suggest a startup', hideMobile: true },
+            { href: '/add-startup?suggest=1', label: 'Suggest a startup', hideMobile: true },
           ].map(({ href, label, hideMobile }) => (
             <Link
               key={href}
@@ -511,7 +528,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       </div>
 
       {/* ── Bottom right: Data freshness + Coastal tour & Share button ── */}
-      <div className="absolute bottom-[178px] right-2.5 sm:bottom-6 sm:right-4 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2">
+      <div className="absolute bottom-[210px] right-2.5 sm:bottom-6 sm:right-4 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2">
         {minutesAgo && (
           <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />

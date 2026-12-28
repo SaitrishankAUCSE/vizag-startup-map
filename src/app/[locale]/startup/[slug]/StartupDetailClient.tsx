@@ -34,6 +34,32 @@ interface StartupDetailClientProps {
   listing: Listing;
 }
 
+const ENTERPRISE_NAMES = [
+  'tcs',
+  'tata consultancy',
+  'ibm',
+  'cognizant',
+  'infosys',
+  'wipro',
+  'tech mahindra',
+  'hcl',
+  'capgemini',
+  'accenture',
+  'genpact',
+  'concentrix',
+  'sutherland',
+];
+
+function getEntityTypeLabel(listing: Listing): string {
+  if (listing.type === 'startup') {
+    const lower = (listing.name || '').toLowerCase();
+    if (listing.stage === 'Enterprise' || ENTERPRISE_NAMES.some((k) => lower.includes(k))) {
+      return 'Enterprise';
+    }
+  }
+  return listing.type ? listing.type.charAt(0).toUpperCase() + listing.type.slice(1) : 'Startup';
+}
+
 export function StartupDetailClient({ listing }: StartupDetailClientProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const [reportKind, setReportKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
@@ -57,7 +83,7 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
     <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34] flex flex-col font-sans relative selection:bg-[#3A0F34] selection:text-[#EAAA00]">
       <Header />
 
-      <main className="flex-1 relative overflow-hidden py-10 lg:py-16 px-4 md:px-8 max-w-4xl w-full mx-auto">
+      <main className="flex-1 relative overflow-hidden py-8 lg:py-12 px-4 md:px-8 max-w-4xl w-full mx-auto">
         <Strips animate={false} />
 
         <div className="relative z-10 space-y-6">
@@ -116,6 +142,9 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                   <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3A0F34] tracking-tight">
                     {listing.name}
                   </h1>
+                  <span className="inline-flex items-center bg-[#3A0F34]/10 text-[#3A0F34] rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    {getEntityTypeLabel(listing)}
+                  </span>
                   {listing.listing_tier === 'early_stage' ? (
                     <>
                       <span className="inline-flex items-center gap-1 bg-[#DDE3E8] text-[#3A0F34] border border-[#3A0F34]/30 rounded-full px-2.5 py-0.5 text-[11px] font-bold">
@@ -288,6 +317,74 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                 )}
               </div>
             </div>
+
+            {/* Photos & Visual Views */}
+            {(() => {
+              const websiteUrl =
+                listing.website && !listing.website.includes('zaubacorp.com') && !listing.website.includes('tracxn.com')
+                  ? listing.website.startsWith('http')
+                    ? listing.website
+                    : `https://${listing.website}`
+                  : null;
+              const websiteShotUrl = websiteUrl
+                ? `https://api.microlink.io/?url=${encodeURIComponent(websiteUrl)}&screenshot=true&meta=false&embed=screenshot.url`
+                : null;
+              const satEmbedUrl =
+                listing.lat && listing.lng
+                  ? `https://maps.google.com/maps?q=${listing.lat},${listing.lng}&t=k&z=17&ie=UTF8&iwloc=&output=embed`
+                  : null;
+              if (!websiteShotUrl && !satEmbedUrl) return null;
+              return (
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {websiteShotUrl && (
+                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
+                      <div className="h-44 overflow-hidden bg-zinc-100">
+                        <img
+                          src={websiteShotUrl}
+                          alt={`${listing.name} website preview`}
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget.parentElement!.parentElement as HTMLElement).style.display = 'none';
+                          }}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="px-3 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
+                        <span>Website Preview</span>
+                        {websiteUrl && (
+                          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1">
+                            Visit <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {satEmbedUrl && (
+                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
+                      <div className="h-44 overflow-hidden bg-zinc-100">
+                        <iframe
+                          title={`${listing.name} satellite view`}
+                          src={satEmbedUrl}
+                          loading="lazy"
+                          className="w-full h-full border-0 pointer-events-none"
+                        />
+                      </div>
+                      <div className="px-3 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
+                        <span>Satellite Location View</span>
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${listing.lat},${listing.lng}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1"
+                        >
+                          Google Maps <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Key Metadata Grid */}
             {hasAnyMeta && (

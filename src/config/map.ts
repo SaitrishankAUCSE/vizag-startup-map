@@ -60,11 +60,11 @@ export const MAP_CONFIG = {
     process.env.NEXT_PUBLIC_MAP_TILE_URL ||
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-  // Visakhapatnam Innovation Corridor Center [lng, lat] — Centered on Rushikonda Tech Coast
-  center: [83.3740, 17.7820] as [number, number],
+  // Visakhapatnam Citywide Overview [lng, lat]
+  center: [83.3150, 17.7400] as [number, number],
 
-  // Default zoom matching exact overview scale of Rushikonda/Endada tech cluster
-  defaultZoom: 13.0,
+  // Default zoom showing whole Visakhapatnam city from Gajuwaka to Rushikonda IT SEZ
+  defaultZoom: 11.8,
   minZoom: 10.5,
   maxZoom: 19,
 

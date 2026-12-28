@@ -59,15 +59,24 @@ export function ShowcaseSpotlightBanner() {
 
         {/* Right: CTA */}
         <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
-          <a
-            href={showcase.target_url || showcase.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EAAA00] hover:bg-white text-[#3A0F34] text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
-          >
-            <span>{showcase.cta_label || 'Visit Website'}</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
+          {String(showcase.target_url || showcase.website || '').startsWith('/') ? (
+            <Link
+              href={showcase.target_url}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EAAA00] hover:bg-white text-[#3A0F34] text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+            >
+              <span>{showcase.cta_label || 'View Profile'}</span>
+            </Link>
+          ) : (
+            <a
+              href={showcase.target_url || showcase.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EAAA00] hover:bg-white text-[#3A0F34] text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+            >
+              <span>{showcase.cta_label || 'Visit Website'}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
         </div>
       </div>
     </div>

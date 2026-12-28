@@ -35,15 +35,6 @@ export default async function PrivacyPage() {
             <span>{tCommon('backToMap')}</span>
           </Link>
 
-          {/* Draft Legal Notice */}
-          <div className="p-4 bg-[#EAAA00]/25 border border-[#3A0F34]/20 rounded-xl text-[#3A0F34] text-xs flex items-start gap-3">
-            <ShieldAlert className="w-4 h-4 text-[#3A0F34] shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold">{tLegal('draftNotice')}</span>{' '}
-              This policy summarizes our DPDP-aligned data practices for Vizag Startup Map.
-            </div>
-          </div>
-
           <div className="bg-white/80 rounded-2xl border border-[#3A0F34]/15 shadow-sm p-6 sm:p-10 space-y-6">
             <div className="border-b border-[#3A0F34]/10 pb-5">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#3A0F34] bg-[#DDE3E8] px-3 py-1 rounded-full w-fit mb-3 border border-[#3A0F34]/20">

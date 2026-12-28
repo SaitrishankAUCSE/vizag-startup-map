@@ -22,14 +22,6 @@ export default function TermsPage() {
           <span>Back to Interactive Map</span>
         </Link>
 
-        {/* Legal Advisory Notice */}
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs flex items-start gap-3 shadow-xs">
-          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold">Legal Notice:</span> This is a standard draft policy for Vizag Startup Map. Please review with qualified legal counsel before commercial launch in India.
-          </div>
-        </div>
-
         {/* Content Box */}
         <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm p-6 sm:p-10 space-y-6">
           <div className="border-b border-gray-100 pb-5">

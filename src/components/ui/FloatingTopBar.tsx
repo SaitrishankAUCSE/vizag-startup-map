@@ -112,7 +112,6 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
   const handleSelectSuggestion = (listing: Listing) => {
     setSearchQuery(listing.name);
     setShowSuggestions(false);
-    onFilterChange({ search: '' });
     onSelectListing(listing);
   };
 
@@ -191,22 +190,40 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
               {suggestions.startups.length > 0 && (
                 <div>
                   <div className="px-3 pt-2.5 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#3A0F34]/50">Startups</div>
-                  {suggestions.startups.map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onMouseDown={() => handleSelectSuggestion(l)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#3A0F34]/6 text-left cursor-pointer transition-colors"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center text-xs font-bold shrink-0">
-                        {l.name.charAt(0)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[#3A0F34] truncate">{l.name}</div>
-                        <div className="text-[10px] text-[#3A0F34]/60 truncate">{l.area} · {l.sector}</div>
-                      </div>
-                    </button>
-                  ))}
+                  {suggestions.startups.map((l) => {
+                    const q = searchQuery.toLowerCase().trim();
+                    const nameMatch = l.name.toLowerCase().includes(q);
+                    const matchHint = !nameMatch
+                      ? l.sector?.toLowerCase().includes(q)
+                        ? `Matched sector: ${l.sector}`
+                        : l.area?.toLowerCase().includes(q)
+                        ? `Matched area: ${l.area}`
+                        : l.one_liner?.toLowerCase().includes(q)
+                        ? l.one_liner
+                        : l.description?.toLowerCase().includes(q)
+                        ? l.description
+                        : null
+                      : null;
+                    return (
+                      <button
+                        key={l.id}
+                        type="button"
+                        onMouseDown={() => handleSelectSuggestion(l)}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#3A0F34]/6 text-left cursor-pointer transition-colors"
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center text-xs font-bold shrink-0">
+                          {l.name.charAt(0)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-semibold text-[#3A0F34] truncate">{l.name}</div>
+                          <div className="text-[10px] text-[#3A0F34]/60 truncate">
+                            {l.area} · {l.sector}
+                            {matchHint ? ` · Matches "${searchQuery.trim()}"` : ''}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               {suggestions.areas.length > 0 && (

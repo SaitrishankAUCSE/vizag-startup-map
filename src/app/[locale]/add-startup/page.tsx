@@ -27,6 +27,18 @@ const LocationPicker = dynamic(
 );
 
 export default function AddStartupPage() {
+  const [isSuggestMode, setIsSuggestMode] = useState(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('suggest') === '1'
+  );
+  const [suggestForm, setSuggestForm] = useState({
+    name: '',
+    website: '',
+    area: 'Rushikonda',
+    notes: '',
+    suggester_email: '',
+    website_hp: '',
+  });
+  const [suggestSent, setSuggestSent] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -195,6 +207,29 @@ export default function AddStartupPage() {
     setStep(4);
   };
 
+  const handleSuggestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/suggest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(suggestForm),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to submit suggestion');
+      }
+      setSuggestSent(true);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Network error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -245,8 +280,32 @@ export default function AddStartupPage() {
               <span>VISAKHAPATNAM VERIFIED DIRECTORY</span>
             </div>
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.03em]">
-              Add your startup
+              {isSuggestMode ? 'Suggest a startup' : 'Add your startup'}
             </h1>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => { setIsSuggestMode(false); setError(null); }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  !isSuggestMode
+                    ? 'bg-[#3A0F34] text-[#EAAA00]'
+                    : 'bg-white/70 text-[#3A0F34] border border-[#3A0F34]/20'
+                }`}
+              >
+                I&apos;m a Founder / Team Member
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsSuggestMode(true); setError(null); }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  isSuggestMode
+                    ? 'bg-[#3A0F34] text-[#EAAA00]'
+                    : 'bg-white/70 text-[#3A0F34] border border-[#3A0F34]/20'
+                }`}
+              >
+                Suggest Another Company (Public)
+              </button>
+            </div>
             <p className="text-xs sm:text-sm text-[#3A0F34]/80">
               Every submission is verified by an administrator and reviewed{' '}
               <strong>within {REVIEW_SLA_DAYS} working days</strong> (Monday–Friday).{' '}
@@ -281,7 +340,107 @@ export default function AddStartupPage() {
             </div>
           )}
 
-          {submittedResult ? (
+          {isSuggestMode ? (
+            suggestSent ? (
+              <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-8 text-center space-y-4 shadow-sm">
+                <CheckCircle2 className="w-12 h-12 text-[#3A0F34] mx-auto" />
+                <h2 className="font-display font-extrabold text-2xl">Thanks for suggesting {suggestForm.name}!</h2>
+                <p className="text-sm text-[#3A0F34]/80 max-w-md mx-auto">
+                  Our team will verify the company details and add it to the Visakhapatnam map.
+                </p>
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider"
+                >
+                  Back to Map
+                </Link>
+              </div>
+            ) : (
+              <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div>
+                  <h2 className="font-display font-bold text-lg">Suggest a Visakhapatnam Company</h2>
+                  <p className="text-xs text-[#3A0F34]/75 mt-1">
+                    Know a startup or tech company in Vizag that&apos;s missing? No company email needed — share their name and website.
+                  </p>
+                </div>
+                {error && (
+                  <div role="alert" className="p-3.5 rounded-xl bg-white border border-red-400 text-red-700 text-xs font-medium flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+                <form onSubmit={handleSuggestSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold mb-1">Company Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={suggestForm.name}
+                        onChange={(e) => setSuggestForm({ ...suggestForm, name: e.target.value })}
+                        placeholder="e.g. Acme Robotics"
+                        className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold mb-1">Website *</label>
+                      <input
+                        type="text"
+                        required
+                        value={suggestForm.website}
+                        onChange={(e) => setSuggestForm({ ...suggestForm, website: e.target.value })}
+                        placeholder="acmerobotics.in"
+                        className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold mb-1">Area in Vizag</label>
+                      <select
+                        value={suggestForm.area}
+                        onChange={(e) => setSuggestForm({ ...suggestForm, area: e.target.value })}
+                        className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3 py-2.5 text-sm"
+                      >
+                        {AREAS.map((a) => (
+                          <option key={a} value={a}>{a}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold mb-1">Your Email (Optional)</label>
+                      <input
+                        type="email"
+                        value={suggestForm.suggester_email}
+                        onChange={(e) => setSuggestForm({ ...suggestForm, suggester_email: e.target.value })}
+                        placeholder="you@example.com"
+                        className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Notes / Building (Optional)</label>
+                    <input
+                      type="text"
+                      value={suggestForm.notes}
+                      onChange={(e) => setSuggestForm({ ...suggestForm, notes: e.target.value })}
+                      placeholder="e.g. Located in Hill No 3, IT SEZ"
+                      className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={submitting || !suggestForm.name.trim() || !suggestForm.website.trim()}
+                      className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider disabled:opacity-45 cursor-pointer"
+                    >
+                      {submitting ? 'Sending...' : 'Submit Suggestion'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )
+          ) : submittedResult ? (
             <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-8 text-center space-y-4 shadow-sm">
               <CheckCircle2 className="w-12 h-12 text-[#3A0F34] mx-auto" />
               <h2 className="font-display font-extrabold text-2xl">
@@ -320,7 +479,7 @@ export default function AddStartupPage() {
               {/* Progress Bar */}
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { n: 1, label: '1. Sign In' },
+                  { n: 1, label: '1. Verify OTP' },
                   { n: 2, label: '2. Company' },
                   { n: 3, label: '3. Proof' },
                   { n: 4, label: '4. Review' },
@@ -404,8 +563,8 @@ export default function AddStartupPage() {
                         <button
                           type="button"
                           onClick={handleSendOtp}
-                          disabled={sendingOtp || emailVerified}
-                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+                          disabled={sendingOtp || emailVerified || !form.contact_email.includes('@')}
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           <span>{sendingOtp ? 'Sending...' : emailVerified ? 'Verified' : otpSent ? 'Resend OTP' : 'Send OTP'}</span>
@@ -456,7 +615,8 @@ export default function AddStartupPage() {
                       <button
                         type="button"
                         onClick={handleNextFromStep1}
-                        className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+                        disabled={!form.founder_name.trim() || !emailVerified}
+                        className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <span>Continue</span>
                         <ArrowRight className="w-4 h-4" />

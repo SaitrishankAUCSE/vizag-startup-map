@@ -44,6 +44,32 @@ const TYPE_LABELS: Record<string, string> = {
   coworking: 'Coworking',
 };
 
+const ENTERPRISE_NAMES = [
+  'tcs',
+  'tata consultancy',
+  'ibm',
+  'cognizant',
+  'infosys',
+  'wipro',
+  'tech mahindra',
+  'hcl',
+  'capgemini',
+  'accenture',
+  'genpact',
+  'concentrix',
+  'sutherland',
+];
+
+function getEntityTypeLabel(listing: Listing): string {
+  if (listing.type === 'startup') {
+    const lower = (listing.name || '').toLowerCase();
+    if (listing.stage === 'Enterprise' || ENTERPRISE_NAMES.some((k) => lower.includes(k))) {
+      return 'Enterprise';
+    }
+  }
+  return TYPE_LABELS[listing.type] || listing.type;
+}
+
 function getDaysAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const days = Math.floor(diff / 86400000);
@@ -83,6 +109,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
   const [showShareModal, setShowShareModal] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [previewImage, setPreviewImage] = useState<{ src: string; title: string; externalUrl?: string } | null>(null);
   const logoSrc = getOriginalLogoUrl(listing);
 
   const listingJobs = (jobs || []).filter((j) => j && j.listing_id === listing?.id && j.is_active);
@@ -156,7 +183,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
         transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.85 }}
         className={`
           fixed z-[1400]
-          md:right-4 md:top-[84px] md:bottom-4 ${isExpanded ? 'md:w-[min(680px,50vw)]' : 'md:w-[400px]'} md:rounded-2xl
+          md:right-4 md:top-[84px] md:bottom-4 ${isExpanded ? 'md:w-[min(760px,62vw)]' : 'md:w-[400px]'} md:rounded-2xl
           max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[82dvh]'} max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)]
           bg-[#DDE3E8] border border-[#3A0F34]/12 shadow-[0_20px_60px_rgba(58,15,52,0.28)]
           flex flex-col overflow-hidden text-[#3A0F34] transition-[width,height] duration-300 ease-out
@@ -268,7 +295,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                 </h2>
                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                   <span className="bg-[#3A0F34]/8 text-[#3A0F34] rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                    {TYPE_LABELS[listing.type] || listing.type}
+                    {getEntityTypeLabel(listing)}
                   </span>
 
                   {/* Business Model: Product or Service Based */}
@@ -372,29 +399,33 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                     <ExternalLink className="w-2.5 h-2.5" />
                   </a>
                 </div>
-                <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className={`grid grid-cols-2 ${isExpanded ? 'sm:grid-cols-3' : ''} gap-2.5`}>
                   {customImages.map((imgUrl, idx) => (
-                    <a
+                    <button
                       key={idx}
-                      href={imgUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
+                      type="button"
+                      onClick={() => setPreviewImage({ src: imgUrl, title: `${listing.name} — Photo ${idx + 1}` })}
+                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group cursor-pointer text-left"
                     >
                       <img
                         src={imgUrl}
                         alt={`${listing.name} photo ${idx + 1}`}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                    </a>
+                    </button>
                   ))}
                   {websiteShotUrl && (
-                    <a
-                      href={websiteUrl!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
-                      title="Live website preview"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewImage({
+                          src: websiteShotUrl,
+                          title: `${listing.name} — Website Preview`,
+                          externalUrl: websiteUrl!,
+                        })
+                      }
+                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group cursor-pointer text-left"
+                      title="Preview website screenshot"
                     >
                       <img
                         src={websiteShotUrl}
@@ -406,16 +437,16 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                         className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                       />
                       <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5">
-                        Website
+                        Website Preview
                       </span>
-                    </a>
+                    </button>
                   )}
                   {streetEmbedUrl && (
                     <a
                       href={googlePhotosUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative w-36 h-24 shrink-0 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
+                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
                       title="Street map view"
                     >
                       <iframe
@@ -752,6 +783,48 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
           url={`https://vizag-startup-map.vercel.app/?startup=${listing.slug}`}
           onClose={() => setShowShareModal(false)}
         />
+      )}
+
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[1600] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+          role="dialog"
+          aria-label={previewImage.title}
+        >
+          <div
+            className="bg-[#DDE3E8] rounded-2xl border border-[#3A0F34]/20 max-w-2xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#3A0F34]/12">
+              <span className="text-xs font-bold text-[#3A0F34] truncate">{previewImage.title}</span>
+              <div className="flex items-center gap-2">
+                {previewImage.externalUrl && (
+                  <a
+                    href={previewImage.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#3A0F34] text-[#EAAA00] text-[11px] font-bold"
+                  >
+                    <span>Visit Website</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(null)}
+                  className="w-7 h-7 rounded-full hover:bg-[#3A0F34]/10 flex items-center justify-center text-[#3A0F34] cursor-pointer"
+                  aria-label="Close preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="bg-white max-h-[75dvh] overflow-auto">
+              <img src={previewImage.src} alt={previewImage.title} className="w-full h-auto object-contain" />
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

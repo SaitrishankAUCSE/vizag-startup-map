@@ -31,6 +31,8 @@ export const AREAS = [
   'MVP Colony',
   'Siripuram',
   'Dwaraka Nagar',
+  'Asilmetta',
+  'Resapuvanipalem',
   'Seethammadhara',
   'Beach Road',
   'Gajuwaka',
@@ -39,12 +41,15 @@ export const AREAS = [
 ] as const;
 
 export const STAGES = [
+  'Early',
   'Pre-seed',
   'Seed',
   'Bootstrapped',
+  'Growth',
   'Series A',
   'Series B',
   'Series C+',
+  'Enterprise',
   'Acquired',
   'Public',
 ] as const;
@@ -52,6 +57,10 @@ export const STAGES = [
 export const SECTORS = [
   'AI',
   'SaaS',
+  'Software',
+  'IT Services',
+  'Enterprise Software',
+  'Technology',
   'Fintech',
   'Edtech',
   'Healthtech',
@@ -63,6 +72,7 @@ export const SECTORS = [
   'D2C',
   'Deeptech',
   'Gaming',
+  'Coworking',
   'Other',
 ] as const;
 

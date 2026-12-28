@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
-import { Crosshair } from 'lucide-react';
+import { Crosshair, RotateCcw } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing, EventItem } from '@/types';
 import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
@@ -76,7 +76,7 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
   wrapper.style.cssText = `
     width: ${size}px;
     height: ${size}px;
-    z-index: ${featured ? 15 : selected ? 20 : 5};
+    z-index: ${selected ? 999 : featured ? 20 : 10};
   `;
   wrapper.setAttribute('data-listing-id', listing.id);
 
@@ -118,42 +118,44 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
     }
   };
 
+  // Always show colored initials immediately so pins never appear blank white while loading
+  showFallback();
+
   if (logoSrc) {
     const img = document.createElement('img');
     img.src = logoSrc;
     img.alt = listing.name;
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.style.cssText = 'width:100%;height:100%;object-fit:contain;padding:5px;';
-    
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:#ffffff;opacity:0;transition:opacity 180ms ease;';
+
     img.onload = () => {
       // Reject Google's generic 16x16 fallback globe
       if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
-        img.style.display = 'none';
-        showFallback();
+        img.remove();
+        return;
       }
+      img.style.opacity = '1';
     };
 
     img.onerror = () => {
-      img.style.display = 'none';
-      // If primary logo failed, try unavatar before initials
+      img.remove();
+      // If primary logo failed, try unavatar before keeping initials
       if (domain && !img.src.includes('unavatar.io')) {
         const retryImg = document.createElement('img');
         retryImg.src = `https://unavatar.io/${domain}?fallback=false`;
         retryImg.alt = listing.name;
-        retryImg.style.cssText = 'width:100%;height:100%;object-fit:contain;padding:5px;';
+        retryImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:#ffffff;opacity:0;transition:opacity 180ms ease;';
+        retryImg.onload = () => {
+          retryImg.style.opacity = '1';
+        };
         retryImg.onerror = () => {
-          retryImg.style.display = 'none';
-          showFallback();
+          retryImg.remove();
         };
         tile.appendChild(retryImg);
-        return;
       }
-      showFallback();
     };
     tile.appendChild(img);
-  } else {
-    showFallback();
   }
 
   container.appendChild(tile);
@@ -194,39 +196,6 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
   tooltip.className = 'vsm-pin-tooltip';
   tooltip.textContent = listing.name;
   container.appendChild(tooltip);
-
-  // Open Jobs badge under pin (matches Hyderabad Startup Map • 3 JOBS)
-  const jobsCount = listing.jobs_count || listing.open_jobs?.length || 0;
-  if (jobsCount > 0) {
-    const badge = document.createElement('div');
-    badge.style.cssText = `
-      position: absolute;
-      bottom: -13px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #18181B;
-      color: #FFFFFF;
-      border-radius: 9999px;
-      padding: 1.5px 6px;
-      font-family: var(--font-dmsans), "DM Sans", -apple-system, sans-serif;
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 3.5px;
-      border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-      pointer-events: none;
-      z-index: 25;
-    `;
-    const dot = document.createElement('span');
-    dot.style.cssText = 'width:4.5px;height:4.5px;border-radius:50%;background:#10B981;flex-shrink:0;';
-    badge.appendChild(dot);
-    badge.appendChild(document.createTextNode(`${jobsCount} JOBS`));
-    container.appendChild(badge);
-  }
 
   wrapper.appendChild(container);
   return wrapper;
@@ -426,6 +395,9 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       const zoom = map.getZoom();
       const clusters = clusterListings(listingsToRender, zoom);
 
+      // Spread out pins sharing identical/near-identical coordinates so they don't stack invisibly
+      const seenCoords = new Map<string, number>();
+
       for (const item of clusters) {
         if (item.type === 'cluster') {
           const el = buildClusterEl(item.count);
@@ -445,7 +417,12 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
             e.stopPropagation();
             onSelectListing(l);
           });
-          const offset: [number, number] = [0, (l.jobs_count || 0) > 0 ? -6 : 0];
+          const coordKey = `${l.lat.toFixed(4)},${l.lng.toFixed(4)}`;
+          const stackIdx = seenCoords.get(coordKey) || 0;
+          seenCoords.set(coordKey, stackIdx + 1);
+          const angle = stackIdx * 2.39996; // golden angle
+          const r = stackIdx === 0 ? 0 : Math.min(18 + stackIdx * 4, 42);
+          const offset: [number, number] = [Math.round(Math.cos(angle) * r), Math.round(Math.sin(angle) * r)];
           const marker = new Marker({ element: el, anchor: 'center', offset })
             .setLngLat([l.lng, l.lat])
             .addTo(map);
@@ -470,16 +447,17 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    // Use CARTO Voyager raster style specification matching Hyderabad Startup Map
+    // Use fast CARTO Voyager raster style by default so tiles render immediately without blank white wait
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: MAP_CONFIG.style,
+      style: process.env.NEXT_PUBLIC_MAP_STYLE_URL ? MAP_CONFIG.style : RASTER_FALLBACK_STYLE,
       center: MAP_CONFIG.center,
       zoom: MAP_CONFIG.defaultZoom,
       minZoom: MAP_CONFIG.minZoom,
       maxZoom: MAP_CONFIG.maxZoom,
+      maxBounds: MAP_CONFIG.bounds,
       attributionControl: false,
-      fadeDuration: 200,
+      fadeDuration: 150,
       pitchWithRotate: true,
       dragRotate: true,
       touchZoomRotate: true,
@@ -504,7 +482,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       'bottom-right'
     );
 
-    // One-time initial location center (never overrides when user pans/scrolls elsewhere)
+    // Place user's blue GPS dot if permission is granted, while preserving whole-city overview on first load
     map.once('load', () => {
       if (typeof navigator === 'undefined' || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
@@ -523,13 +501,6 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
           } else {
             userMarkerRef.current.setLngLat([longitude, latitude]);
           }
-          map.flyTo({
-            center: [longitude, latitude],
-            zoom: 14,
-            speed: 1.4,
-            curve: 1.2,
-            essential: true,
-          });
         },
         () => {},
         { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
@@ -717,8 +688,22 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     );
   }, []);
 
+  const handleResetView = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.flyTo({
+      center: MAP_CONFIG.center,
+      zoom: MAP_CONFIG.defaultZoom,
+      pitch: 0,
+      bearing: 0,
+      speed: 1.3,
+      curve: 1.2,
+      essential: true,
+    });
+  }, []);
+
   return (
-    <div className="absolute inset-0 w-full h-full bg-[#f4f3f0]">
+    <div className="absolute inset-0 w-full h-full bg-[#EAE6DF]">
       <div
         ref={containerRef}
         className="w-full h-full"
@@ -727,11 +712,20 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       />
       <button
         type="button"
+        onClick={handleResetView}
+        title="Reset to whole Visakhapatnam view"
+        aria-label="Reset to whole Visakhapatnam view"
+        className="absolute bottom-[170px] sm:bottom-[166px] right-2.5 z-[1100] w-[32px] h-[32px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
         onClick={handleLocateMe}
         disabled={locating}
         title="Zoom to my exact location"
         aria-label="Zoom to my exact location"
-        className="absolute bottom-[132px] right-2.5 z-[1100] w-[32px] h-[32px] sm:w-[29px] sm:h-[29px] rounded-[6px] sm:rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
+        className="absolute bottom-[132px] right-2.5 z-[1100] w-[32px] h-[32px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
       >
         <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
       </button>

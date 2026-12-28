@@ -79,7 +79,8 @@ export async function getJobsByListingId(listingId: string): Promise<Job[]> {
 }
 
 /**
- * Get aggregate counts for the ecosystem from the stats/public Firestore doc.
+ * Get aggregate counts for the ecosystem directly from approved listings
+ * so Home, Grid, and About counts always match 100%.
  */
 export async function getEcosystemStats(): Promise<
   PublicStats & {
@@ -92,20 +93,27 @@ export async function getEcosystemStats(): Promise<
     total: number;
   }
 > {
-  const stats = await getPublicStats();
+  const [listings, stats] = await Promise.all([serviceGetListings(), getPublicStats()]);
+  const startups = listings.filter((l) => l.type === 'startup').length;
+  const investors = listings.filter((l) => l.type === 'investor').length;
+  const incubators = listings.filter((l) => l.type === 'incubator').length;
+  const campuses = listings.filter((l) => l.type === 'campus').length;
+  const coworking = listings.filter((l) => l.type === 'coworking').length;
+  const total = listings.length;
+
   return {
     ...stats,
-    startups: stats.total_startups,
-    investors: stats.total_investors,
-    incubators: stats.total_incubators,
-    campuses: stats.total_campuses,
-    coworking: stats.total_coworking,
-    jobs: stats.open_roles,
-    total:
-      stats.total_startups +
-      stats.total_investors +
-      stats.total_incubators +
-      stats.total_campuses +
-      stats.total_coworking,
+    total_startups: startups,
+    total_investors: investors,
+    total_incubators: incubators,
+    total_campuses: campuses,
+    total_coworking: coworking,
+    startups,
+    investors,
+    incubators,
+    campuses,
+    coworking,
+    jobs: 0,
+    total,
   };
 }

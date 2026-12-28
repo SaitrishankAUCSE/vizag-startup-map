@@ -50,27 +50,27 @@ export default async function AboutPage() {
           {/* Real-time Ecosystem Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
             <div className="bg-white/60 border border-[#3A0F34]/15 rounded-2xl p-5 shadow-xs">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Total Ventures</div>
-              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.total || 53}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Total Listings</div>
+              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.total}</div>
               <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">Verified on solid ground</div>
             </div>
 
             <div className="bg-white/60 border border-[#3A0F34]/15 rounded-2xl p-5 shadow-xs">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Startups & SaaS</div>
-              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.startups || 42}</div>
-              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">From Seed to Series A</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Companies &amp; Startups</div>
+              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.startups}</div>
+              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">Early-stage to Enterprise</div>
             </div>
 
             <div className="bg-white/60 border border-[#3A0F34]/15 rounded-2xl p-5 shadow-xs">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Open Jobs</div>
-              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.jobs || 15}</div>
-              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">At {stats.companies_hiring || 13} hiring hubs</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Campuses &amp; Spaces</div>
+              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.campuses + stats.coworking}</div>
+              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">Universities &amp; coworking</div>
             </div>
 
             <div className="bg-white/60 border border-[#3A0F34]/15 rounded-2xl p-5 shadow-xs">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Incubators & Labs</div>
-              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.incubators || 6}</div>
-              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">AMTZ, a-Hub, STPI & IIMV</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]/60">Incubators &amp; Labs</div>
+              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#3A0F34] mt-1">{stats.incubators}</div>
+              <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">AMTZ, a-Hub, STPI &amp; IIMV</div>
             </div>
           </div>
 

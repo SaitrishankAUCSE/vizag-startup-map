@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Listing, Job, FilterState } from '@/types';
 import { LISTING_TYPES, AREAS, STAGES, SECTORS } from '@/config/constants';
 import { Search, ExternalLink, Briefcase, MapPin, ArrowRight, Sparkles, Download } from 'lucide-react';
@@ -67,11 +68,12 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
   initialListings,
   jobs,
 }) => {
-  const [search, setSearch] = useState('');
-  const [selectedType, setSelectedType] = useState('all');
-  const [selectedArea, setSelectedArea] = useState('all');
-  const [selectedSector, setSelectedSector] = useState('all');
-  const [selectedStage, setSelectedStage] = useState('all');
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('q') || '');
+  const [selectedType, setSelectedType] = useState(searchParams.get('type') || 'all');
+  const [selectedArea, setSelectedArea] = useState(searchParams.get('area') || 'all');
+  const [selectedSector, setSelectedSector] = useState(searchParams.get('sector') || 'all');
+  const [selectedStage, setSelectedStage] = useState(searchParams.get('stage') || 'all');
   const [hiringOnly, setHiringOnly] = useState(false);
 
   const filteredListings = useMemo(() => {
@@ -86,7 +88,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
       }
       if (selectedType !== 'all' && l.type !== selectedType) return false;
       if (selectedArea !== 'all' && l.area !== selectedArea) return false;
-      if (selectedSector !== 'all' && l.sector !== selectedSector) return false;
+      if (selectedSector !== 'all' && !(l.sector || '').toLowerCase().includes(selectedSector.toLowerCase())) return false;
       if (selectedStage !== 'all' && l.stage !== selectedStage) return false;
       if (hiringOnly && (!l.jobs_count || l.jobs_count <= 0)) return false;
       return true;
@@ -146,27 +148,11 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
               href="/api/listings/export"
               download
               className="flex items-center gap-1.5 bg-[#EAAA00] hover:bg-[#3A0F34] text-[#3A0F34] hover:text-[#EAAA00] px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
-              title="Download verified 60+ Vizag startups, founders, and stages in CSV"
+              title="Download verified Vizag companies and startups in CSV"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
             </a>
-
-            <button
-              type="button"
-              onClick={() => setHiringOnly(!hiringOnly)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                hiringOnly
-                  ? 'bg-[#3A0F34] text-[#DDE3E8] shadow-sm'
-                  : 'bg-[#DDE3E8] border border-[#3A0F34]/25 text-[#3A0F34] hover:border-[#3A0F34]'
-              }`}
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Hiring only ({hiringCompaniesCount})</span>
-              <span
-                className={`w-2 h-2 rounded-full ${hiringOnly ? 'bg-[#EAAA00]' : 'bg-[#3A0F34]/30'}`}
-              />
-            </button>
 
             {hasActiveFilters && (
               <button
@@ -378,12 +364,6 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                     <span className="bg-[#3A0F34]/8 text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
                       {listing.type}
                     </span>
-                    {jobsCount > 0 && (
-                      <span className="bg-[#3A0F34] text-[#DDE3E8] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#EAAA00]" />
-                        {jobsCount} JOB{jobsCount > 1 ? 'S' : ''}
-                      </span>
-                    )}
                   </div>
                 </div>
 
