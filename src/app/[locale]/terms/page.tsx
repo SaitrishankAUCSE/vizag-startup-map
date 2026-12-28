@@ -6,7 +6,7 @@ import { ArrowLeft, ShieldAlert, FileText } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Terms of Service | Vizag Startup Map',
   description:
-    'Terms and Conditions for accessing and using the Vizag Startup Map directory, API, and premium subscription services.',
+    'Terms and Conditions for accessing and using the Vizag Startup Map directory and API.',
 };
 
 export default function TermsPage() {
@@ -40,14 +40,14 @@ export default function TermsPage() {
           <section className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
             <h2 className="text-base font-bold text-gray-950">1. Acceptance of Terms</h2>
             <p>
-              By accessing, browsing, or utilizing the Vizag Startup Map website, interactive map, directory, founder portal, or premium subscriptions (collectively, the &quot;Service&quot;), you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of the Service immediately.
+              By accessing, browsing, or utilizing the Vizag Startup Map website, interactive map, directory, or founder portal (collectively, the &quot;Service&quot;), you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of the Service immediately.
             </p>
           </section>
 
           <section className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
             <h2 className="text-base font-bold text-gray-950">2. Description of Service</h2>
             <p>
-              Vizag Startup Map provides a free-to-use discovery platform and interactive map highlighting startups, venture funds, incubators, universities, and coworking hubs operating across Visakhapatnam and greater Andhra Pradesh. All features, including dataset CSV exports, job applications, and spotlight promotions, are provided completely free of charge.
+              Vizag Startup Map provides a 100% free-to-use discovery platform and interactive map highlighting startups, venture funds, incubators, universities, and coworking hubs operating across Visakhapatnam and greater Andhra Pradesh. All features, including directory browsing, dataset CSV exports, and company listings, are provided completely free of charge.
             </p>
           </section>
 
@@ -68,14 +68,14 @@ export default function TermsPage() {
           <section className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
             <h2 className="text-base font-bold text-gray-950">5. Acceptable Use and Data Scraping</h2>
             <p>
-              You agree not to systematically scrape, extract, or harvest directory listings or user contact information without prior written authorization. Pro subscribers may export filtered CSV datasets strictly for internal research, recruiting, and networking purposes.
+              You agree not to systematically scrape, extract, or harvest directory listings or user contact information without prior written authorization. Visitors and researchers may export filtered CSV datasets strictly for internal research and networking purposes.
             </p>
           </section>
 
           <section className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
             <h2 className="text-base font-bold text-gray-950">6. Limitation of Liability</h2>
             <p>
-              Vizag Startup Map is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We make no warranties regarding the accuracy, completeness, or ongoing availability of third-party company profiles, funding claims, or job postings.
+              Vizag Startup Map is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We make no warranties regarding the accuracy, completeness, or ongoing availability of third-party company profiles or funding claims.
             </p>
           </section>
 

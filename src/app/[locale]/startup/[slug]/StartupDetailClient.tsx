@@ -16,6 +16,7 @@ import {
   Briefcase,
   ExternalLink,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { Listing } from '@/types';
 import dynamic from 'next/dynamic';
@@ -63,6 +64,7 @@ function getEntityTypeLabel(listing: Listing): string {
 export function StartupDetailClient({ listing }: StartupDetailClientProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const [reportKind, setReportKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
+  const [previewImage, setPreviewImage] = useState<{ src: string; title: string; externalUrl?: string } | null>(null);
   const logoSrc = getOriginalLogoUrl(listing);
   const verifiedDateStr = listing.verified_at || listing.last_verified_at;
 
@@ -318,7 +320,7 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
               </div>
             </div>
 
-            {/* Photos & Visual Views */}
+            {/* Website Visual Preview */}
             {(() => {
               const websiteUrl =
                 listing.website && !listing.website.includes('zaubacorp.com') && !listing.website.includes('tracxn.com')
@@ -329,59 +331,41 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
               const websiteShotUrl = websiteUrl
                 ? `https://api.microlink.io/?url=${encodeURIComponent(websiteUrl)}&screenshot=true&meta=false&embed=screenshot.url`
                 : null;
-              const satEmbedUrl =
-                listing.lat && listing.lng
-                  ? `https://maps.google.com/maps?q=${listing.lat},${listing.lng}&t=k&z=17&ie=UTF8&iwloc=&output=embed`
-                  : null;
-              if (!websiteShotUrl && !satEmbedUrl) return null;
+              if (!websiteShotUrl) return null;
               return (
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {websiteShotUrl && (
-                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
-                      <div className="h-44 overflow-hidden bg-zinc-100">
-                        <img
-                          src={websiteShotUrl}
-                          alt={`${listing.name} website preview`}
-                          loading="lazy"
-                          onError={(e) => {
-                            (e.currentTarget.parentElement!.parentElement as HTMLElement).style.display = 'none';
-                          }}
-                          className="w-full h-full object-cover object-top"
-                        />
-                      </div>
-                      <div className="px-3 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
-                        <span>Website Preview</span>
-                        {websiteUrl && (
-                          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1">
-                            Visit <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {satEmbedUrl && (
-                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
-                      <div className="h-44 overflow-hidden bg-zinc-100">
-                        <iframe
-                          title={`${listing.name} satellite view`}
-                          src={satEmbedUrl}
-                          loading="lazy"
-                          className="w-full h-full border-0 pointer-events-none"
-                        />
-                      </div>
-                      <div className="px-3 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
-                        <span>Satellite Location View</span>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${listing.lat},${listing.lng}`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1"
-                        >
-                          Google Maps <ExternalLink className="w-3 h-3" />
+                <div className="mt-6">
+                  <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewImage({
+                          src: websiteShotUrl,
+                          title: `${listing.name} — Website Preview`,
+                          externalUrl: websiteUrl!,
+                        })
+                      }
+                      className="w-full h-52 overflow-hidden bg-zinc-100 block cursor-pointer group"
+                      title="Click to enlarge website preview"
+                    >
+                      <img
+                        src={websiteShotUrl}
+                        alt={`${listing.name} website preview`}
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.currentTarget.parentElement!.parentElement!.parentElement as HTMLElement).style.display = 'none';
+                        }}
+                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </button>
+                    <div className="px-3.5 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
+                      <span>Website Preview (click image to enlarge)</span>
+                      {websiteUrl && (
+                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1">
+                          Visit <ExternalLink className="w-3 h-3" />
                         </a>
-                      </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })()}
@@ -527,6 +511,48 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
           initialKind={reportKind}
           onClose={() => setReportKind(null)}
         />
+      )}
+
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[1600] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+          role="dialog"
+          aria-label={previewImage.title}
+        >
+          <div
+            className="bg-[#DDE3E8] rounded-2xl border border-[#3A0F34]/20 max-w-3xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#3A0F34]/12">
+              <span className="text-xs font-bold text-[#3A0F34] truncate">{previewImage.title}</span>
+              <div className="flex items-center gap-2">
+                {previewImage.externalUrl && (
+                  <a
+                    href={previewImage.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#3A0F34] text-[#EAAA00] text-[11px] font-bold"
+                  >
+                    <span>Visit Website</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(null)}
+                  className="w-7 h-7 rounded-full hover:bg-[#3A0F34]/10 flex items-center justify-center text-[#3A0F34] cursor-pointer"
+                  aria-label="Close preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="bg-white max-h-[75dvh] overflow-auto">
+              <img src={previewImage.src} alt={previewImage.title} className="w-full h-auto object-contain" />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

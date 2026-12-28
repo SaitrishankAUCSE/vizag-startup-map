@@ -176,7 +176,7 @@ export const COPY = {
     steps: [
       {
         title: '1. Sign in with your company email',
-        body: 'We send a magic link to your email on your company’s own domain (for example founder@yourcompany.in). Free providers like Gmail, Yahoo, Outlook, Proton, and iCloud are blocked.',
+        body: 'We send a 6-digit verification code (OTP) to your email on your company’s own domain (for example founder@yourcompany.in). Free providers like Gmail, Yahoo, Outlook, Proton, and iCloud are blocked.',
       },
       {
         title: '2. Choose Registered or Early-stage',

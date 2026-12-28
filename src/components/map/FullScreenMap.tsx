@@ -127,14 +127,15 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
     img.alt = listing.name;
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:#ffffff;opacity:0;transition:opacity 180ms ease;';
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;opacity:0;transition:opacity 180ms ease;';
 
     img.onload = () => {
-      // Reject Google's generic 16x16 fallback globe
+      // Reject Google's generic 16x16 fallback globe or empty images
       if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
         img.remove();
         return;
       }
+      img.style.background = '#ffffff';
       img.style.opacity = '1';
     };
 
@@ -145,8 +146,13 @@ function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
         const retryImg = document.createElement('img');
         retryImg.src = `https://unavatar.io/${domain}?fallback=false`;
         retryImg.alt = listing.name;
-        retryImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:#ffffff;opacity:0;transition:opacity 180ms ease;';
+        retryImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;opacity:0;transition:opacity 180ms ease;';
         retryImg.onload = () => {
+          if (retryImg.naturalWidth <= 16 && retryImg.naturalHeight <= 16) {
+            retryImg.remove();
+            return;
+          }
+          retryImg.style.background = '#ffffff';
           retryImg.style.opacity = '1';
         };
         retryImg.onerror = () => {
@@ -314,7 +320,7 @@ interface SinglePin {
 type PinOrCluster = PointCluster | SinglePin;
 
 function clusterListings(listings: Listing[], zoom: number): PinOrCluster[] {
-  const radiusDeg = zoom < 11 ? 0.04 : zoom < 12 ? 0.025 : zoom < 13 ? 0.015 : zoom < 14 ? 0.009 : -1;
+  const radiusDeg = zoom < 11 ? 0.04 : zoom < 12 ? 0.025 : zoom < 13 ? 0.015 : zoom < 14.5 ? 0.009 : -1;
 
   if (radiusDeg <= 0) {
     return listings.map((l) => ({ type: 'pin', listing: l }));
@@ -421,7 +427,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
           const stackIdx = seenCoords.get(coordKey) || 0;
           seenCoords.set(coordKey, stackIdx + 1);
           const angle = stackIdx * 2.39996; // golden angle
-          const r = stackIdx === 0 ? 0 : Math.min(18 + stackIdx * 4, 42);
+          const r = stackIdx === 0 ? 0 : Math.min(24 + stackIdx * 6, 54);
           const offset: [number, number] = [Math.round(Math.cos(angle) * r), Math.round(Math.sin(angle) * r)];
           const marker = new Marker({ element: el, anchor: 'center', offset })
             .setLngLat([l.lng, l.lat])
@@ -447,10 +453,10 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    // Use fast CARTO Voyager raster style by default so tiles render immediately without blank white wait
+    // Use key-free OpenFreeMap Positron vector style (with OSM raster fallback)
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: process.env.NEXT_PUBLIC_MAP_STYLE_URL ? MAP_CONFIG.style : RASTER_FALLBACK_STYLE,
+      style: MAP_CONFIG.style,
       center: MAP_CONFIG.center,
       zoom: MAP_CONFIG.defaultZoom,
       minZoom: MAP_CONFIG.minZoom,
@@ -715,7 +721,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         onClick={handleResetView}
         title="Reset to whole Visakhapatnam view"
         aria-label="Reset to whole Visakhapatnam view"
-        className="absolute bottom-[170px] sm:bottom-[166px] right-2.5 z-[1100] w-[32px] h-[32px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer"
+        className="absolute bottom-[188px] right-2.5 z-[1100] w-[36px] h-[36px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer"
       >
         <RotateCcw className="w-4 h-4" />
       </button>
@@ -725,7 +731,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         disabled={locating}
         title="Zoom to my exact location"
         aria-label="Zoom to my exact location"
-        className="absolute bottom-[132px] right-2.5 z-[1100] w-[32px] h-[32px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
+        className="absolute bottom-[146px] right-2.5 z-[1100] w-[36px] h-[36px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
       >
         <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
       </button>

@@ -5,13 +5,39 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Listing, Job, FilterState } from '@/types';
 import { LISTING_TYPES, AREAS, STAGES, SECTORS } from '@/config/constants';
-import { Search, ExternalLink, Briefcase, MapPin, ArrowRight, Sparkles, Download } from 'lucide-react';
+import { Search, ExternalLink, Briefcase, MapPin, ArrowRight, Sparkles, Download, Map as MapIcon } from 'lucide-react';
 import { getOriginalLogoUrl } from '@/lib/logos';
 import { ShowcaseSpotlightBanner } from '@/components/ui/ShowcaseSpotlightBanner';
 
 interface GridDirectoryClientProps {
   initialListings: Listing[];
   jobs: Job[];
+}
+
+const ENTERPRISE_NAMES = [
+  'tcs',
+  'tata consultancy',
+  'ibm',
+  'cognizant',
+  'infosys',
+  'wipro',
+  'tech mahindra',
+  'hcl',
+  'capgemini',
+  'accenture',
+  'genpact',
+  'concentrix',
+  'sutherland',
+];
+
+function getEntityTypeLabel(listing: Listing): string {
+  if (listing.type === 'startup') {
+    const lower = (listing.name || '').toLowerCase();
+    if (listing.stage === 'Enterprise' || ENTERPRISE_NAMES.some((k) => lower.includes(k))) {
+      return 'Enterprise';
+    }
+  }
+  return listing.type;
 }
 
 // Fallback initial tiles
@@ -108,6 +134,17 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
     setHiringOnly(false);
   };
 
+  const mapQueryString = useMemo(() => {
+    const params = new URLSearchParams();
+    if (selectedType !== 'all') params.set('type', selectedType);
+    if (selectedArea !== 'all') params.set('area', selectedArea);
+    if (selectedSector !== 'all') params.set('sector', selectedSector);
+    if (selectedStage !== 'all') params.set('stage', selectedStage);
+    if (search.trim()) params.set('q', search.trim());
+    const qs = params.toString();
+    return qs ? `/?${qs}` : '/';
+  }, [selectedType, selectedArea, selectedSector, selectedStage, search]);
+
   const hasActiveFilters =
     search.trim() !== '' ||
     selectedType !== 'all' ||
@@ -144,6 +181,15 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <Link
+              href={mapQueryString}
+              className="flex items-center gap-1.5 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
+              title="View matching companies on the interactive map"
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              <span>View on Map</span>
+            </Link>
+
             <a
               href="/api/listings/export"
               download
@@ -362,7 +408,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                       </span>
                     )}
                     <span className="bg-[#3A0F34]/8 text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                      {listing.type}
+                      {getEntityTypeLabel(listing)}
                     </span>
                   </div>
                 </div>

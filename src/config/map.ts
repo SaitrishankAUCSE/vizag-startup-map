@@ -14,70 +14,68 @@
 //
 // =========================================================================
 
-// Official CARTO Voyager GL style URL (live endpoint so dated tile snapshots never go 404)
-export const CARTO_VOYAGER_STYLE_URL = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+export const OPENFREEMAP_POSITRON_URL = 'https://tiles.openfreemap.org/styles/positron';
 
-// Resilient raster fallback style matching Voyager palette if vector tiles fail or are blocked
+// Resilient raster fallback style using OpenStreetMap tiles (100% free, no API key required)
 export const RASTER_FALLBACK_STYLE = {
   version: 8 as const,
-  name: 'CARTO Voyager Raster',
+  name: 'OpenStreetMap Standard',
   sources: {
-    'carto-voyager-raster': {
+    'osm-raster': {
       type: 'raster' as const,
-      tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-      ],
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     },
   },
   layers: [
     {
-      id: 'carto-voyager-layer',
+      id: 'osm-raster-layer',
       type: 'raster' as const,
-      source: 'carto-voyager-raster',
+      source: 'osm-raster',
       minzoom: 0,
-      maxzoom: 20,
+      maxzoom: 19,
     },
   ],
 };
 
-export const MAP_CONFIG = {
-  // Map style: Fast, crisp CARTO Voyager GL vector style
-  style: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
-  styleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL || CARTO_VOYAGER_STYLE_URL,
+const envMapStyle = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
+const resolvedMapStyle =
+  envMapStyle && !envMapStyle.includes('cartocdn.com') ? envMapStyle : OPENFREEMAP_POSITRON_URL;
 
-  // CARTO / OSM attribution
+export const MAP_CONFIG = {
+  // Map style: Free OpenFreeMap Positron vector style (zero API key)
+  style: resolvedMapStyle,
+  styleUrl: resolvedMapStyle,
+
+  // OSM attribution
   attribution:
-    'Leaflet | &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>',
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
 
   // Tile URL for raster tile fallback
   tileUrl:
     process.env.NEXT_PUBLIC_MAP_TILE_URL ||
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-  // Visakhapatnam Citywide Overview [lng, lat]
-  center: [83.3150, 17.7400] as [number, number],
+  // Visakhapatnam Citywide Overview [lng, lat] — frames South Vizag/Gajuwaka to Rushikonda above footer
+  center: [83.2850, 17.7150] as [number, number],
 
-  // Default zoom showing whole Visakhapatnam city from Gajuwaka to Rushikonda IT SEZ
-  defaultZoom: 11.8,
+  // Default zoom showing whole Visakhapatnam city clearly
+  defaultZoom: 11.2,
   minZoom: 10.5,
   maxZoom: 19,
 
   // Zoom threshold below which we collapse pins into cluster tiles
-  clusterZoomThreshold: 13.2,
+  clusterZoomThreshold: 14.2,
 
   // Max individual logo tiles rendered in the viewport (performance cap)
   maxVisiblePins: 150,
 
-  // Bounding box [[minLng, minLat], [maxLng, maxLat]]
+  // Tighter bounding box [[minLng, minLat], [maxLng, maxLat]] so city cannot be dragged into empty sea
   bounds: [
-    [83.0500, 17.5500],
-    [83.5000, 17.9500],
+    [83.0200, 17.5600],
+    [83.4600, 17.9200],
   ] as [[number, number], [number, number]],
 
   // Coastal Tour stops [lng, lat] with display metadata
