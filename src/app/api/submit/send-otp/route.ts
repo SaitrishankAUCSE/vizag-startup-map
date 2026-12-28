@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAndSendOtp } from '@/lib/verification/otp';
+import { isFreeEmailDomain } from '@/lib/verification/earlyStage';
 
 const sendOtpSchema = z.object({
   email: z.string().email('Please provide a valid email address'),
@@ -20,6 +21,12 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, startupName } = parsed.data;
+    if (isFreeEmailDomain(email)) {
+      return NextResponse.json(
+        { error: 'Free email providers (Gmail, Yahoo, Outlook, Proton, iCloud) are not allowed. Please use your official company domain email.' },
+        { status: 400 }
+      );
+    }
     const result = await createAndSendOtp(email, startupName);
 
     if (!result.success) {
