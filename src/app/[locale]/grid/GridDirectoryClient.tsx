@@ -77,13 +77,12 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
   const filteredListings = useMemo(() => {
     return initialListings.filter((l) => {
       if (search.trim()) {
-        const q = search.toLowerCase();
-        const match =
-          l.name.toLowerCase().includes(q) ||
-          l.description.toLowerCase().includes(q) ||
-          l.area.toLowerCase().includes(q) ||
-          (l.sector && l.sector.toLowerCase().includes(q));
-        if (!match) return false;
+        const q = search.trim().toLowerCase();
+        const haystack = [l.name, l.description, l.one_liner, l.area, l.sector, l.founder_name]
+          .filter((v): v is string => typeof v === 'string')
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
       }
       if (selectedType !== 'all' && l.type !== selectedType) return false;
       if (selectedArea !== 'all' && l.area !== selectedArea) return false;
