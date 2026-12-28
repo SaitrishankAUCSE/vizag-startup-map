@@ -155,9 +155,9 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
         exit={{ opacity: 0, x: 40, scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.85 }}
         className={`
-          fixed z-[1300]
+          fixed z-[1400]
           md:right-4 md:top-[84px] md:bottom-4 ${isExpanded ? 'md:w-[min(680px,50vw)]' : 'md:w-[400px]'} md:rounded-2xl
-          max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[78dvh]'} max-md:rounded-t-2xl
+          max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[82dvh]'} max-md:rounded-t-2xl
           bg-[#DDE3E8] border border-[#3A0F34]/12 shadow-[0_20px_60px_rgba(58,15,52,0.28)]
           flex flex-col overflow-hidden text-[#3A0F34] transition-[width,height] duration-300 ease-out
         `}

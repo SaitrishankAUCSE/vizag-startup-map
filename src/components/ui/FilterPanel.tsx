@@ -66,8 +66,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   return (
-    <div className="absolute top-[76px] sm:top-[82px] left-1/2 -translate-x-1/2 z-[1300] w-full max-w-[460px] px-3 animate-in fade-in zoom-in-95 duration-200">
-      <div className="bg-[#DDE3E8]/98 backdrop-blur-2xl border border-[#3A0F34]/20 rounded-2xl shadow-[0_16px_50px_rgba(58,15,52,0.25)] flex flex-col max-h-[calc(100vh-100px)] overflow-hidden">
+    <div className="absolute top-[68px] sm:top-[82px] left-1/2 -translate-x-1/2 z-[1350] w-full max-w-[460px] px-3 animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-[#DDE3E8]/98 backdrop-blur-2xl border border-[#3A0F34]/20 rounded-2xl shadow-[0_16px_50px_rgba(58,15,52,0.25)] flex flex-col max-h-[calc(100dvh-90px)] overflow-hidden">
         {/* Pinned Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-[#3A0F34]/12 bg-[#DDE3E8] shrink-0">
           <div className="flex items-center gap-2">

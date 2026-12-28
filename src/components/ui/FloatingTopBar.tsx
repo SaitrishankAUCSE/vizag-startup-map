@@ -129,9 +129,9 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
   };
 
   return (
-    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1100] flex flex-col items-center gap-2 w-full max-w-[calc(100%-120px)] sm:max-w-[640px] px-2 sm:px-3 pointer-events-none">
+    <div className="absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 z-[1100] flex flex-col items-center gap-2 w-full max-w-[calc(100%-16px)] sm:max-w-[640px] px-1 sm:px-3 pointer-events-none">
       {/* ── Main pill ── */}
-      <div className="pointer-events-auto w-full bg-white/80 backdrop-blur-xl border border-[#3A0F34]/20 rounded-2xl shadow-[0_8px_30px_rgba(58,15,52,0.14)] flex items-center gap-2 px-3.5 py-2">
+      <div className="pointer-events-auto w-full bg-white/85 backdrop-blur-xl border border-[#3A0F34]/20 rounded-2xl shadow-[0_8px_30px_rgba(58,15,52,0.14)] flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2">
         {/* Logo mark + short name */}
         <Link href="/" className="flex items-center gap-1.5 shrink-0 select-none group">
           <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -167,7 +167,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
               }
             }}
             placeholder="Search startups, companies, or areas..."
-            className="w-full bg-transparent pl-7 pr-2 py-1 text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
+            className="w-full bg-transparent pl-7 pr-6 py-1 text-base sm:text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
             aria-label="Search startups, companies, areas, or sectors"
           />
           {searchQuery && (
@@ -183,7 +183,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
 
           {/* Live suggestions dropdown */}
           {showSuggestions && suggestions && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-[#DDE3E8] border border-[#3A0F34]/15 rounded-2xl shadow-[0_8px_32px_rgba(58,15,52,0.18)] overflow-hidden z-50 fade-in">
+            <div className="absolute top-full left-0 right-0 mt-2 bg-[#DDE3E8] border border-[#3A0F34]/15 rounded-2xl shadow-[0_8px_32px_rgba(58,15,52,0.18)] overflow-y-auto max-h-[60dvh] z-50 fade-in">
               {suggestions.startups.length > 0 && (
                 <div>
                   <div className="px-3 pt-2.5 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#3A0F34]/50">Startups</div>

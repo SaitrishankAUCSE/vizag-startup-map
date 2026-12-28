@@ -731,7 +731,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         disabled={locating}
         title="Zoom to my exact location"
         aria-label="Zoom to my exact location"
-        className="absolute bottom-[132px] right-2.5 z-[1100] w-[29px] h-[29px] rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
+        className="absolute bottom-[132px] right-2.5 z-[1100] w-[32px] h-[32px] sm:w-[29px] sm:h-[29px] rounded-[6px] sm:rounded-[4px] bg-white hover:bg-zinc-50 border border-black/15 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
       >
         <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
       </button>

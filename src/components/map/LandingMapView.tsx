@@ -262,7 +262,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   })();
 
   return (
-    <div className="fixed inset-0 w-full h-full overflow-hidden" role="main">
+    <div className="fixed inset-0 w-full h-[100dvh] overflow-hidden" role="main">
       <MapPuzzleIntro />
       {/* ── Full-screen map ── */}
       <FullScreenMap
@@ -304,7 +304,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       )}
 
       {/* ── Top-Right Dedicated Action: Submit Startup ── */}
-      <div className="absolute top-4 right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
+      <div className="absolute top-[70px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
         <CartoonButton
           label="Submit Startup"
           href="/submit"
@@ -454,7 +454,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       )}
 
       {/* ── Bottom left: honest stats & quick links ── */}
-      <div className="absolute bottom-6 left-4 z-[1100] space-y-2 max-w-[420px]">
+      <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-4 z-[1100] space-y-1.5 sm:space-y-2 max-w-[calc(100vw-72px)] sm:max-w-[420px]">
         {FEATURES.creatorCard && initialListings.length > 0 && (
           <FloatingCreatorCard
             totalListings={initialListings.length}
@@ -463,8 +463,8 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           />
         )}
         {/* Link row: Sculpted Geometric Micro-Cards */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="bg-white/90 border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <div className="bg-white/90 border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[9.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
             <span>
               {initialStats?.total_startups ?? initialListings.filter((l) => l.type === 'startup').length} startups ·{' '}
               {initialStats?.total_investors ?? initialListings.filter((l) => l.type === 'investor').length} investor ·{' '}
@@ -472,14 +472,14 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
             </span>
           </div>
           {[
-            { href: '/about', label: 'About' },
-            { href: '/for-founders', label: 'For founders' },
-            { href: '/add-startup', label: 'Suggest a startup' },
-          ].map(({ href, label }) => (
+            { href: '/about', label: 'About', hideMobile: false },
+            { href: '/for-founders', label: 'For founders', hideMobile: false },
+            { href: '/add-startup', label: 'Suggest a startup', hideMobile: true },
+          ].map(({ href, label, hideMobile }) => (
             <Link
               key={href}
               href={href}
-              className="bg-white/70 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-3 py-1.5 text-[10px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95"
+              className={`${hideMobile ? 'hidden sm:inline-flex' : 'inline-flex'} bg-white/70 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[9.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95`}
             >
               {label}
             </Link>
@@ -488,7 +488,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       </div>
 
       {/* ── Bottom right: Data freshness + Coastal tour & Share button ── */}
-      <div className="absolute bottom-6 right-4 z-[1100] flex items-center gap-2">
+      <div className="absolute bottom-[178px] right-2.5 sm:bottom-6 sm:right-4 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2">
         {minutesAgo && (
           <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
@@ -499,29 +499,29 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           <button
             type="button"
             onClick={handleStartCoastalTour}
-            className="flex items-center gap-1.5 bg-white/75 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-3.5 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
             aria-label="Start coastal tour"
           >
-            <span>🌊</span> Coastal tour
+            <span>🌊</span> <span className="hidden sm:inline">Coastal tour</span>
           </button>
         )}
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="flex items-center gap-1.5 bg-white/75 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-3.5 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Share this map"
         >
           <Share2 className="w-3.5 h-3.5" />
-          <span>Share</span>
+          <span className="hidden sm:inline">Share</span>
         </button>
         <button
           type="button"
           onClick={() => setShowSurveyModal(true)}
-          className="flex items-center gap-1.5 bg-white/75 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-3.5 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Give feedback on the map"
         >
           <MessageSquare className="w-3.5 h-3.5 text-[#EAAA00]" />
-          <span>Feedback</span>
+          <span className="hidden sm:inline">Feedback</span>
         </button>
       </div>
 
