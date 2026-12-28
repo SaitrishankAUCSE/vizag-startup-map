@@ -74,20 +74,6 @@ export function TopNav({
           </button>
         </div>
 
-        {/* Jobs Button with Live Count */}
-        <Link
-          href="/jobs"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15"
-        >
-          <Briefcase className="w-3.5 h-3.5 text-teal-300" />
-          <span>Jobs</span>
-          {jobsCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-bold bg-[#E04F36] text-white shadow-xs">
-              {jobsCount}
-            </span>
-          )}
-        </Link>
-
         {/* About Link */}
         <Link
           href="/about"

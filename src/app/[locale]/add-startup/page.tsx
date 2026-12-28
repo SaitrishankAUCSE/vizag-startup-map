@@ -738,6 +738,12 @@ export default function AddStartupPage() {
                         type="url"
                         value={form.linkedin_url}
                         onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
+                        onBlur={(e) => {
+                          const v = e.target.value.trim();
+                          if (v && !/^https?:\/\//i.test(v)) {
+                            setForm((p) => ({ ...p, linkedin_url: `https://${v}` }));
+                          }
+                        }}
                         placeholder="https://linkedin.com/company/..."
                         className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
                       />
@@ -908,6 +914,12 @@ export default function AddStartupPage() {
                             required
                             value={form.activity_proof_url}
                             onChange={(e) => setForm({ ...form, activity_proof_url: e.target.value })}
+                            onBlur={(e) => {
+                              const v = e.target.value.trim();
+                              if (v && !/^https?:\/\//i.test(v)) {
+                                setForm((p) => ({ ...p, activity_proof_url: `https://${v}` }));
+                              }
+                            }}
                             placeholder="https://..."
                             className="w-full bg-white border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
                           />
@@ -921,6 +933,12 @@ export default function AddStartupPage() {
                             type="url"
                             value={form.vizag_proof_url}
                             onChange={(e) => setForm({ ...form, vizag_proof_url: e.target.value })}
+                            onBlur={(e) => {
+                              const v = e.target.value.trim();
+                              if (v && !/^https?:\/\//i.test(v)) {
+                                setForm((p) => ({ ...p, vizag_proof_url: `https://${v}` }));
+                              }
+                            }}
                             placeholder="https://yourcompany.com/contact"
                             className="w-full bg-white border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
                           />

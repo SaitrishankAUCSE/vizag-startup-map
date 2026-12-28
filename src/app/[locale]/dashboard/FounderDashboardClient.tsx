@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Listing, Job } from '@/types';
 import {
   Building,
@@ -29,15 +30,23 @@ export function FounderDashboardClient({
   listings,
   initialJobs,
 }: FounderDashboardClientProps) {
-  // Select active listing to manage (defaults to first listing)
+  const searchParams = useSearchParams();
+  const claimParam = searchParams.get('claim');
+  const matchedClaimListing = claimParam
+    ? listings.find((l) => l.slug === claimParam || l.id === claimParam)
+    : undefined;
+
+  // Select active listing to manage (defaults to claimed listing if ?claim= is present, else first listing)
   const [selectedListingId, setSelectedListingId] = useState<string>(
-    listings[0]?.id || ''
+    matchedClaimListing?.id || listings[0]?.id || ''
   );
 
   const selectedListing = listings.find((l) => l.id === selectedListingId) || listings[0];
 
-  // Active tab
-  const [activeTab, setActiveTab] = useState<'analytics' | 'profile' | 'jobs' | 'claim'>('analytics');
+  // Active tab (auto-open 'claim' tab when arriving via ?claim=...)
+  const [activeTab, setActiveTab] = useState<'analytics' | 'profile' | 'jobs' | 'claim'>(
+    claimParam ? 'claim' : 'analytics'
+  );
 
   // Jobs state for the selected listing
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
@@ -72,7 +81,9 @@ export function FounderDashboardClient({
   const [profileSuccess, setProfileSuccess] = useState('');
 
   // Claim Listing State
-  const [claimListingId, setClaimListingId] = useState(listings[0]?.id || '');
+  const [claimListingId, setClaimListingId] = useState(
+    matchedClaimListing?.id || listings[0]?.id || ''
+  );
   const [claimFounderName, setClaimFounderName] = useState('');
   const [claimWorkEmail, setClaimWorkEmail] = useState('');
   const [claimProofUrl, setClaimProofUrl] = useState('');
