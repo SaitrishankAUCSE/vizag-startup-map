@@ -4,6 +4,7 @@ import { verifyAdminRequestAsync } from '@/lib/verification/adminAuth';
 import { getSlaStatus } from '@/lib/verification/sla';
 import { REVIEW_SLA_DAYS } from '@/config/features';
 import { HOLIDAYS } from '@/config/holidays';
+import { sendEmailAlert } from '@/lib/email/resend';
 
 function slugify(text: string): string {
   return text
@@ -14,19 +15,10 @@ function slugify(text: string): string {
 }
 
 async function sendFounderEmail(to: string, subject: string, text: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.NOTIFICATION_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from || !to) return false;
+  if (!to) return false;
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from, to, subject, text }),
-    });
-    return res.ok;
+    const res = await sendEmailAlert({ to, subject, textContent: text });
+    return res.success;
   } catch {
     return false;
   }

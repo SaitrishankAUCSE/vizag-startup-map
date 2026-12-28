@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createReport, getListingById } from '@/lib/firebase/service';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+import { sendEmailAlert } from '@/lib/email/resend';
 import { z } from 'zod';
 
 const reportSchema = z.object({
@@ -20,40 +21,29 @@ async function sendAdminReportEmail(params: {
   reporterEmail: string;
 }) {
   const adminTo = process.env.ADMIN_REPORT_EMAIL || process.env.CONTACT_EMAIL;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!adminTo || !apiKey) return false;
+  if (!adminTo) return false;
 
-  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
   const subject =
     params.kind === 'remove_listing'
       ? `[URGENT Removal Request] ${params.listingName}`
       : `[Data Report: ${params.kind}] ${params.listingName}`;
 
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [adminTo],
-        reply_to: params.reporterEmail,
-        subject,
-        text: [
-          `Report ID: ${params.reportId}`,
-          `Listing: ${params.listingName} (${params.listingId})`,
-          `Kind: ${params.kind}`,
-          `Reporter: ${params.reporterEmail}`,
-          '',
-          `Details:\n${params.message}`,
-          '',
-          'Target SLA: 48 hours review, 7 days max for removal.',
-        ].join('\n'),
-      }),
+    const res = await sendEmailAlert({
+      to: adminTo,
+      subject,
+      textContent: [
+        `Report ID: ${params.reportId}`,
+        `Listing: ${params.listingName} (${params.listingId})`,
+        `Kind: ${params.kind}`,
+        `Reporter: ${params.reporterEmail}`,
+        '',
+        `Details:\n${params.message}`,
+        '',
+        'Target SLA: 48 hours review, 7 days max for removal.',
+      ].join('\n'),
     });
-    return res.ok;
+    return res.success;
   } catch (err) {
     console.warn('[report] Admin notification email failed:', err);
     return false;

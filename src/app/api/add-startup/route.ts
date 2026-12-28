@@ -4,6 +4,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin';
 import { getListings } from '@/lib/firebase/service';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { isVerificationTokenValid } from '@/lib/verification/otp';
+import { sendEmailAlert } from '@/lib/email/resend';
 import {
   validateCIN,
   validateLLPIN,
@@ -85,33 +86,21 @@ async function sendSubmissionConfirmationEmail(params: {
   path: 'registered' | 'early_stage';
   expectedDateFormatted: string;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
-  const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
-
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: `Vizag Startup Map <${fromEmail}>`,
-      to: [params.to],
-      subject: `Submission received for ${params.companyName} — Review within ${REVIEW_SLA_DAYS} working days`,
-      text: [
-        `Hi,`,
-        ``,
-        `We received your submission for ${params.companyName} (${
-          params.path === 'registered' ? 'Path A: Registered company' : 'Path B: Early-stage startup'
-        }).`,
-        `Expected review date: ${params.expectedDateFormatted} (within ${REVIEW_SLA_DAYS} working days).`,
-        ``,
-        `Note: Every listing is reviewed by an administrator before appearing on the map.`,
-        ``,
-        `Vizag Startup Map · Visakhapatnam`,
-      ].join('\n'),
-    }),
+  await sendEmailAlert({
+    to: params.to,
+    subject: `Submission received for ${params.companyName} — Review within ${REVIEW_SLA_DAYS} working days`,
+    textContent: [
+      `Hi,`,
+      ``,
+      `We received your submission for ${params.companyName} (${
+        params.path === 'registered' ? 'Path A: Registered company' : 'Path B: Early-stage startup'
+      }).`,
+      `Expected review date: ${params.expectedDateFormatted} (within ${REVIEW_SLA_DAYS} working days).`,
+      ``,
+      `Note: Every listing is reviewed by an administrator before appearing on the map.`,
+      ``,
+      `Vizag Startup Map · Visakhapatnam`,
+    ].join('\n'),
   }).catch(() => {});
 }
 
@@ -432,34 +421,24 @@ export async function POST(req: NextRequest) {
     }
 
     if (!persistedToFirestore) {
-      // Fallback: notify admin via Resend email so no submission is ever lost during Firestore quota exhaustion
-      const apiKey = process.env.RESEND_API_KEY;
+      // Fallback: notify admin via email so no submission is ever lost during Firestore quota exhaustion
       const adminEmail = process.env.ADMIN_REPORT_EMAIL || process.env.CONTACT_EMAIL;
-      const fromEmail = process.env.NOTIFICATION_FROM_EMAIL || 'alerts@vizag-startup-map.vercel.app';
-      if (apiKey && adminEmail) {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: `Vizag Startup Map <${fromEmail}>`,
-            to: [adminEmail],
-            subject: `[New Submission] ${parsed.name.trim()} (${parsed.path})`,
-            text: JSON.stringify(
-              {
-                id: submissionId,
-                ...submissionDoc,
-                private_registration:
-                  parsed.path === 'registered'
-                    ? { reg_type: parsed.reg_type, reg_number: regNumberNormalized, gstin: gstinNormalized || null }
-                    : null,
-              },
-              null,
-              2
-            ),
-          }),
+      if (adminEmail) {
+        await sendEmailAlert({
+          to: adminEmail,
+          subject: `[New Submission] ${parsed.name.trim()} (${parsed.path})`,
+          textContent: JSON.stringify(
+            {
+              id: submissionId,
+              ...submissionDoc,
+              private_registration:
+                parsed.path === 'registered'
+                  ? { reg_type: parsed.reg_type, reg_number: regNumberNormalized, gstin: gstinNormalized || null }
+                  : null,
+            },
+            null,
+            2
+          ),
         }).catch(() => {});
       }
     }

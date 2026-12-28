@@ -3,22 +3,65 @@
 
 import fs from 'fs';
 import path from 'path';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { getAdminFirestore } from '@/lib/firebase/admin';
 
 export interface SendEmailOptions {
   to: string;
   subject: string;
-  htmlContent: string;
+  htmlContent?: string;
+  textContent?: string;
+}
+
+let smtpTransporter: Transporter | null = null;
+
+function getSmtpTransporter(): Transporter | null {
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  if (!user || !pass) return null;
+
+  if (!smtpTransporter) {
+    smtpTransporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST?.trim() || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT || 465),
+      secure: (process.env.SMTP_PORT || '465') === '465',
+      auth: { user, pass },
+    });
+  }
+  return smtpTransporter;
 }
 
 export async function sendEmailAlert({
   to,
   subject,
   htmlContent,
-}: SendEmailOptions): Promise<{ success: boolean; id?: string }> {
-  const apiKey = process.env.RESEND_API_KEY;
+  textContent,
+}: SendEmailOptions): Promise<{ success: boolean; id?: string; provider?: 'smtp' | 'resend' | 'mock' }> {
+  // 1. Prefer Gmail / SMTP when SMTP_USER & SMTP_PASS are configured (no custom domain needed)
+  const transporter = getSmtpTransporter();
+  if (transporter) {
+    try {
+      const fromAddress = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER!.trim();
+      const info = await transporter.sendMail({
+        from: `Vizag Startup Map <${fromAddress}>`,
+        to,
+        subject,
+        ...(htmlContent ? { html: htmlContent } : {}),
+        ...(textContent ? { text: textContent } : {}),
+      });
+      return { success: true, id: info.messageId, provider: 'smtp' };
+    } catch (err) {
+      console.warn('[SMTP Email Error]', err);
+    }
+  }
 
+  // 2. Fallback to Resend API if configured
+  const apiKey = process.env.RESEND_API_KEY;
   if (apiKey && !apiKey.includes('sample')) {
+    const fromEmail =
+      process.env.NOTIFICATION_FROM_EMAIL && !process.env.NOTIFICATION_FROM_EMAIL.includes('yourdomain.com')
+        ? process.env.NOTIFICATION_FROM_EMAIL
+        : 'onboarding@resend.dev';
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -27,25 +70,26 @@ export async function sendEmailAlert({
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          from: 'Vizag Startup Map <alerts@vizag-startup-map.vercel.app>',
+          from: `Vizag Startup Map <${fromEmail}>`,
           to: [to],
           subject,
-          html: htmlContent,
+          ...(htmlContent ? { html: htmlContent } : {}),
+          ...(textContent ? { text: textContent } : {}),
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
-        return { success: true, id: data.id };
+        return { success: true, id: data.id, provider: 'resend' };
       }
     } catch (err) {
       console.warn('[Resend API Error]', err);
     }
   }
 
-  // Development logger (fallback when RESEND_API_KEY is not yet populated)
+  // 3. Development logger fallback when neither SMTP nor Resend is active
   console.log(`[Email Alert Mock] To: ${to} | Subject: "${subject}"`);
-  return { success: true, id: `mock_email_${Date.now()}` };
+  return { success: true, id: `mock_email_${Date.now()}`, provider: 'mock' };
 }
 
 /**
