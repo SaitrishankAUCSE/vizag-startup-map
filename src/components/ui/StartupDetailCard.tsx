@@ -157,7 +157,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
         className={`
           fixed z-[1400]
           md:right-4 md:top-[84px] md:bottom-4 ${isExpanded ? 'md:w-[min(680px,50vw)]' : 'md:w-[400px]'} md:rounded-2xl
-          max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[82dvh]'} max-md:rounded-t-2xl
+          max-md:bottom-0 max-md:left-0 max-md:right-0 ${isExpanded ? 'max-md:h-[92dvh] max-md:max-h-[92dvh]' : 'max-md:max-h-[82dvh]'} max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)]
           bg-[#DDE3E8] border border-[#3A0F34]/12 shadow-[0_20px_60px_rgba(58,15,52,0.28)]
           flex flex-col overflow-hidden text-[#3A0F34] transition-[width,height] duration-300 ease-out
         `}
@@ -176,6 +176,8 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
           const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=k&z=17&ie=UTF8&iwloc=&output=embed`;
           return (
             <div className={`relative w-full ${isExpanded ? 'h-56' : 'h-40'} shrink-0 overflow-hidden bg-[#3A0F34] transition-[height] duration-300 ease-out`}>
+              {/* Mobile bottom-sheet grab handle */}
+              <div className="md:hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 w-10 h-1 rounded-full bg-white/60 shadow-xs" />
               {heroImg ? (
                 <img
                   src={heroImg}

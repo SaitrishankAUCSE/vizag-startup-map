@@ -219,6 +219,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
     setSelectedEvent(null);
     setShowJobsPanel(false);
     setShowFilterPanel(false);
+    setCoastalTourActive(false);
   }, []);
 
   const handleSelectEvent = useCallback((event: EventItem) => {
@@ -226,12 +227,34 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
     setSelectedSlug(null);
     setShowJobsPanel(false);
     setShowFilterPanel(false);
+    setCoastalTourActive(false);
   }, []);
 
   const handleDeselectListing = useCallback(() => {
     setSelectedSlug(null);
     setSelectedEvent(null);
   }, []);
+
+  // Desktop & keyboard polish: Escape closes open overlays
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showShareModal) {
+        setShowShareModal(false);
+      } else if (showSurveyModal) {
+        setShowSurveyModal(false);
+      } else if (showFilterPanel) {
+        setShowFilterPanel(false);
+      } else if (selectedSlug || selectedEvent) {
+        setSelectedSlug(null);
+        setSelectedEvent(null);
+      } else if (coastalTourActive) {
+        setCoastalTourActive(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showShareModal, showSurveyModal, showFilterPanel, selectedSlug, selectedEvent, coastalTourActive]);
 
   const handleViewModeChange = useCallback(
     (mode: 'map' | 'grid') => {
@@ -499,7 +522,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           <button
             type="button"
             onClick={handleStartCoastalTour}
-            className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
             aria-label="Start coastal tour"
           >
             <span>🌊</span> <span className="hidden sm:inline">Coastal tour</span>
@@ -508,7 +531,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Share this map"
         >
           <Share2 className="w-3.5 h-3.5" />
@@ -517,7 +540,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <button
           type="button"
           onClick={() => setShowSurveyModal(true)}
-          className="flex items-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Give feedback on the map"
         >
           <MessageSquare className="w-3.5 h-3.5 text-[#EAAA00]" />

@@ -36,7 +36,7 @@ export function BangaloreGridView({
   ];
 
   return (
-    <div className="pt-[84px] sm:pt-[76px] px-3 sm:px-6 pb-24 h-screen overflow-y-auto bg-zinc-50/60">
+    <div className="pt-[84px] sm:pt-[76px] px-3 sm:px-6 pb-24 h-[100dvh] overflow-y-auto bg-zinc-50/60">
       <div className="max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4.5">
           {listings.map((item, index) => {

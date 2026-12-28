@@ -170,7 +170,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
             className="w-full bg-transparent pl-7 pr-6 py-1 text-base sm:text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
             aria-label="Search startups, companies, areas, or sectors"
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               onClick={() => { setSearchQuery(''); onFilterChange({ search: '' }); setShowSuggestions(false); }}
@@ -179,6 +179,10 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
             >
               <X className="w-3.5 h-3.5" />
             </button>
+          ) : (
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[#3A0F34]/45 bg-[#3A0F34]/5 border border-[#3A0F34]/12 rounded-md absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none">
+              Ctrl K
+            </kbd>
           )}
 
           {/* Live suggestions dropdown */}
