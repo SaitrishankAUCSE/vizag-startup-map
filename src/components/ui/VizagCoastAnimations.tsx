@@ -4,64 +4,144 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 /**
+ * Shared SVG filter for subtle organic pencil-grain wobble on strokes.
+ */
+const PencilFilterDefs: React.FC<{ id: string }> = ({ id }) => (
+  <defs>
+    <filter id={id} x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035"
+        numOctaves="2"
+        seed="7"
+        result="noise"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="1.4"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+);
+
+/**
  * 1. Footer Horizon Strip:
- * Gentle Kailasagiri + Dolphin's Nose hill silhouettes with a subtle lighthouse pulse
- * and seamless, slow-moving RK Beach wave ribbons along the top edge of the footer.
+ * Pencil-drawn Kailasagiri & Dolphin's Nose contour sketch with fine hatching,
+ * a hand-sketched lighthouse beacon, and gently rippling RK Beach wave strokes.
  */
 export const VizagFooterHorizon: React.FC = () => {
   return (
     <div
-      className="relative w-full overflow-hidden pointer-events-none select-none -mt-10 sm:-mt-12 h-14 sm:h-16"
+      className="relative w-full overflow-hidden pointer-events-none select-none -mt-10 sm:-mt-12 h-16 sm:h-20"
       aria-hidden="true"
     >
-      {/* Distant Kailasagiri & Dolphin's Nose Ridge */}
       <svg
-        viewBox="0 0 1440 100"
+        viewBox="0 0 1440 110"
         preserveAspectRatio="none"
         className="absolute inset-x-0 bottom-0 w-full h-full"
       >
+        <PencilFilterDefs id="vizag-footer-pencil" />
         <defs>
-          <linearGradient id="vizagFooterHillGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5C1D53" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#3A0F34" stopOpacity="0.95" />
-          </linearGradient>
-          <radialGradient id="vizagSunriseGlow" cx="76%" cy="52%" r="22%">
-            <stop offset="0%" stopColor="#EAAA00" stopOpacity="0.32" />
+          <radialGradient id="vizagFooterSketchGlow" cx="79%" cy="48%" r="20%">
+            <stop offset="0%" stopColor="#EAAA00" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#EAAA00" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Warm sunrise / lighthouse ambient glow */}
-        <rect x="0" y="0" width="1440" height="100" fill="url(#vizagSunriseGlow)" />
+        <rect x="0" y="0" width="1440" height="110" fill="url(#vizagFooterSketchGlow)" />
 
-        {/* Back Eastern Ghats / Kailasagiri silhouette */}
+        {/* Soft graphite wash fill under the hills */}
         <path
-          d="M0,76 C120,52 210,36 330,48 C430,58 510,24 640,30 C770,36 860,64 980,44 C1090,26 1210,34 1320,50 C1375,58 1415,54 1440,58 L1440,100 L0,100 Z"
-          fill="url(#vizagFooterHillGrad)"
+          d="M0,80 C120,56 210,38 330,50 C430,60 510,26 640,32 C770,38 860,66 980,46 C1090,28 1210,36 1320,52 C1375,60 1415,56 1440,60 L1440,110 L0,110 Z"
+          fill="#3A0F34"
+          fillOpacity="0.48"
+        />
+        <path
+          d="M0,86 C160,74 280,60 410,70 C540,80 680,54 810,64 C940,74 1060,48 1185,56 C1290,62 1370,76 1440,72 L1440,110 L0,110 Z"
+          fill="#3A0F34"
+          fillOpacity="0.92"
         />
 
-        {/* Front Dolphin's Nose headland */}
-        <path
-          d="M0,82 C160,72 280,58 410,68 C540,78 680,52 810,62 C940,72 1060,46 1185,54 C1290,60 1370,74 1440,70 L1440,100 L0,100 Z"
-          fill="#3A0F34"
-          opacity="0.88"
+        {/* Hand-drawn Kailasagiri primary pencil contour */}
+        <motion.path
+          d="M0,78 C120,54 210,36 330,48 C430,58 510,24 640,30 C770,36 860,64 980,44 C1090,26 1210,34 1320,50 C1375,58 1415,54 1440,58"
+          fill="none"
+          stroke="#DDE3E8"
+          strokeOpacity="0.42"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          filter="url(#vizag-footer-pencil)"
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.8, ease: 'easeOut' }}
+        />
+
+        {/* Secondary loose sketch over-stroke */}
+        <motion.path
+          d="M40,74 C140,52 225,40 335,51 C445,62 520,28 648,33 C765,38 855,61 982,42 C1095,25 1215,38 1328,53"
+          fill="none"
+          stroke="#EAAA00"
+          strokeOpacity="0.32"
+          strokeWidth="1"
+          strokeDasharray="6 4"
+          strokeLinecap="round"
+          filter="url(#vizag-footer-pencil)"
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 2.1, delay: 0.25, ease: 'easeOut' }}
+        />
+
+        {/* Dolphin's Nose foreground contour + subtle pencil hatching */}
+        <motion.path
+          d="M0,86 C160,74 280,60 410,70 C540,80 680,54 810,64 C940,74 1060,48 1185,56 C1290,62 1370,76 1440,72"
+          fill="none"
+          stroke="#DDE3E8"
+          strokeOpacity="0.55"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          filter="url(#vizag-footer-pencil)"
+          initial={{ pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.5, delay: 0.15, ease: 'easeOut' }}
+        />
+
+        {/* Hand-sketched lighthouse tower on Dolphin's Nose */}
+        <motion.path
+          d="M1182,55 L1184,37 L1190,37 L1192,55 M1183,37 L1187,31 L1191,37"
+          fill="none"
+          stroke="#EAAA00"
+          strokeOpacity="0.8"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter="url(#vizag-footer-pencil)"
+          initial={{ pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, delay: 0.8 }}
         />
       </svg>
 
-      {/* Subtle pulsing lighthouse beacon on Dolphin's Nose */}
+      {/* Lighthouse warm sketch pulse */}
       <motion.span
-        className="absolute right-[17.5%] bottom-[38%] w-1.5 h-1.5 rounded-full bg-[#EAAA00]"
-        animate={{ opacity: [0.35, 1, 0.35], scale: [0.9, 1.4, 0.9] }}
-        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ boxShadow: '0 0 10px 3px rgba(234,170,0,0.65)' }}
+        className="absolute right-[17.5%] top-[28%] w-1.5 h-1.5 rounded-full bg-[#EAAA00]"
+        animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.45, 0.85] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ boxShadow: '0 0 12px 3px rgba(234,170,0,0.7)' }}
       />
 
-      {/* Seamless RK Beach Back Wave */}
+      {/* Hand-sketched RK Beach wave ribbons */}
       <div className="absolute inset-x-0 bottom-0 h-7 overflow-hidden">
         <motion.div
           className="flex w-[200%] h-full"
           animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
         >
           {[0, 1].map((idx) => (
             <svg
@@ -71,46 +151,25 @@ export const VizagFooterHorizon: React.FC = () => {
               className="w-1/2 h-full shrink-0"
             >
               <path
-                d="M0,18 C120,6 240,30 360,18 C480,6 600,30 720,18 C840,6 960,30 1080,18 C1200,6 1320,30 1440,18 L1440,40 L0,40 Z"
-                fill="#0EA5E9"
-                fillOpacity="0.16"
-              />
-              <path
-                d="M0,18 C120,6 240,30 360,18 C480,6 600,30 720,18 C840,6 960,30 1080,18 C1200,6 1320,30 1440,18"
-                fill="none"
-                stroke="#EAAA00"
-                strokeOpacity="0.35"
-                strokeWidth="1.2"
-              />
-            </svg>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Seamless RK Beach Front Wave merging into #3A0F34 */}
-      <div className="absolute inset-x-0 bottom-0 h-5 overflow-hidden">
-        <motion.div
-          className="flex w-[200%] h-full"
-          animate={{ x: ['-50%', '0%'] }}
-          transition={{ duration: 17, repeat: Infinity, ease: 'linear' }}
-        >
-          {[0, 1].map((idx) => (
-            <svg
-              key={idx}
-              viewBox="0 0 1440 32"
-              preserveAspectRatio="none"
-              className="w-1/2 h-full shrink-0"
-            >
-              <path
-                d="M0,14 C180,26 360,2 540,14 C720,26 900,2 1080,14 C1260,26 1350,8 1440,14 L1440,32 L0,32 Z"
+                d="M0,18 C120,7 240,29 360,18 C480,7 600,29 720,18 C840,7 960,29 1080,18 C1200,7 1320,29 1440,18 L1440,40 L0,40 Z"
                 fill="#3A0F34"
               />
               <path
-                d="M0,14 C180,26 360,2 540,14 C720,26 900,2 1080,14 C1260,26 1350,8 1440,14"
+                d="M0,18 C120,7 240,29 360,18 C480,7 600,29 720,18 C840,7 960,29 1080,18 C1200,7 1320,29 1440,18"
                 fill="none"
-                stroke="#DDE3E8"
-                strokeOpacity="0.28"
+                stroke="#0EA5E9"
+                strokeOpacity="0.45"
+                strokeWidth="1.4"
+                strokeDasharray="10 3 4 3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0,23 C150,15 300,31 450,23 C600,15 750,31 900,23 C1050,15 1200,31 1440,23"
+                fill="none"
+                stroke="#EAAA00"
+                strokeOpacity="0.38"
                 strokeWidth="1"
+                strokeLinecap="round"
               />
             </svg>
           ))}
@@ -122,12 +181,12 @@ export const VizagFooterHorizon: React.FC = () => {
 
 /**
  * 2. About & Grid Page Hero Divider:
- * Subtle, low-opacity layered hill ridge + animated wave line framing the hero.
+ * Delicate pencil-sketched Eastern Ghats ridge + drifting coastal wave stroke.
  */
 export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <div
-      className={`relative w-full h-10 sm:h-12 overflow-hidden pointer-events-none select-none opacity-25 ${className}`}
+      className={`relative w-full h-11 sm:h-12 overflow-hidden pointer-events-none select-none opacity-35 ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -135,25 +194,41 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
         preserveAspectRatio="none"
         className="absolute inset-0 w-full h-full"
       >
-        <path
-          d="M0,44 C150,20 280,14 420,30 C560,46 680,10 830,24 C970,38 1090,18 1200,32 L1200,60 L0,60 Z"
-          fill="#3A0F34"
-          fillOpacity="0.32"
-        />
-        <path
-          d="M0,48 C200,32 340,44 520,36 C700,28 880,46 1040,34 C1120,28 1170,34 1200,40"
+        <PencilFilterDefs id="vizag-hero-pencil" />
+        {/* Main pencil ridge */}
+        <motion.path
+          d="M0,44 C150,20 280,14 420,30 C560,46 680,10 830,24 C970,38 1090,18 1200,32"
           fill="none"
           stroke="#3A0F34"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
+          strokeOpacity="0.65"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          filter="url(#vizag-hero-pencil)"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.6, ease: 'easeOut' }}
+        />
+        {/* Secondary sketch contour */}
+        <motion.path
+          d="M25,47 C185,28 310,36 460,34 C610,32 720,17 855,28 C990,39 1105,24 1190,36"
+          fill="none"
+          stroke="#3A0F34"
+          strokeOpacity="0.32"
+          strokeWidth="1"
+          strokeDasharray="5 4"
+          strokeLinecap="round"
+          filter="url(#vizag-hero-pencil)"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.9, delay: 0.2, ease: 'easeOut' }}
         />
       </svg>
 
-      {/* Gentle drifting wave line */}
+      {/* Gentle sketched wave ribbon */}
       <motion.div
         className="absolute inset-x-0 bottom-0 flex w-[200%] h-5"
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
       >
         {[0, 1].map((idx) => (
           <svg
@@ -166,8 +241,10 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
               d="M0,12 C150,4 300,20 450,12 C600,4 750,20 900,12 C1050,4 1125,18 1200,12"
               fill="none"
               stroke="#0EA5E9"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
+              strokeDasharray="14 4 6 4"
               strokeOpacity="0.7"
+              strokeLinecap="round"
             />
           </svg>
         ))}
@@ -177,33 +254,34 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
 };
 
 /**
- * 3a. Tiny animated wave line right next to the Coastline Proximity badge.
+ * 3a. Tiny hand-sketched dual-stroke wave right next to Coastline Proximity.
  */
 export const CoastlineWaveAccent: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <span
-      className={`inline-flex items-center overflow-hidden w-7 h-3 align-middle ${className}`}
+      className={`inline-flex items-center overflow-hidden w-8 h-3.5 align-middle ${className}`}
       aria-hidden="true"
     >
       <motion.svg
         viewBox="0 0 56 14"
-        className="w-14 h-3 shrink-0"
+        className="w-14 h-3.5 shrink-0"
         animate={{ x: [0, -28] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
       >
         <path
-          d="M0,7 Q7,2 14,7 T28,7 T42,7 T56,7"
+          d="M0,6.5 Q7,1.5 14,6.5 T28,6.5 T42,6.5 T56,6.5"
           fill="none"
           stroke="#0EA5E9"
-          strokeWidth="1.8"
+          strokeWidth="1.5"
+          strokeDasharray="8 2"
           strokeLinecap="round"
         />
         <path
-          d="M0,11 Q7,6 14,11 T28,11 T42,11 T56,11"
+          d="M0,10.5 Q7,6.5 14,10.5 T28,10.5 T42,10.5 T56,10.5"
           fill="none"
-          stroke="#EAAA00"
-          strokeWidth="1.2"
-          strokeOpacity="0.75"
+          stroke="#3A0F34"
+          strokeOpacity="0.45"
+          strokeWidth="1"
           strokeLinecap="round"
         />
       </motion.svg>
@@ -212,36 +290,45 @@ export const CoastlineWaveAccent: React.FC<{ className?: string }> = ({ classNam
 };
 
 /**
- * 3b. Delicate coastal ridge + wave divider between satellite hero and company title.
+ * 3b. Delicate pencil-drawn coastal wave & gold ink crest divider in StartupDetailCard.
  */
 export const StartupCardCoastDivider: React.FC = () => {
   return (
     <div
-      className="relative w-full h-3.5 overflow-hidden bg-[#3A0F34] pointer-events-none select-none shrink-0"
+      className="relative w-full h-4 overflow-hidden bg-[#3A0F34] pointer-events-none select-none shrink-0"
       aria-hidden="true"
     >
       <motion.div
         className="flex w-[200%] h-full"
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
       >
         {[0, 1].map((idx) => (
           <svg
             key={idx}
-            viewBox="0 0 600 16"
+            viewBox="0 0 600 18"
             preserveAspectRatio="none"
             className="w-1/2 h-full shrink-0"
           >
             <path
-              d="M0,8 C75,2 150,14 225,8 C300,2 375,14 450,8 C525,2 562,12 600,8 L600,16 L0,16 Z"
+              d="M0,9 C75,2 150,15 225,9 C300,2 375,15 450,9 C525,2 562,13 600,9 L600,18 L0,18 Z"
               fill="#F2F5F7"
             />
             <path
-              d="M0,8 C75,2 150,14 225,8 C300,2 375,14 450,8 C525,2 562,12 600,8"
+              d="M0,9 C75,2 150,15 225,9 C300,2 375,15 450,9 C525,2 562,13 600,9"
               fill="none"
               stroke="#EAAA00"
               strokeWidth="1.4"
-              strokeOpacity="0.85"
+              strokeDasharray="10 3 4 3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M0,12 C75,6 150,16 225,12 C300,6 375,16 450,12 C525,6 562,15 600,12"
+              fill="none"
+              stroke="#3A0F34"
+              strokeOpacity="0.28"
+              strokeWidth="0.9"
+              strokeLinecap="round"
             />
           </svg>
         ))}
@@ -252,88 +339,156 @@ export const StartupCardCoastDivider: React.FC = () => {
 
 /**
  * 4. Submit Success Screen Celebration:
- * Cheerful animated Hills + Beach sunrise wave celebration when a founder submits.
+ * Cheerful hand-sketched postcard of sunrise over Kailasagiri hills & RK Beach waves.
  */
 export const VizagSubmitCelebration: React.FC = () => {
   return (
     <div
-      className="relative mx-auto w-56 h-28 rounded-2xl overflow-hidden bg-gradient-to-b from-[#FFF7DF] via-[#FDE68A]/35 to-[#E0F2FE] border border-[#EAAA00]/35 shadow-inner select-none"
+      className="relative mx-auto w-60 h-32 rounded-2xl overflow-hidden bg-[#FBF9F5] border-2 border-[#3A0F34]/20 shadow-inner select-none"
       aria-hidden="true"
     >
-      {/* Rising Golden Sun */}
-      <motion.div
-        className="absolute left-1/2 -translate-x-1/2 bottom-9 w-12 h-12 rounded-full bg-gradient-to-b from-[#FACC15] to-[#EAAA00]"
-        initial={{ y: 24, opacity: 0.4, scale: 0.85 }}
-        animate={{ y: 0, opacity: 1, scale: [1, 1.06, 1] }}
-        transition={{
-          y: { duration: 0.9, ease: 'easeOut' },
-          scale: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+      {/* Subtle sketchbook paper grid */}
+      <div
+        className="absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'radial-gradient(#3A0F34 0.75px, transparent 0.75px)',
+          backgroundSize: '10px 10px',
         }}
-        style={{ boxShadow: '0 0 24px rgba(234,170,0,0.55)' }}
       />
 
-      {/* Celebratory Sparkles */}
-      {[
-        { left: '20%', top: '22%', delay: 0, color: '#EAAA00' },
-        { left: '78%', top: '20%', delay: 0.5, color: '#10B981' },
-        { left: '34%', top: '14%', delay: 1.0, color: '#3A0F34' },
-        { left: '66%', top: '30%', delay: 0.3, color: '#0EA5E9' },
-      ].map((dot, i) => (
-        <motion.span
-          key={i}
-          className="absolute w-1.5 h-1.5 rounded-full"
-          style={{ left: dot.left, top: dot.top, backgroundColor: dot.color }}
-          animate={{ y: [0, -6, 0], opacity: [0.3, 1, 0.3], scale: [0.8, 1.3, 0.8] }}
-          transition={{ duration: 2.4, delay: dot.delay, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      ))}
-
-      {/* Kailasagiri Hills Silhouette */}
       <svg
-        viewBox="0 0 240 60"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-4 w-full h-14"
+        viewBox="0 0 240 120"
+        className="relative z-10 w-full h-full"
       >
-        <path
-          d="M0,46 C35,24 68,18 102,32 C132,44 164,14 198,26 C218,33 230,36 240,34 L240,60 L0,60 Z"
-          fill="#3A0F34"
-          fillOpacity="0.82"
+        <PencilFilterDefs id="vizag-celebrate-pencil" />
+
+        {/* Hand-sketched rising sun */}
+        <motion.circle
+          cx="120"
+          cy="56"
+          r="20"
+          fill="#FEF08A"
+          fillOpacity="0.7"
+          stroke="#EAAA00"
+          strokeWidth="2"
+          strokeDasharray="6 2"
+          filter="url(#vizag-celebrate-pencil)"
+          initial={{ cy: 76, opacity: 0, scale: 0.7 }}
+          animate={{ cy: 56, opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
         />
+
+        {/* Pencil-drawn sunbeams */}
+        {[
+          'M120,28 L120,18',
+          'M98,35 L91,27',
+          'M142,35 L149,27',
+          'M86,52 L76,49',
+          'M154,52 L164,49',
+        ].map((d, i) => (
+          <motion.path
+            key={i}
+            d={d}
+            stroke="#EAAA00"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            filter="url(#vizag-celebrate-pencil)"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: [0.4, 1, 0.4] }}
+            transition={{
+              pathLength: { duration: 0.6, delay: 0.4 + i * 0.08 },
+              opacity: { duration: 2.6, delay: 0.8 + i * 0.15, repeat: Infinity },
+            }}
+          />
+        ))}
+
+        {/* Sketchy Kailasagiri hills */}
         <path
-          d="M0,50 C48,38 82,42 124,34 C166,26 202,42 240,38 L240,60 L0,60 Z"
-          fill="#5C1D53"
+          d="M0,92 C35,68 68,62 102,76 C132,88 164,58 198,70 C218,77 230,80 240,78 L240,120 L0,120 Z"
+          fill="#3A0F34"
+          fillOpacity="0.12"
+        />
+        <motion.path
+          d="M0,92 C35,68 68,62 102,76 C132,88 164,58 198,70 C218,77 230,80 240,78"
+          fill="none"
+          stroke="#3A0F34"
+          strokeWidth="2"
+          strokeLinecap="round"
+          filter="url(#vizag-celebrate-pencil)"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.1, ease: 'easeOut' }}
+        />
+
+        {/* Pencil cross-hatching lines on the hills */}
+        <motion.path
+          d="M48,74 L42,86 M58,72 L52,86 M68,73 L62,86 M174,68 L168,82 M184,70 L178,83 M194,73 L188,85"
+          stroke="#3A0F34"
+          strokeOpacity="0.32"
+          strokeWidth="1"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        />
+
+        {/* Little sketched seagulls */}
+        <motion.path
+          d="M48,30 Q53,25 58,30 Q63,25 68,30"
+          fill="none"
+          stroke="#3A0F34"
+          strokeOpacity="0.6"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          animate={{ y: [0, -3, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.path
+          d="M172,24 Q176,20 180,24 Q184,20 188,24"
+          fill="none"
+          stroke="#3A0F34"
+          strokeOpacity="0.5"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          animate={{ y: [0, -2.5, 0] }}
+          transition={{ duration: 2.6, delay: 0.4, repeat: Infinity, ease: 'easeInOut' }}
         />
       </svg>
 
-      {/* Sparkling RK Beach Waves */}
-      <div className="absolute inset-x-0 bottom-0 h-7 overflow-hidden">
+      {/* Animated sketched RK Beach wave strokes */}
+      <div className="absolute inset-x-0 bottom-0 h-8 overflow-hidden pointer-events-none">
         <motion.div
           className="flex w-[200%] h-full"
           animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
         >
           {[0, 1].map((idx) => (
             <svg
               key={idx}
-              viewBox="0 0 240 28"
+              viewBox="0 0 240 32"
               preserveAspectRatio="none"
               className="w-1/2 h-full shrink-0"
             >
               <path
-                d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 225,14 240,10 L240,28 L0,28 Z"
+                d="M0,12 C30,4 60,20 90,12 C120,4 150,20 180,12 C210,4 225,16 240,12 L240,32 L0,32 Z"
                 fill="#0EA5E9"
-                fillOpacity="0.85"
+                fillOpacity="0.18"
               />
               <path
-                d="M0,16 C35,24 70,8 105,16 C140,24 175,8 210,16 C225,20 232,16 240,16 L240,28 L0,28 Z"
-                fill="#0284C7"
-              />
-              <path
-                d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 225,14 240,10"
+                d="M0,12 C30,4 60,20 90,12 C120,4 150,20 180,12 C210,4 225,16 240,12"
                 fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity="0.75"
+                stroke="#0284C7"
+                strokeWidth="1.8"
+                strokeDasharray="10 3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0,20 C35,27 70,13 105,20 C140,27 175,13 210,20 C225,23 232,20 240,20"
+                fill="none"
+                stroke="#0EA5E9"
                 strokeWidth="1.4"
+                strokeLinecap="round"
               />
             </svg>
           ))}
