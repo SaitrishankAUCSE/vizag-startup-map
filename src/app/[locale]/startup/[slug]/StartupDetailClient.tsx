@@ -74,7 +74,7 @@ export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClie
     setWebsiteShotState('loading');
     const timer = setTimeout(() => {
       setWebsiteShotState((prev) => (prev === 'loading' ? 'error' : prev));
-    }, 5500);
+    }, 9000);
     return () => clearTimeout(timer);
   }, [listing.id]);
   const logoSrc = getOriginalLogoUrl(listing);
@@ -479,7 +479,6 @@ export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClie
                         <img
                           src={websiteShotUrl}
                           alt={`${listing.name} website preview`}
-                          loading="lazy"
                           onLoad={() => setWebsiteShotState('loaded')}
                           onError={() => setWebsiteShotState('error')}
                           className={`w-full h-full object-cover object-top transition-all duration-300 group-hover:scale-105 ${
@@ -582,13 +581,6 @@ export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClie
               </div>
 
               <div className="flex items-center gap-3 text-[11px] flex-wrap">
-                <Link
-                  href={`/dashboard?claim=${listing.slug}`}
-                  className="hover:text-[#3A0F34] font-semibold underline text-[#3A0F34]"
-                >
-                  Claim this listing
-                </Link>
-                <span>·</span>
                 <button
                   type="button"
                   onClick={() => setReportKind('incorrect_data')}

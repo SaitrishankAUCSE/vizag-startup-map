@@ -157,7 +157,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const [coastalStopIndex, setCoastalStopIndex] = useState(0);
 
   const filteredListings = applyFilters(initialListings, initialJobs, filters);
-  const activeFilterCount = countActiveFilters(filters);
+  const activeFilterCount = countActiveFilters({ ...filters, search: '' });
   const selectedListing = selectedSlug
     ? initialListings.find((l) => l.slug === selectedSlug) || null
     : null;

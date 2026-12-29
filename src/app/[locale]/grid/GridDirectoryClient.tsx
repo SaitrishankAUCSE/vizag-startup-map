@@ -86,6 +86,12 @@ function GridCardLogo({
       alt={listing.name}
       loading="lazy"
       className="w-full h-full object-contain p-1.5 bg-white"
+      onLoad={(e) => {
+        const img = e.currentTarget;
+        if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
+          setImgFailed(true);
+        }
+      }}
       onError={() => setImgFailed(true)}
     />
   );
@@ -384,7 +390,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                   <div className="flex items-start gap-3 mb-2.5">
                     {/* Logo Tile */}
                     <div
-                      className="w-11 h-11 rounded-xl border border-[#3A0F34]/15 shrink-0 flex items-center justify-center overflow-hidden shadow-xs bg-white"
+                      className="w-11 h-11 rounded-xl border border-[#3A0F34]/15 shrink-0 flex items-center justify-center overflow-hidden shadow-xs"
                       style={{ background: variant.bg }}
                     >
                       <GridCardLogo listing={listing} variant={variant} initials={initials} />

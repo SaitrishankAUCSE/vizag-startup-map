@@ -225,12 +225,11 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                 <iframe
                   title={`${listing.name} Google Maps preview`}
                   src={googleMapsEmbedUrl}
-                  loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   className="w-full h-full border-0 pointer-events-none scale-[1.35]"
                 />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A0F34]/90 via-[#3A0F34]/20 to-black/25" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A0F34]/75 via-transparent to-black/15" />
               <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                 <button
                   type="button"
