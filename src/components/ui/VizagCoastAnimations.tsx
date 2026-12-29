@@ -186,7 +186,7 @@ export const VizagFooterHorizon: React.FC = () => {
 export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <div
-      className={`relative w-full h-9 sm:h-11 overflow-hidden pointer-events-none select-none opacity-55 ${className}`}
+      className={`relative w-full h-10 sm:h-12 overflow-hidden pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -196,8 +196,8 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
       >
         <defs>
           <linearGradient id="vizagHeroHillFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3A0F34" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#3A0F34" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#3A0F34" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#3A0F34" stopOpacity="0.03" />
           </linearGradient>
         </defs>
         <path
@@ -208,8 +208,8 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
           d="M0,44 C150,20 280,14 420,30 C560,46 680,10 830,24 C970,38 1090,18 1200,32"
           fill="none"
           stroke="#3A0F34"
-          strokeOpacity="0.38"
-          strokeWidth="1.6"
+          strokeOpacity="0.58"
+          strokeWidth="1.8"
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
@@ -219,9 +219,9 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
 
       {/* Smooth drifting coastal wave ribbon */}
       <motion.div
-        className="absolute inset-x-0 bottom-0 flex w-[200%] h-5"
+        className="absolute inset-x-0 bottom-0 flex w-[200%] h-6"
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
       >
         {[0, 1].map((idx) => (
           <svg
@@ -231,19 +231,19 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
             className="w-1/2 h-full shrink-0"
           >
             <path
-              d="M0,13 C150,5 300,21 450,13 C600,5 750,21 900,13 C1050,5 1125,19 1200,13"
+              d="M0,13 C150,4 300,22 450,13 C600,4 750,22 900,13 C1050,4 1125,20 1200,13"
               fill="none"
-              stroke="#0EA5E9"
-              strokeWidth="2"
-              strokeOpacity="0.65"
+              stroke="#0284C7"
+              strokeWidth="2.4"
+              strokeOpacity="0.92"
               strokeLinecap="round"
             />
             <path
-              d="M0,17 C180,11 320,22 500,16 C680,10 840,22 1020,16 C1110,13 1160,18 1200,16"
+              d="M0,18 C180,12 320,23 500,17 C680,11 840,23 1020,17 C1110,14 1160,19 1200,17"
               fill="none"
               stroke="#EAAA00"
-              strokeWidth="1.2"
-              strokeOpacity="0.5"
+              strokeWidth="1.7"
+              strokeOpacity="0.9"
               strokeLinecap="round"
             />
           </svg>

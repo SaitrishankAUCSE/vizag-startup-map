@@ -58,12 +58,12 @@ export const MAP_CONFIG = {
     process.env.NEXT_PUBLIC_MAP_TILE_URL ||
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-  // Visakhapatnam Citywide Overview [lng, lat] — frames South Vizag/Gajuwaka to Rushikonda with clean edge margins
-  center: [83.3020, 17.7280] as [number, number],
+  // Visakhapatnam Citywide Overview [lng, lat] — frames AMTZ (south-west) to Rushikonda/IIMV (north-east) with clean margins
+  center: [83.2850, 17.7180] as [number, number],
 
-  // Default zoom showing whole Visakhapatnam city clearly without clipping Rushikonda on tablet/mobile
-  defaultZoom: 10.9,
-  minZoom: 10.5,
+  // Default zoom showing whole Visakhapatnam city clearly without clipping AMTZ or Rushikonda
+  defaultZoom: 10.65,
+  minZoom: 10.2,
   maxZoom: 19,
 
   // Zoom threshold below which we collapse pins into cluster tiles
