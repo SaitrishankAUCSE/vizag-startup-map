@@ -39,7 +39,14 @@ export async function generateMetadata({
     description:
       'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
     icons: {
-      icon: '/favicon.svg',
+      icon: [
+        { url: '/icon-pin.svg?v=2', type: 'image/svg+xml' },
+        { url: '/favicon.ico?v=2', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
+        { url: '/icon-192.png?v=2', type: 'image/png', sizes: '192x192' },
+        { url: '/icon-512.png?v=2', type: 'image/png', sizes: '512x512' },
+      ],
+      shortcut: '/favicon.ico?v=2',
+      apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
     },
     authors: [{ name: 'Vizag Startup Map' }],
     robots: { index: true, follow: true },
@@ -131,7 +138,7 @@ export default async function LocaleLayout({
                   '@id': 'https://vizag-startup-map.vercel.app/#organization',
                   name: 'Vizag Startup Map',
                   url: 'https://vizag-startup-map.vercel.app',
-                  logo: 'https://vizag-startup-map.vercel.app/favicon.svg',
+                  logo: 'https://vizag-startup-map.vercel.app/icon-512.png',
                   description:
                     'A living map and directory of startups, investors, incubators, campuses, and coworking spaces in Visakhapatnam (Vizag), India.',
                   areaServed: { '@type': 'City', name: 'Visakhapatnam' },

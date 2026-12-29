@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
     },
   },
 
+  async rewrites() {
+    return {
+      // Serve the Vizag pin logo at /favicon.ico instead of the default
+      // Next.js "N" icon file in src/app.
+      beforeFiles: [{ source: '/favicon.ico', destination: '/icon-pin.ico' }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async headers() {
     return [
       {
