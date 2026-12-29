@@ -165,10 +165,10 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
         </Link>
       </div>
 
-      {/* ── Search & Filter Controls ── */}
-      <div className="bg-[#DDE3E8] border border-[#3A0F34]/20 rounded-2xl p-5 shadow-sm space-y-4">
-        {/* Search input + Hiring switch */}
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      {/* ── Search & Filter Controls (sticky search on mobile) ── */}
+      <div className="bg-[#DDE3E8]/95 backdrop-blur-md border border-[#3A0F34]/20 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        {/* Search input + actions */}
+        <div className="sticky top-2 z-30 md:static bg-[#DDE3E8]/95 md:bg-transparent py-1 md:py-0 -mx-1 px-1 md:mx-0 md:px-0 rounded-xl flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3A0F34]/50 pointer-events-none" />
             <input
@@ -176,7 +176,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search startups, founders, sectors, or areas..."
-              className="w-full bg-[#DDE3E8] border border-[#3A0F34]/25 rounded-full pl-10 pr-4 py-2.5 text-xs font-medium text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#3A0F34] transition-colors"
+              className="w-full bg-white/80 md:bg-[#DDE3E8] border border-[#3A0F34]/25 rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-medium text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#3A0F34] transition-colors"
             />
           </div>
 

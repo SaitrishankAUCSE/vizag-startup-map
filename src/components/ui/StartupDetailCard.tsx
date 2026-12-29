@@ -644,8 +644,8 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           )}
 
-          {/* Action Buttons: VISIT WEBSITE & GET DIRECTIONS */}
-          <div className="flex gap-2 flex-wrap pt-1">
+          {/* Action Buttons: VISIT WEBSITE & GET DIRECTIONS (desktop inline; mobile uses sticky bar below) */}
+          <div className="hidden md:flex gap-2 flex-wrap pt-1">
             {listing.lat && listing.lng && (
               <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
@@ -779,6 +779,41 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           </div>
         </div>
+
+        {/* Sticky Mobile Bottom CTA Bar: Thumb-friendly Directions + Website */}
+        {(listing.website || (listing.lat && listing.lng)) && (
+          <div className="md:hidden shrink-0 border-t border-[#3A0F34]/12 bg-[#DDE3E8]/95 backdrop-blur-md px-4 py-2.5 flex items-center gap-2">
+            {listing.lat && listing.lng && (
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#3A0F34]/25 bg-white/80 text-[#3A0F34] px-3.5 py-2 text-xs font-bold active:scale-95"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Directions</span>
+              </a>
+            )}
+            {listing.website && (
+              <a
+                href={listing.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  fetch('/api/analytics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ listingId: listing.id, event: 'website_click' }),
+                  }).catch(() => {});
+                }}
+                className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 bg-[#3A0F34] text-[#DDE3E8] rounded-xl px-4 py-2 text-xs font-bold active:scale-95"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#EAAA00]" />
+                <span>Visit Website</span>
+              </a>
+            )}
+          </div>
+        )}
       </motion.div>
 
       {reportModalKind && (

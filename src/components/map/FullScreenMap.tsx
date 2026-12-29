@@ -260,47 +260,39 @@ function buildClusterEl(count: number): HTMLDivElement {
   return wrapper;
 }
 
-// Build subtle landmark doodle
+// Build subtle, borderless landmark watermark (clearly visible without competing with startup pins)
 function buildLandmarkEl(name: string, icon: string): HTMLDivElement {
   const el = document.createElement('div');
   el.style.cssText = `
     display: flex;
-    flex-direction: column;
     align-items: center;
+    gap: 3px;
     pointer-events: none;
-    opacity: 0.75;
+    opacity: 0.72;
   `;
 
   const iconMap: Record<string, string> = {
-    mountain: '⛰️',
-    lighthouse: '🏮',
+    mountain: '⛰',
+    lighthouse: '⛯',
     anchor: '⚓',
-    temple: '🛕',
-    factory: '🏭',
-    wave: '🌊',
+    temple: '⛩',
+    factory: '⚙',
+    wave: '〰',
   };
 
   el.innerHTML = `
-    <div style="font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));">
-      ${iconMap[icon] || '📍'}
-    </div>
-    <div style="
+    <span style="font-size: 9px; line-height: 1; color: rgba(58,15,52,0.65);">${iconMap[icon] || '•'}</span>
+    <span style="
       font-family: var(--font-dmsans), 'DM Sans', -apple-system, sans-serif;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
-      color: #18181B;
-      background: rgba(255,255,255,0.9);
-      border: 1px solid rgba(0,0,0,0.15);
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-top: 2px;
+      color: rgba(58, 15, 52, 0.72);
+      text-shadow: 0 1px 2px rgba(255,255,255,0.95), 0 0 4px rgba(255,255,255,0.95);
       white-space: nowrap;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      letter-spacing: 0.04em;
     ">
       ${name}
-    </div>
+    </span>
   `;
   return el;
 }

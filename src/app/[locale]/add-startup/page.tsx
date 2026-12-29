@@ -319,8 +319,9 @@ export default function AddStartupPage() {
             </p>
           </div>
 
+          <div className="flex flex-col gap-6">
           {!submittedResult && (
-            <div className="bg-white/75 border border-[#3A0F34]/15 rounded-2xl p-5 space-y-3">
+            <div className="order-2 sm:order-1 bg-white/75 border border-[#3A0F34]/15 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-black uppercase tracking-wider text-[#3A0F34]">
                   {COPY.forFounders.howItWorksTitle}
@@ -475,28 +476,36 @@ export default function AddStartupPage() {
               </div>
             </div>
           ) : (
-            <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="order-1 sm:order-2 bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-5 sm:p-8 shadow-sm space-y-6">
               {/* Progress Bar */}
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { n: 1, label: '1. Verify OTP' },
-                  { n: 2, label: '2. Company' },
-                  { n: 3, label: '3. Proof' },
-                  { n: 4, label: '4. Review' },
-                ].map((s) => (
-                  <div
-                    key={s.n}
-                    className={`rounded-xl px-2.5 py-2 text-center text-[11px] font-bold border ${
-                      step === s.n
-                        ? 'bg-[#3A0F34] text-[#EAAA00] border-[#3A0F34]'
-                        : step > s.n
-                        ? 'bg-[#EAAA00] text-[#3A0F34] border-[#3A0F34]/20'
-                        : 'bg-[#DDE3E8]/60 text-[#3A0F34]/60 border-[#3A0F34]/10'
-                    }`}
-                  >
-                    {s.label}
-                  </div>
-                ))}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[#3A0F34]/75">
+                  <span>Step {step} of 4</span>
+                  <span className="text-[11px] font-semibold">
+                    {step === 1 ? 'Verify OTP' : step === 2 ? 'Company Details' : step === 3 ? 'Verification Proof' : 'Review & Submit'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {[
+                    { n: 1, label: '1. Verify OTP' },
+                    { n: 2, label: '2. Company' },
+                    { n: 3, label: '3. Proof' },
+                    { n: 4, label: '4. Review' },
+                  ].map((s) => (
+                    <div
+                      key={s.n}
+                      className={`rounded-xl px-1.5 sm:px-2.5 py-2 text-center text-[10px] sm:text-[11px] font-bold border ${
+                        step === s.n
+                          ? 'bg-[#3A0F34] text-[#EAAA00] border-[#3A0F34]'
+                          : step > s.n
+                          ? 'bg-[#EAAA00] text-[#3A0F34] border-[#3A0F34]/20'
+                          : 'bg-[#DDE3E8]/60 text-[#3A0F34]/60 border-[#3A0F34]/10'
+                      }`}
+                    >
+                      {s.label}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {error && (
@@ -1032,6 +1041,7 @@ export default function AddStartupPage() {
               </form>
             </div>
           )}
+          </div>
         </div>
       </main>
 

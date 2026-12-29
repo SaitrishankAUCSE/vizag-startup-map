@@ -344,17 +344,16 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         />
       )}
 
-      {/* ── Top-Right Dedicated Action: Submit Startup ── */}
-      <div className="absolute top-[66px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto scale-90 sm:scale-100 origin-top-right">
-        <CartoonButton
-          label="Submit Startup"
+      {/* ── Top-Right Dedicated Action: Submit Startup (unified glass/pill style) ── */}
+      <div className="absolute top-[66px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
+        <Link
           href="/submit"
-          variant="aubergine"
-          size="sm"
-          icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
-          iconPosition="left"
           aria-label="Submit your startup to Vizag Startup Map"
-        />
+          className="inline-flex items-center gap-1.5 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/45 rounded-xl px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-display font-bold shadow-[0_4px_16px_rgba(58,15,52,0.18)] transition-all duration-200 active:scale-95"
+        >
+          <Plus className="w-3.5 h-3.5 text-[#EAAA00] stroke-[2.5]" />
+          <span>Submit Startup</span>
+        </Link>
       </div>
 
       {/* ── Non-intrusive empty filter toast ── */}
