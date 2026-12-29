@@ -42,12 +42,13 @@ export const MapTreeMenu: React.FC<MapTreeMenuProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  // 5 radial AssistiveTouch-style circle buttons fanning out in a 90° arc (from straight up to straight right)
+  // 5 AssistiveTouch-style circle buttons fanning upward in a gentle arc with dedicated non-overlapping label lanes
   const items: Array<{
     key: string;
     label: string;
     icon: React.ReactNode;
-    angleDeg: number;
+    x: number;
+    y: number;
     href?: string;
     onClick?: () => void;
   }> = [
@@ -55,28 +56,32 @@ export const MapTreeMenu: React.FC<MapTreeMenuProps> = ({
       key: 'about',
       label: 'About',
       icon: <Info className="w-4 h-4" />,
-      angleDeg: -86,
+      x: 4,
+      y: -272,
       href: '/about',
     },
     {
       key: 'founders',
       label: 'Founders',
       icon: <Building2 className="w-4 h-4" />,
-      angleDeg: -65,
+      x: 24,
+      y: -218,
       href: '/for-founders',
     },
     {
       key: 'suggest',
       label: 'Suggest',
       icon: <PlusCircle className="w-4 h-4" />,
-      angleDeg: -44,
+      x: 40,
+      y: -164,
       href: '/add-startup?suggest=1',
     },
     {
       key: 'feedback',
       label: 'Feedback',
       icon: <MessageSquare className="w-4 h-4" />,
-      angleDeg: -23,
+      x: 48,
+      y: -110,
       onClick: () => {
         setOpen(false);
         onOpenFeedback();
@@ -86,15 +91,14 @@ export const MapTreeMenu: React.FC<MapTreeMenuProps> = ({
       key: 'developer',
       label: 'By Trishank',
       icon: <Code2 className="w-4 h-4" />,
-      angleDeg: -2,
+      x: 52,
+      y: -56,
       onClick: () => {
         setOpen(false);
         onOpenDeveloper();
       },
     },
   ];
-
-  const radius = 132;
 
   return (
     <div className="relative inline-flex items-center justify-center">
@@ -110,9 +114,7 @@ export const MapTreeMenu: React.FC<MapTreeMenuProps> = ({
       <AnimatePresence>
         {open &&
           items.map((item, idx) => {
-            const rad = (item.angleDeg * Math.PI) / 180;
-            const x = Math.round(Math.cos(rad) * radius);
-            const y = Math.round(Math.sin(rad) * radius);
+            const { x, y } = item;
 
             const circleClass =
               'group relative w-11 h-11 rounded-full bg-white/95 hover:bg-[#3A0F34] text-[#3A0F34] hover:text-[#EAAA00] border-2 border-[#3A0F34]/20 hover:border-[#EAAA00] shadow-[0_6px_20px_rgba(58,15,52,0.22)] flex items-center justify-center transition-colors duration-200 cursor-pointer';
