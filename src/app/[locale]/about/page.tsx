@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
@@ -12,6 +13,7 @@ import { getEcosystemStats } from '@/lib/data';
 import { Building2, GraduationCap, Compass } from 'lucide-react';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/about'),
   title: 'About Vizag Startup Map | Visakhapatnam Tech Ecosystem',
   description: 'The story of Visakhapatnam\'s transformation into a coastal technology and MedTech hub.',
 };

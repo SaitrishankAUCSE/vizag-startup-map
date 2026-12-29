@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
@@ -8,6 +9,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/privacy'),
   title: 'Privacy Policy | Vizag Startup Map',
   description:
     'Privacy Policy and data protection practices for visitors, founders, and subscribers of Vizag Startup Map.',

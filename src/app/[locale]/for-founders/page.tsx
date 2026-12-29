@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { Link } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
@@ -8,6 +9,7 @@ import { COPY } from '@/content/copy';
 import { ArrowLeft, ArrowRight, ShieldCheck, HelpCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/for-founders'),
   title: 'For Founders | Vizag Startup Map',
   description: COPY.forFounders.subtitle,
 };

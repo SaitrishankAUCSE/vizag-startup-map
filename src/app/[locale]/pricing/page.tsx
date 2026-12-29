@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -7,6 +8,7 @@ import { Flower } from '@/components/ui/Flower';
 import { PricingClient } from './PricingClient';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/pricing'),
   title: 'Free Community Access | Vizag Startup Map',
   description:
     'Vizag Startup Map is completely free and open for founders, talent, and investors in Visakhapatnam. Zero paywalls, zero subscription fees.',

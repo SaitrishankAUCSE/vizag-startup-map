@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Link } from '@/i18n/routing';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
@@ -22,6 +23,7 @@ import {
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/data-and-trust'),
   title: 'Data & Trust Policy | Vizag Startup Map',
   description:
     'How Vizag Startup Map collects, verifies, and updates company profiles, job counts, and ecosystem metrics in Visakhapatnam.',

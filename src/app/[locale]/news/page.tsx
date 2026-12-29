@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -7,6 +8,7 @@ import { fetchWorldTechNews, fetchVizagStartupNews } from '@/lib/news/techNews';
 import { NewsDirectoryClient } from './NewsDirectoryClient';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/news'),
   title: 'Vizag Startups & Global Tech News | Vizag Startup Map',
   description:
     'Real-time news coverage: dedicated Visakhapatnam startup ecosystem milestones alongside live hourly world technology and software engineering reporting.',

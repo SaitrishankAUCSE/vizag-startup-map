@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -10,6 +11,7 @@ import { EventsClient } from './EventsClient';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/events'),
   title: 'Vizag Startup & Tech Events | Vizag Startup Map',
   description:
     'Upcoming demo days, hackathons, developer meetups, and startup workshops in Visakhapatnam.',

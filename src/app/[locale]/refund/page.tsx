@@ -1,9 +1,11 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/refund'),
   title: 'Refund & Free Access Policy | Vizag Startup Map',
   description:
     'Vizag Startup Map is 100% free for the community. Zero charges, zero fees, and no payments processed.',

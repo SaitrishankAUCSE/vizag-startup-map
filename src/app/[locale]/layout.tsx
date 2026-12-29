@@ -33,6 +33,7 @@ export async function generateMetadata({
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
 
   return {
+    metadataBase: new URL(appUrl),
     title: 'Vizag Startup Map | Visakhapatnam Startup & Tech Ecosystem',
     description:
       'An editorial living directory and map of startups, investors, incubators, campuses, and coworking spaces in Visakhapatnam (Vizag), India.',
@@ -40,13 +41,10 @@ export async function generateMetadata({
       icon: '/favicon.svg',
     },
     authors: [{ name: 'Vizag Startup Map' }],
-    alternates: {
-      canonical: locale === 'te' ? `${appUrl}/te` : appUrl,
-      languages: {
-        en: appUrl,
-        te: `${appUrl}/te`,
-      },
-    },
+    robots: { index: true, follow: true },
+    // NOTE: no canonical/hreflang here — layout metadata is inherited by
+    // every page, so a canonical here would point all pages at the home
+    // page. Each page sets its own via alternatesFor() in @/lib/seo.
     openGraph: {
       title: 'Vizag Startup Map — An Ecosystem Mapped',
       description:
@@ -113,6 +111,46 @@ export default async function LocaleLayout({
             : undefined
         }
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': 'https://vizag-startup-map.vercel.app/#organization',
+                  name: 'Vizag Startup Map',
+                  url: 'https://vizag-startup-map.vercel.app',
+                  logo: 'https://vizag-startup-map.vercel.app/favicon.svg',
+                  description:
+                    'A living map and directory of startups, investors, incubators, campuses, and coworking spaces in Visakhapatnam (Vizag), India.',
+                  areaServed: { '@type': 'City', name: 'Visakhapatnam' },
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': 'https://vizag-startup-map.vercel.app/#website',
+                  name: 'Vizag Startup Map',
+                  alternateName: 'Visakhapatnam Startup Map',
+                  url: 'https://vizag-startup-map.vercel.app',
+                  inLanguage: ['en-IN', 'te-IN'],
+                  publisher: {
+                    '@id': 'https://vizag-startup-map.vercel.app/#organization',
+                  },
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: {
+                      '@type': 'EntryPoint',
+                      urlTemplate:
+                        'https://vizag-startup-map.vercel.app/grid?q={search_term_string}',
+                    },
+                    'query-input': 'required name=search_term_string',
+                  },
+                },
+              ],
+            }),
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>

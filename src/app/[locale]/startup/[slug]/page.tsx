@@ -4,17 +4,18 @@ import type { Metadata } from 'next';
 import { getListingBySlug } from '@/lib/firebase/service';
 import { generateStartupJsonLd, generateBreadcrumbJsonLd } from '@/lib/utils/seo';
 import { fetchWebsiteIntel, type WebsiteIntel } from '@/lib/enrichment/websiteIntel';
+import { alternatesFor } from '@/lib/seo';
 import { StartupDetailClient } from './StartupDetailClient';
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: string }>;
 }
 
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   try {
-    const { slug } = await params;
+    const { slug, locale } = await params;
     const listing = await getListingBySlug(slug);
 
     if (!listing) {
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: `${listing.name} - ${listing.sector} in ${listing.area} | Vizag Startup Map`,
       description: listing.description || listing.one_liner || undefined,
+      alternates: alternatesFor(`/startup/${slug}`, locale),
       openGraph: {
         title: `${listing.name} | Vizag Startup Map`,
         description: listing.description || listing.one_liner || undefined,

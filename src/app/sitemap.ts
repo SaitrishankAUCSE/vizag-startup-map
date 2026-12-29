@@ -9,53 +9,92 @@ function normalizeSlug(str: string): string {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
   const listings = await getListings();
+  // Honest lastmod: newest listing update, not "now" on every crawl.
+  const latestListing = listings.reduce<Date>((acc, l) => {
+    const d = new Date(l.updated_at || l.created_at);
+    return d > acc ? d : acc;
+  }, new Date(0));
+  const dataDate = latestListing.getTime() > 0 ? latestListing : new Date();
+  const withAlternates = (path: string) => ({
+    alternates: {
+      languages: {
+        en: `${baseUrl}${path}`,
+        te: `${baseUrl}/te${path}`,
+        'x-default': `${baseUrl}${path}`,
+      },
+    },
+  });
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/grid`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/add-startup`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/for-founders`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/data-and-trust`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
+      url: `${baseUrl}/jobs`,
+      lastModified: dataDate,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/events`,
+      lastModified: dataDate,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/news`,
+      lastModified: dataDate,
+      changeFrequency: 'daily',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/pricing`,
+      lastModified: dataDate,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
       url: `${baseUrl}/terms`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
+      lastModified: dataDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
@@ -72,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Area pages
   const areaRoutes: MetadataRoute.Sitemap = AREAS.map((area) => ({
     url: `${baseUrl}/area/${normalizeSlug(area)}`,
-    lastModified: new Date(),
+    lastModified: dataDate,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
@@ -80,10 +119,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Sector pages
   const sectorRoutes: MetadataRoute.Sitemap = SECTORS.map((sector) => ({
     url: `${baseUrl}/sector/${normalizeSlug(sector)}`,
-    lastModified: new Date(),
+    lastModified: dataDate,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...startupRoutes, ...areaRoutes, ...sectorRoutes];
+  const all = [...staticRoutes, ...startupRoutes, ...areaRoutes, ...sectorRoutes];
+  return all.map((entry) => ({
+    ...entry,
+    ...withAlternates(entry.url.replace(baseUrl, '')),
+  }));
 }

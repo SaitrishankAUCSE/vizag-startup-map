@@ -3,16 +3,30 @@ import { Suspense } from 'react';
 import { getListings, getEcosystemStats } from '@/lib/data';
 import { getUpcomingEvents } from '@/lib/events/service';
 import { LandingMapView } from '@/components/map/LandingMapView';
+import { alternatesFor } from '@/lib/seo';
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
 
-export const metadata: Metadata = {
-  title: 'Vizag Startup Map | Visakhapatnam Startup Ecosystem',
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+  title: 'Vizag Startup Map – Startups in Visakhapatnam on One Map',
   description:
-    'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam on one interactive living map.',
-  alternates: {
-    canonical: BASE_URL,
-  },
+    'Vizag Startup Map: discover startups in Visakhapatnam (Vizag) — investors, incubators, campuses and coworking spaces on one interactive map. Free directory.',
+  keywords: [
+    'Vizag Startup Map',
+    'startups in Visakhapatnam',
+    'Visakhapatnam startups',
+    'Vizag startups',
+    'startup ecosystem Visakhapatnam',
+    'incubators in Vizag',
+    'coworking spaces Vizag',
+  ],
+  alternates: alternatesFor('', locale),
   openGraph: {
     title: 'Vizag Startup Map — An Ecosystem Mapped',
     description:
@@ -28,7 +42,8 @@ export const metadata: Metadata = {
     description:
       'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam.',
   },
-};
+  };
+}
 
 // Revalidate every 5 minutes (300 seconds) for real-time live counts
 export const revalidate = 300;

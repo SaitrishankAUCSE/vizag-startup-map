@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import { getJobs, getListings } from '@/lib/data';
 import { Header } from '@/components/layout/Header';
@@ -8,6 +9,7 @@ import { BlurHeadline } from '@/components/ui/BlurHeadline';
 import { JobsDirectoryClient } from './JobsDirectoryClient';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/jobs'),
   title: 'Startup Jobs in Visakhapatnam | Tech Careers & Open Roles',
   description:
     'Discover open engineering, product, marketing, and design roles at high-growth startups and tech labs across Visakhapatnam.',

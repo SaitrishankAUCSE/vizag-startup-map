@@ -1,4 +1,5 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -13,7 +14,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: string }>;
 }
 
 function normalizeSlug(str: string): string {
@@ -30,7 +31,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const sectorKey = normalizeSlug(slug);
   const sectorInfo = SECTOR_DESCRIPTIONS[sectorKey];
 
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${sectorInfo.title} Startups in Vizag | Vizag Startup Map`,
     description: sectorInfo.paragraph,
+    alternates: alternatesFor(`/sector/${slug}`, locale),
   };
 }
 

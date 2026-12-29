@@ -1,9 +1,11 @@
 import React from 'react';
+import { alternatesFor } from '@/lib/seo';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, FileText } from 'lucide-react';
 
 export const metadata: Metadata = {
+  alternates: alternatesFor('/terms'),
   title: 'Terms of Service | Vizag Startup Map',
   description:
     'Terms and Conditions for accessing and using the Vizag Startup Map directory and API.',

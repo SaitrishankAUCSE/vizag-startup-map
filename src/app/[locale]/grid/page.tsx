@@ -7,12 +7,29 @@ import { Strips } from '@/components/ui/Strips';
 import { BlurHeadline } from '@/components/ui/BlurHeadline';
 import { VizagHeroHorizon } from '@/components/ui/VizagCoastAnimations';
 import { GridDirectoryClient } from './GridDirectoryClient';
+import { alternatesFor } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Startup Directory & Grid | Vizag Startup Map',
-  description:
-    'Complete catalog of startups, tech companies, venture funds, incubators, and coworking spaces across Visakhapatnam.',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: 'Startups in Visakhapatnam – Full Directory | Vizag Startup Map',
+    description:
+      'Browse all startups in Visakhapatnam (Vizag): tech companies, investors, incubators, campuses and coworking spaces. Search by area, sector and stage.',
+    alternates: alternatesFor('/grid', locale),
+    openGraph: {
+      title: 'Startups in Visakhapatnam – Full Directory | Vizag Startup Map',
+      description:
+        'Browse all startups in Visakhapatnam (Vizag): tech companies, investors, incubators, campuses and coworking spaces.',
+      url: 'https://vizag-startup-map.vercel.app/grid',
+      siteName: 'Vizag Startup Map',
+      type: 'website',
+    },
+  };
+}
 
 export const revalidate = 300;
 
