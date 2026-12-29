@@ -78,7 +78,7 @@ export const Button: React.FC<ButtonProps> = ({
             <span className="inline-flex items-center gap-2">{children}</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </span>
-          <span className="pointer-events-none absolute left-[12%] top-[42%] h-2 w-2 scale-[1] rounded-full bg-[#3A0F34] transition-all duration-300 group-hover:left-0 group-hover:top-0 group-hover:h-full group-hover:w-full group-hover:scale-[1.8]" />
+          <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-4 scale-0 opacity-0 rounded-full bg-[#3A0F34] transition-all duration-300 group-hover:h-full group-hover:w-full group-hover:scale-[1.8] group-hover:opacity-100" />
         </>
       ) : (
         children

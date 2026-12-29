@@ -12,6 +12,7 @@ import { FilterPanel } from '@/components/ui/FilterPanel';
 import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
 import { FloatingCreatorCard } from '@/components/ui/FloatingCreatorCard';
 import { MapTreeMenu } from '@/components/ui/MapTreeMenu';
+import { VizagErrorCreature } from '@/components/ui/VizagErrorCreature';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { CommunitySurveyWidget } from '@/components/ui/CommunitySurveyWidget';
 import { MapPuzzleIntro } from '@/components/ui/MapPuzzleIntro';
@@ -137,6 +138,20 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSurveyModal, setShowSurveyModal] = useState(false);
   const [showCreatorModal, setShowCreatorModal] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    setIsOffline(!navigator.onLine);
+    const goOffline = () => setIsOffline(true);
+    const goOnline = () => setIsOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
   const [copied, setCopied] = useState(false);
   const [coastalTourActive, setCoastalTourActive] = useState(false);
   const [coastalStopIndex, setCoastalStopIndex] = useState(0);
@@ -356,6 +371,13 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           <span>Submit Startup</span>
         </Link>
       </div>
+
+      {/* ── Cute Beach+Hills Offline Toast if connection drops ── */}
+      {isOffline && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[1500] w-[calc(100%-24px)] max-w-sm bg-white/95 backdrop-blur-xl border border-[#3A0F34]/20 rounded-2xl p-4 shadow-2xl">
+          <VizagErrorCreature mood="network" compact />
+        </div>
+      )}
 
       {/* ── Non-intrusive empty filter toast ── */}
       {filteredListings.length === 0 && (
