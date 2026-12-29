@@ -136,6 +136,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
   const [showJobsPanel, setShowJobsPanel] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSurveyModal, setShowSurveyModal] = useState(false);
+  const [showCreatorModal, setShowCreatorModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [coastalTourActive, setCoastalTourActive] = useState(false);
   const [coastalStopIndex, setCoastalStopIndex] = useState(0);
@@ -493,8 +494,8 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </div>
       )}
 
-      {/* ── Bottom left: Single Explore Tree Menu + compact Developed By badge ── */}
-      <div className="absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1100] flex flex-col items-start gap-1.5 max-w-[calc(100vw-72px)] sm:max-w-[460px]">
+      {/* ── Bottom left: iPhone-style AssistiveTouch Circle Menu (includes Developer credit) ── */}
+      <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-5 z-[1100]">
         <MapTreeMenu
           totalCount={initialListings.length}
           companiesCount={initialListings.filter((l) => l.type === 'startup').length}
@@ -503,20 +504,19 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           showCoastalTour={FEATURES.coastalTour && !coastalTourActive}
           onStartCoastalTour={handleStartCoastalTour}
           onOpenFeedback={() => setShowSurveyModal(true)}
+          onOpenDeveloper={() => setShowCreatorModal(true)}
           onOpen={handleDeselectListing}
         />
-
-        {/* Creator badge pinned at bottom-left corner */}
-        <div className="max-w-full">
-          {FEATURES.creatorCard && initialListings.length > 0 && (
-            <FloatingCreatorCard
-              totalListings={initialListings.length}
-              hiringCount={hiringCount}
-              onOpen={handleDeselectListing}
-            />
-          )}
-        </div>
       </div>
+
+      {/* Developer Dossier Modal (triggered from AssistiveTouch circle menu) */}
+      {FEATURES.creatorCard && initialListings.length > 0 && (
+        <FloatingCreatorCard
+          hideTrigger
+          isOpen={showCreatorModal}
+          onClose={() => setShowCreatorModal(false)}
+        />
+      )}
 
       {/* ── Bottom right: Data freshness (desktop) + compact Share button ── */}
       <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex items-center gap-2">

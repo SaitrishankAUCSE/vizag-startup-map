@@ -19,6 +19,9 @@ interface FloatingCreatorCardProps {
   hiringCount?: number;
   onDismiss?: () => void;
   onOpen?: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+  hideTrigger?: boolean;
 }
 
 function LinkedinIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -51,9 +54,17 @@ function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
   onOpen,
+  isOpen,
+  onClose,
+  hideTrigger = false,
 }) => {
-  const [showFullDossier, setShowFullDossier] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const showFullDossier = isOpen !== undefined ? isOpen : internalOpen;
+  const closeDossier = () => {
+    if (onClose) onClose();
+    else setInternalOpen(false);
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -65,26 +76,27 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
 
   return (
     <>
-      {/* ── Permanent Prestigious Creator Badge (Compact & rich on mobile) ── */}
-      <button
-        type="button"
-        onClick={() => {
-          onOpen?.();
-          setShowFullDossier(true);
-        }}
-        className="group flex items-center gap-1.5 sm:gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/45 rounded-lg sm:rounded-xl px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[8.5px] sm:text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-[1.02] active:scale-95 cursor-pointer select-none max-w-full"
-        title="View Platform Architect Dossier & Direct Contact Channels"
-        aria-label="Developer Information: Venkata Sai Trishank Kamma"
-      >
-        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#EAAA00] shadow-[0_0_8px_rgba(234,170,0,0.8)] animate-pulse shrink-0" />
-        <span className="truncate">
-          Developed by{' '}
-          <strong className="text-[#EAAA00] font-black group-hover:underline">
-            Venkata Sai Trishank Kamma
-          </strong>
-        </span>
-        <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#EAAA00]/80 group-hover:text-[#EAAA00] shrink-0" />
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={() => {
+            onOpen?.();
+            setInternalOpen(true);
+          }}
+          className="group flex items-center gap-1.5 sm:gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/45 rounded-lg sm:rounded-xl px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[8.5px] sm:text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-[1.02] active:scale-95 cursor-pointer select-none max-w-full"
+          title="View Platform Architect Dossier & Direct Contact Channels"
+          aria-label="Developer Information: Venkata Sai Trishank Kamma"
+        >
+          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#EAAA00] shadow-[0_0_8px_rgba(234,170,0,0.8)] animate-pulse shrink-0" />
+          <span className="truncate">
+            Developed by{' '}
+            <strong className="text-[#EAAA00] font-black group-hover:underline">
+              Venkata Sai Trishank Kamma
+            </strong>
+          </span>
+          <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#EAAA00]/80 group-hover:text-[#EAAA00] shrink-0" />
+        </button>
+      )}
 
       {/* ── Comprehensive Developer & Multi-Channel Contact Dossier Modal ── */}
       {showFullDossier && (
@@ -92,7 +104,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
           {/* Backdrop with frosted blur */}
           <div
             className="fixed inset-0 bg-[#3A0F34]/70 backdrop-blur-md transition-opacity"
-            onClick={() => setShowFullDossier(false)}
+            onClick={closeDossier}
             aria-hidden="true"
           />
 
@@ -125,7 +137,7 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setShowFullDossier(false)}
+                  onClick={closeDossier}
                   className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   aria-label="Close modal"
                 >
