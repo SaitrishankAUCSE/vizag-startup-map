@@ -569,7 +569,7 @@ export default function AddStartupPage() {
                           type="button"
                           onClick={handleSendOtp}
                           disabled={sendingOtp || emailVerified || !form.contact_email.includes('@')}
-                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EAAA00] text-[#3A0F34] text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:bg-[#3A0F34]/12 disabled:text-[#3A0F34]/45 disabled:cursor-not-allowed"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           <span>{sendingOtp ? 'Sending...' : emailVerified ? 'Verified' : otpSent ? 'Resend OTP' : 'Send OTP'}</span>
@@ -595,7 +595,7 @@ export default function AddStartupPage() {
                               type="button"
                               onClick={handleVerifyOtp}
                               disabled={verifyingOtp || otpCode.length !== 6}
-                              className="min-h-[40px] px-5 py-2 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                              className="min-h-[40px] px-5 py-2 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors disabled:bg-[#3A0F34]/12 disabled:text-[#3A0F34]/45 disabled:cursor-not-allowed"
                             >
                               {verifyingOtp ? 'Verifying...' : 'Verify Code'}
                             </button>
@@ -621,7 +621,7 @@ export default function AddStartupPage() {
                         type="button"
                         onClick={handleNextFromStep1}
                         disabled={!form.founder_name.trim() || !emailVerified}
-                        className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-colors disabled:bg-[#3A0F34]/12 disabled:text-[#3A0F34]/45 disabled:hover:bg-[#3A0F34]/12 disabled:cursor-not-allowed"
                       >
                         <span>Continue</span>
                         <ArrowRight className="w-4 h-4" />

@@ -88,6 +88,8 @@ export default async function LocaleLayout({
       className={`${bricolage.variable} ${dmSans.variable} min-h-full antialiased`}
     >
       <head>
+        <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://tiles.openfreemap.org" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

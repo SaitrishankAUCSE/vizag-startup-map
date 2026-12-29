@@ -381,6 +381,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
   const userMarkerRef = useRef<Marker | null>(null);
   const fallbackAppliedRef = useRef(false);
   const [locating, setLocating] = useState(false);
+  const [mapTilesReady, setMapTilesReady] = useState(false);
 
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
@@ -476,11 +477,15 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
 
     // Place user's blue GPS dot if permission is granted, while preserving whole-city overview on first load
     map.once('load', () => {
+      setMapTilesReady(true);
       // Collapse MapLibre compact attribution by default so it doesn't cross over mobile bottom-left pills
       const attribEl = containerRef.current?.querySelector('.maplibregl-ctrl-attrib');
       if (attribEl) {
         attribEl.classList.remove('maplibregl-compact-show');
       }
+    });
+    map.once('styledata', () => {
+      setMapTilesReady(true);
     });
 
     const applyRasterFallback = () => {
@@ -692,6 +697,21 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
 
   return (
     <div className="absolute inset-0 w-full h-full bg-[#EAE6DF]">
+      {!mapTilesReady && (
+        <div
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#EAE6DF]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(58,15,52,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(58,15,52,0.04) 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        >
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-[#3A0F34] shadow-md border border-[#3A0F34]/15">
+            <span className="h-2 w-2 rounded-full bg-[#EAAA00] animate-pulse" />
+            <span>Loading Visakhapatnam map...</span>
+          </div>
+        </div>
+      )}
       <div
         ref={containerRef}
         className="w-full h-full"

@@ -416,8 +416,10 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                   </div>
 
                   {/* Description */}
-                  <p className="text-xs text-[#3A0F34]/80 leading-relaxed line-clamp-2 mb-4">
-                    {listing.description}
+                  <p className="text-xs text-[#3A0F34]/80 leading-relaxed line-clamp-2 mb-3">
+                    {listing.description ||
+                      listing.one_liner ||
+                      `${listing.sector || 'Technology'} organization based in ${listing.area || 'Visakhapatnam'}.`}
                   </p>
 
                   {/* Tags */}

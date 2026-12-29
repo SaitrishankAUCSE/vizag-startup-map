@@ -540,14 +540,12 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         />
       )}
 
-      {/* ── Bottom right: Data freshness (desktop) + compact Share button cleanly above map credit ── */}
+      {/* ── Bottom right: Live directory status (desktop) + compact Share button cleanly above map credit ── */}
       <div className="absolute bottom-11 right-3 sm:bottom-11 sm:right-4 z-[1100] flex items-center gap-2">
-        {minutesAgo && (
-          <div className="hidden md:flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
-            <span>Data updated {minutesAgo}</span>
-          </div>
-        )}
+        <div className="hidden md:flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-semibold shadow-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+          <span>Verified Vizag Directory</span>
+        </div>
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
