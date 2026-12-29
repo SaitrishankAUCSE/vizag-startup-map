@@ -40,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
       className={`w-full h-14 bg-[#DDE3E8]/95 backdrop-blur-md border-b border-[#3A0F34]/[0.14] px-4 lg:px-7 flex items-center justify-between select-none z-30 shrink-0 ${className}`}
     >
       {/* Left: Hamburger + Logo + Creator Attribution */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -137,9 +137,9 @@ export const Header: React.FC<HeaderProps> = ({
         {FEATURES.teluguToggle && <LanguageSwitcher />}
         <Link
           href="/add-startup"
-          className="min-h-[36px] flex items-center px-3 py-1 rounded-full border border-[#3A0F34] font-sans text-[10px] font-bold uppercase tracking-wider text-[#3A0F34]"
+          className="min-h-[36px] inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#3A0F34] text-[#EAAA00] font-sans text-[11px] font-bold tracking-wide shadow-xs"
         >
-          ADD
+          <span>+ Submit</span>
         </Link>
       </div>
 

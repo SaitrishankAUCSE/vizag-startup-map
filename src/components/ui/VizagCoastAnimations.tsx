@@ -186,7 +186,7 @@ export const VizagFooterHorizon: React.FC = () => {
 export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <div
-      className={`relative w-full h-8 sm:h-11 overflow-hidden pointer-events-none select-none opacity-35 ${className}`}
+      className={`relative w-full h-9 sm:h-11 overflow-hidden pointer-events-none select-none opacity-55 ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -194,41 +194,34 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
         preserveAspectRatio="none"
         className="absolute inset-0 w-full h-full"
       >
-        <PencilFilterDefs id="vizag-hero-pencil" />
-        {/* Main pencil ridge */}
+        <defs>
+          <linearGradient id="vizagHeroHillFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3A0F34" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#3A0F34" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,44 C150,20 280,14 420,30 C560,46 680,10 830,24 C970,38 1090,18 1200,32 L1200,60 L0,60 Z"
+          fill="url(#vizagHeroHillFill)"
+        />
         <motion.path
           d="M0,44 C150,20 280,14 420,30 C560,46 680,10 830,24 C970,38 1090,18 1200,32"
           fill="none"
           stroke="#3A0F34"
-          strokeOpacity="0.65"
+          strokeOpacity="0.38"
           strokeWidth="1.6"
           strokeLinecap="round"
-          filter="url(#vizag-hero-pencil)"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 1.6, ease: 'easeOut' }}
-        />
-        {/* Secondary sketch contour */}
-        <motion.path
-          d="M25,47 C185,28 310,36 460,34 C610,32 720,17 855,28 C990,39 1105,24 1190,36"
-          fill="none"
-          stroke="#3A0F34"
-          strokeOpacity="0.32"
-          strokeWidth="1"
-          strokeDasharray="5 4"
-          strokeLinecap="round"
-          filter="url(#vizag-hero-pencil)"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 1.9, delay: 0.2, ease: 'easeOut' }}
+          transition={{ duration: 1.4, ease: 'easeOut' }}
         />
       </svg>
 
-      {/* Gentle sketched wave ribbon */}
+      {/* Smooth drifting coastal wave ribbon */}
       <motion.div
         className="absolute inset-x-0 bottom-0 flex w-[200%] h-5"
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
       >
         {[0, 1].map((idx) => (
           <svg
@@ -238,12 +231,19 @@ export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className =
             className="w-1/2 h-full shrink-0"
           >
             <path
-              d="M0,12 C150,4 300,20 450,12 C600,4 750,20 900,12 C1050,4 1125,18 1200,12"
+              d="M0,13 C150,5 300,21 450,13 C600,5 750,21 900,13 C1050,5 1125,19 1200,13"
               fill="none"
               stroke="#0EA5E9"
-              strokeWidth="1.5"
-              strokeDasharray="14 4 6 4"
-              strokeOpacity="0.7"
+              strokeWidth="2"
+              strokeOpacity="0.65"
+              strokeLinecap="round"
+            />
+            <path
+              d="M0,17 C180,11 320,22 500,16 C680,10 840,22 1020,16 C1110,13 1160,18 1200,16"
+              fill="none"
+              stroke="#EAAA00"
+              strokeWidth="1.2"
+              strokeOpacity="0.5"
               strokeLinecap="round"
             />
           </svg>

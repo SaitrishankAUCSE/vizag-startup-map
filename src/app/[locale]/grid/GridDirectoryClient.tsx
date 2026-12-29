@@ -185,15 +185,15 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search startups, founders, sectors, or areas..."
-              className="w-full bg-white/80 md:bg-[#DDE3E8] border border-[#3A0F34]/25 rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-medium text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#3A0F34] transition-colors"
+              placeholder="Search startups, areas..."
+              className="w-full bg-white/85 md:bg-[#DDE3E8] border border-[#3A0F34]/25 rounded-full pl-10 pr-4 py-2.5 text-sm sm:text-xs font-medium text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#3A0F34] transition-colors"
             />
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0 flex-wrap">
             <Link
               href={mapQueryString}
-              className="flex items-center gap-1.5 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
+              className="min-h-[40px] flex items-center justify-center gap-1.5 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] hover:text-[#EAAA00] px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
               title="View matching companies on the interactive map"
             >
               <MapIcon className="w-3.5 h-3.5" />
@@ -203,7 +203,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
             <a
               href="/api/listings/export"
               download
-              className="flex items-center gap-1.5 bg-[#EAAA00] hover:bg-[#3A0F34] text-[#3A0F34] hover:text-[#EAAA00] px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
+              className="min-h-[40px] flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34]/45 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer"
               title="Download verified Vizag companies and startups in CSV"
             >
               <Download className="w-3.5 h-3.5" />
@@ -377,18 +377,14 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                   delay: isNewBatch ? Math.min(idx - batchStartIdx, 19) * 0.032 : 0,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className={`bg-[#DDE3E8] rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 border ${
-                  listing.is_featured
-                    ? 'border-[#EAAA00] ring-2 ring-[#EAAA00]/30 shadow-md'
-                    : 'border-[#3A0F34]/20 hover:border-[#3A0F34]/40 hover:shadow-md'
-                }`}
+                className="bg-white/75 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 border border-[#3A0F34]/15 hover:border-[#3A0F34]/35 shadow-xs hover:shadow-md"
               >
                 <div>
                   {/* Top row: Logo tile + Name + Type/Stage */}
-                  <div className="flex items-start gap-3.5 mb-3">
+                  <div className="flex items-start gap-3 mb-2.5">
                     {/* Logo Tile */}
                     <div
-                      className="w-12 h-12 rounded-xl border border-[#3A0F34]/20 shrink-0 flex items-center justify-center overflow-hidden shadow-xs bg-white"
+                      className="w-11 h-11 rounded-xl border border-[#3A0F34]/15 shrink-0 flex items-center justify-center overflow-hidden shadow-xs bg-white"
                       style={{ background: variant.bg }}
                     >
                       <GridCardLogo listing={listing} variant={variant} initials={initials} />
@@ -396,13 +392,13 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
 
                     {/* Title + Area */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start gap-1.5 flex-wrap">
+                      <div className="flex items-start justify-between gap-2">
                         <h2 className="font-display font-extrabold text-base sm:text-lg text-[#3A0F34] leading-snug line-clamp-2 break-words">
                           {listing.name}
                         </h2>
                         {listing.is_featured && (
-                          <span className="bg-[#EAAA00] text-[#3A0F34] text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1">
-                            <Sparkles className="w-2.5 h-2.5" /> Featured
+                          <span className="shrink-0 mt-0.5 bg-[#EAAA00]/25 text-[#3A0F34] border border-[#EAAA00]/60 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5 text-[#3A0F34]" /> Featured
                           </span>
                         )}
                       </div>
@@ -425,59 +421,43 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                   </p>
 
                   {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  <div className="flex flex-wrap gap-1.5 mb-3">
                     {listing.sector && (
-                      <span className="bg-[#3A0F34]/10 text-[#3A0F34] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-[#3A0F34]/8 text-[#3A0F34] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                         {listing.sector}
                       </span>
                     )}
-                    <span className="bg-[#3A0F34]/8 text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                    <span className="bg-[#3A0F34]/8 text-[#3A0F34] text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                       {getEntityTypeLabel(listing)}
                     </span>
                   </div>
                 </div>
 
-                {/* Footer Buttons */}
-                <div className="pt-3 border-t border-[#3A0F34]/15 space-y-2">
-                  <div className="flex items-center justify-between text-[10px] text-[#3A0F34]/65">
-                    <span>
-                      {listing.is_verified && (listing.verified_at || listing.last_verified_at)
-                        ? `Last verified: ${new Date(
-                            (listing.verified_at || listing.last_verified_at)!
-                          ).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}`
-                        : 'Ecosystem listing'}
+                {/* Footer Buttons — equal unified style */}
+                <div className="pt-3 border-t border-[#3A0F34]/12 grid grid-cols-2 gap-2">
+                  {listing.website ? (
+                    <a
+                      href={listing.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold text-[#3A0F34] bg-[#DDE3E8]/55 hover:bg-[#3A0F34] hover:text-white border border-[#3A0F34]/15 inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <span>Website</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span className="min-h-[40px] px-3 py-1.5 rounded-xl text-[11px] text-[#3A0F34]/45 font-semibold bg-[#DDE3E8]/30 border border-[#3A0F34]/10 inline-flex items-center justify-center">
+                      No website
                     </span>
-                    <Link
-                      href="/data-and-trust"
-                      className="underline font-semibold hover:text-[#3A0F34]"
-                    >
-                      How we verify
-                    </Link>
-                  </div>
+                  )}
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    {listing.website ? (
-                      <a
-                        href={listing.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] px-2.5 py-1.5 -ml-2.5 rounded-lg text-xs font-bold text-[#3A0F34]/75 hover:text-[#3A0F34] hover:bg-[#3A0F34]/6 inline-flex items-center gap-1.5 transition-colors"
-                      >
-                        Website <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    ) : (
-                      <span className="text-[11px] text-[#3A0F34]/40 font-semibold">
-                        Vizag Ecosystem
-                      </span>
-                    )}
-
-                    <Link
-                      href={`/startup/${listing.slug}`}
-                      className="min-h-[40px] px-3 py-1.5 -mr-2 rounded-lg inline-flex items-center gap-1.5 text-xs font-bold text-[#3A0F34] hover:text-[#3A0F34] bg-white/60 hover:bg-[#EAAA00]/30 border border-[#3A0F34]/12 transition-colors"
-                    >
-                      Profile <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
+                  <Link
+                    href={`/startup/${listing.slug}`}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#3A0F34] bg-white hover:bg-[#EAAA00]/30 border border-[#3A0F34]/20 transition-colors"
+                  >
+                    <span>Profile</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </motion.div>
             );

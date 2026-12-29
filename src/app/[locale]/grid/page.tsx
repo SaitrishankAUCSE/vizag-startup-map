@@ -23,25 +23,24 @@ export default async function GridPage() {
     <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34] flex flex-col font-sans relative selection:bg-[#3A0F34] selection:text-[#EAAA00]">
       <Header />
 
-      <main className="flex-1 relative py-6 sm:py-10 lg:py-14 px-4 md:px-8 max-w-7xl w-full mx-auto">
+      <main className="flex-1 relative py-4 sm:py-7 lg:py-10 px-4 md:px-8 max-w-7xl w-full mx-auto">
         {/* Background Vertical Strips */}
         <Strips animate={false} />
 
-        {/* Hero Section */}
-        <div className="relative z-10 max-w-3xl mb-5 sm:mb-10">
-          <div className="inline-block px-3 py-1 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.2em] text-[#3A0F34] mb-2 sm:mb-3">
-            VIZAG ECOSYSTEM DIRECTORY · GRID VIEW
+        {/* Compact Hero Section */}
+        <div className="relative z-10 max-w-3xl mb-4 sm:mb-6">
+          <div className="inline-block px-2.5 py-0.5 rounded-full border border-[#3A0F34]/20 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.18em] text-[#3A0F34] mb-1.5 sm:mb-2">
+            VIZAG ECOSYSTEM DIRECTORY
           </div>
 
-          <BlurHeadline
-            lines={['Every Startup,', 'Workspace & Lab,', 'Catalogued.']}
-            mixedCase={true}
-          />
+          <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-[-0.03em] leading-[1.08] text-[#3A0F34]">
+            Every Startup, Workspace &amp; Lab, Catalogued.
+          </h1>
 
-          <p className="mt-2.5 sm:mt-4 text-xs sm:text-base text-[#3A0F34]/80 leading-relaxed max-w-xl">
-            Browse, filter, and discover all {listings.length} verified startups, incubators, campuses, and coworking hubs powering Visakhapatnam&apos;s coastline.
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#3A0F34]/80 leading-relaxed max-w-xl">
+            Browse and filter all {listings.length} verified startups, incubators, and hubs across Visakhapatnam.
           </p>
-          <VizagHeroHorizon className="mt-3" />
+          <VizagHeroHorizon className="mt-2" />
         </div>
 
         {/* Interactive Directory Grid */}

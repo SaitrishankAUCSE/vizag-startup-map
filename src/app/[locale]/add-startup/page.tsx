@@ -271,26 +271,22 @@ export default function AddStartupPage() {
     <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34] flex flex-col font-sans relative selection:bg-[#3A0F34] selection:text-[#EAAA00]">
       <Header />
 
-      <main className="flex-1 relative py-10 lg:py-14 px-4 md:px-8 max-w-3xl mx-auto w-full">
+      <main className="flex-1 relative py-5 sm:py-8 lg:py-10 px-4 md:px-8 max-w-3xl mx-auto w-full">
         <Strips animate={false} />
 
-        <div className="relative z-10 space-y-6">
+        <div className="relative z-10 space-y-4 sm:space-y-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#3A0F34]/25 bg-[#DDE3E8]/90 text-[10px] font-bold uppercase tracking-[0.2em]">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>VISAKHAPATNAM VERIFIED DIRECTORY</span>
-            </div>
-            <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.03em]">
+            <h1 className="font-display font-extrabold text-2xl sm:text-4xl tracking-[-0.03em]">
               {isSuggestMode ? 'Suggest a startup' : 'Add your startup'}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => { setIsSuggestMode(false); setError(null); }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                className={`w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold text-center transition-colors cursor-pointer ${
                   !isSuggestMode
                     ? 'bg-[#3A0F34] text-[#EAAA00]'
-                    : 'bg-white/70 text-[#3A0F34] border border-[#3A0F34]/20'
+                    : 'bg-white/80 text-[#3A0F34] border border-[#3A0F34]/20'
                 }`}
               >
                 I&apos;m a Founder / Team Member
@@ -298,18 +294,17 @@ export default function AddStartupPage() {
               <button
                 type="button"
                 onClick={() => { setIsSuggestMode(true); setError(null); }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                className={`w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold text-center transition-colors cursor-pointer ${
                   isSuggestMode
                     ? 'bg-[#3A0F34] text-[#EAAA00]'
-                    : 'bg-white/70 text-[#3A0F34] border border-[#3A0F34]/20'
+                    : 'bg-white/80 text-[#3A0F34] border border-[#3A0F34]/20'
                 }`}
               >
                 Suggest Another Company (Public)
               </button>
             </div>
-            <p className="text-xs sm:text-sm text-[#3A0F34]/80">
-              Every submission is verified by an administrator and reviewed{' '}
-              <strong>within {REVIEW_SLA_DAYS} working days</strong> (Monday–Friday).{' '}
+            <p className="text-xs text-[#3A0F34]/75">
+              Reviewed within <strong>{REVIEW_SLA_DAYS} working days</strong> (Mon–Fri).{' '}
               <Link href="/data-and-trust" className="underline font-bold">
                 How we verify
               </Link>{' '}
@@ -477,7 +472,7 @@ export default function AddStartupPage() {
               </div>
             </div>
           ) : (
-            <div className="order-1 sm:order-2 bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-5 sm:p-8 shadow-sm space-y-6">
+            <div className="order-1 sm:order-2 bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
               {/* Progress Bar */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-[#3A0F34]/75">

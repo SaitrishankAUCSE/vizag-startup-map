@@ -62,8 +62,8 @@ function getDomainFromUrl(urlStr?: string | null): string | null {
 // Build a logo tile DOM element matching Hyderabad Startup Map (hyderabadstartupsmap.lol)
 function buildPinEl(listing: Listing, selected: boolean): HTMLDivElement {
   const featured = listing.is_featured;
-  const size = featured ? 54 : 44;
-  const radius = featured ? 14 : 12;
+  const size = featured ? 36 : 32;
+  const radius = featured ? 10 : 9;
 
   const variant = getPinVariant(listing.name);
   const initials = getInitials(listing.name);
@@ -433,7 +433,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
 
   const updateLandmarkVisibility = useCallback((map: MapLibreMap) => {
     const zoom = map.getZoom();
-    const visible = zoom >= 11 && zoom <= 14;
+    const visible = zoom >= 13.5 && zoom <= 16;
     landmarkMarkersRef.current.forEach((m) => {
       const el = m.getElement();
       if (el) {
@@ -481,27 +481,6 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
       if (attribEl) {
         attribEl.classList.remove('maplibregl-compact-show');
       }
-      if (typeof navigator === 'undefined' || !navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { longitude, latitude } = pos.coords;
-          if (!userMarkerRef.current) {
-            const el = document.createElement('div');
-            el.style.cssText = 'position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;';
-            el.innerHTML = `
-              <span style="position:absolute;inset:-6px;border-radius:9999px;background:rgba(59,130,246,0.28);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
-              <span style="width:14px;height:14px;border-radius:9999px;background:#2563EB;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(37,99,235,0.55);"></span>
-            `;
-            userMarkerRef.current = new Marker({ element: el, anchor: 'center' })
-              .setLngLat([longitude, latitude])
-              .addTo(map);
-          } else {
-            userMarkerRef.current.setLngLat([longitude, latitude]);
-          }
-        },
-        () => {},
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
-      );
     });
 
     const applyRasterFallback = () => {
