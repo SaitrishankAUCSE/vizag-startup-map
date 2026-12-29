@@ -165,7 +165,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
                 handleSelectSuggestion(suggestions.startups[0]);
               }
             }}
-            placeholder="Search startups, companies, or areas..."
+            placeholder="Search startups or areas..."
             className="w-full bg-transparent pl-7 pr-6 py-1 text-base sm:text-sm text-[#3A0F34] placeholder-[#3A0F34]/40 outline-none"
             aria-label="Search startups, companies, areas, or sectors"
           />

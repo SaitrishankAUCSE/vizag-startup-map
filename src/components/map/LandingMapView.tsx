@@ -344,7 +344,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       )}
 
       {/* ── Top-Right Dedicated Action: Submit Startup ── */}
-      <div className="absolute top-[70px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
+      <div className="absolute top-[66px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto scale-90 sm:scale-100 origin-top-right">
         <CartoonButton
           label="Submit Startup"
           href="/submit"
@@ -493,18 +493,11 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </div>
       )}
 
-      {/* ── Bottom left: honest stats & quick links ── */}
-      <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-4 z-[1100] space-y-1.5 sm:space-y-2 max-w-[calc(100vw-72px)] sm:max-w-[420px]">
-        {FEATURES.creatorCard && initialListings.length > 0 && (
-          <FloatingCreatorCard
-            totalListings={initialListings.length}
-            hiringCount={hiringCount}
-            onOpen={handleDeselectListing}
-          />
-        )}
-        {/* Link row: Sculpted Geometric Micro-Cards */}
-        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-          <div className="bg-white/90 border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[9.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
+      {/* ── Bottom left: Stats/links above compact Developed By badge in bottom-left corner ── */}
+      <div className="absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1100] flex flex-col items-start gap-1.5 sm:gap-2 max-w-[calc(100vw-72px)] sm:max-w-[460px]">
+        {/* Link row: Sculpted Geometric Micro-Cards (above creator badge on mobile, below on desktop) */}
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 sm:order-2">
+          <div className="bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[8.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xs">
             <span>
               {initialListings.length} total ·{' '}
               {initialListings.filter((l) => l.type === 'startup').length} companies ·{' '}
@@ -514,22 +507,33 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           </div>
           {[
             { href: '/about', label: 'About', hideMobile: false },
-            { href: '/for-founders', label: 'For founders', hideMobile: false },
+            { href: '/for-founders', label: 'Founders', hideMobile: false },
             { href: '/add-startup?suggest=1', label: 'Suggest a startup', hideMobile: true },
           ].map(({ href, label, hideMobile }) => (
             <Link
               key={href}
               href={href}
-              className={`${hideMobile ? 'hidden sm:inline-flex' : 'inline-flex'} bg-white/70 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[9.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95`}
+              className={`${hideMobile ? 'hidden sm:inline-flex' : 'inline-flex'} bg-white/90 hover:bg-[#3A0F34] border border-[#3A0F34]/18 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[8.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs active:scale-95`}
             >
               {label}
             </Link>
           ))}
         </div>
+
+        {/* Creator badge pinned at bottom-left corner on mobile */}
+        <div className="sm:order-1 max-w-full">
+          {FEATURES.creatorCard && initialListings.length > 0 && (
+            <FloatingCreatorCard
+              totalListings={initialListings.length}
+              hiringCount={hiringCount}
+              onOpen={handleDeselectListing}
+            />
+          )}
+        </div>
       </div>
 
-      {/* ── Bottom right: Data freshness + Coastal tour & Share button ── */}
-      <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2">
+      {/* ── Bottom right: Unified mobile action pill + desktop action row ── */}
+      <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-0 sm:gap-2 max-sm:bg-white/95 max-sm:backdrop-blur-md max-sm:border max-sm:border-[#3A0F34]/18 max-sm:rounded-xl max-sm:shadow-[0_6px_24px_rgba(58,15,52,0.14)] max-sm:overflow-hidden">
         {minutesAgo && (
           <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
@@ -540,7 +544,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
           <button
             type="button"
             onClick={handleStartCoastalTour}
-            className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer max-sm:border-b max-sm:border-[#3A0F34]/12"
             aria-label="Start coastal tour"
           >
             <span>🌊</span> <span className="hidden sm:inline">Coastal tour</span>
@@ -549,7 +553,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer max-sm:border-b max-sm:border-[#3A0F34]/12"
           aria-label="Share this map"
         >
           <Share2 className="w-3.5 h-3.5" />
@@ -558,7 +562,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <button
           type="button"
           onClick={() => setShowSurveyModal(true)}
-          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/85 hover:bg-[#3A0F34] border border-[#3A0F34]/20 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
+          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer"
           aria-label="Give feedback on the map"
         >
           <MessageSquare className="w-3.5 h-3.5 text-[#EAAA00]" />

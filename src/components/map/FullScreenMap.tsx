@@ -484,6 +484,11 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
 
     // Place user's blue GPS dot if permission is granted, while preserving whole-city overview on first load
     map.once('load', () => {
+      // Collapse MapLibre compact attribution by default so it doesn't cross over mobile bottom-left pills
+      const attribEl = containerRef.current?.querySelector('.maplibregl-ctrl-attrib');
+      if (attribEl) {
+        attribEl.classList.remove('maplibregl-compact-show');
+      }
       if (typeof navigator === 'undefined' || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         (pos) => {

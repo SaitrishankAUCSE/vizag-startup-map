@@ -65,25 +65,25 @@ export const FloatingCreatorCard: React.FC<FloatingCreatorCardProps> = ({
 
   return (
     <>
-      {/* ── Permanent Prestigious Creator Badge (No abrupt popup) ── */}
+      {/* ── Permanent Prestigious Creator Badge (Compact & rich on mobile) ── */}
       <button
         type="button"
         onClick={() => {
           onOpen?.();
           setShowFullDossier(true);
         }}
-        className="group flex items-center gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/40 rounded-xl px-3.5 py-1.5 text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-105 active:scale-95 cursor-pointer select-none"
+        className="group flex items-center gap-1.5 sm:gap-2 bg-[#3A0F34] hover:bg-[#250a22] text-[#DDE3E8] border border-[#EAAA00]/45 rounded-lg sm:rounded-xl px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[8.5px] sm:text-[10.5px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-[1.02] active:scale-95 cursor-pointer select-none max-w-full"
         title="View Platform Architect Dossier & Direct Contact Channels"
         aria-label="Developer Information: Venkata Sai Trishank Kamma"
       >
-        <span className="w-2 h-2 rounded-full bg-[#EAAA00] shadow-[0_0_8px_rgba(234,170,0,0.8)] animate-pulse shrink-0" />
+        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#EAAA00] shadow-[0_0_8px_rgba(234,170,0,0.8)] animate-pulse shrink-0" />
         <span className="truncate">
           Developed by{' '}
           <strong className="text-[#EAAA00] font-black group-hover:underline">
             Venkata Sai Trishank Kamma
           </strong>
         </span>
-        <ExternalLink className="w-3 h-3 text-[#EAAA00]/80 group-hover:text-[#EAAA00] shrink-0" />
+        <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#EAAA00]/80 group-hover:text-[#EAAA00] shrink-0" />
       </button>
 
       {/* ── Comprehensive Developer & Multi-Channel Contact Dossier Modal ── */}
