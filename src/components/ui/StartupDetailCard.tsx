@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { COPY } from '@/content/copy';
@@ -110,6 +110,15 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
   const [logoFailed, setLogoFailed] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string; externalUrl?: string } | null>(null);
+  const [websiteShotState, setWebsiteShotState] = useState<'loading' | 'loaded' | 'error'>('loading');
+
+  useEffect(() => {
+    setWebsiteShotState('loading');
+    const timer = setTimeout(() => {
+      setWebsiteShotState((prev) => (prev === 'loading' ? 'error' : prev));
+    }, 5500);
+    return () => clearTimeout(timer);
+  }, [listing.id]);
   const logoSrc = getOriginalLogoUrl(listing);
 
   const listingJobs = (jobs || []).filter((j) => j && j.listing_id === listing?.id && j.is_active);
@@ -414,7 +423,7 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                       />
                     </button>
                   ))}
-                  {websiteShotUrl && (
+                  {websiteShotUrl && websiteShotState !== 'error' && (
                     <button
                       type="button"
                       onClick={() =>
@@ -424,17 +433,23 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                           externalUrl: websiteUrl!,
                         })
                       }
-                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group cursor-pointer text-left"
+                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-[#3A0F34]/5 shadow-xs group cursor-pointer text-left"
                       title="Preview website screenshot"
                     >
+                      {websiteShotState === 'loading' && (
+                        <div className="absolute inset-0 bg-[#3A0F34]/10 animate-pulse flex items-center justify-center">
+                          <Globe className="w-4 h-4 text-[#3A0F34]/35" />
+                        </div>
+                      )}
                       <img
                         src={websiteShotUrl}
                         alt={`${listing.name} website preview`}
                         loading="lazy"
-                        onError={(e) => {
-                          (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-                        }}
-                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        onLoad={() => setWebsiteShotState('loaded')}
+                        onError={() => setWebsiteShotState('error')}
+                        className={`w-full h-full object-cover object-top transition-all duration-300 group-hover:scale-105 ${
+                          websiteShotState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                        }`}
                       />
                       <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5">
                         Website Preview
@@ -446,17 +461,15 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
                       href={googlePhotosUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/12 bg-white shadow-xs group"
-                      title="Street map view"
+                      className="relative w-full h-24 rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-gradient-to-br from-[#DDE3E8] to-[#cfd8df] shadow-xs group flex flex-col items-center justify-center p-2 text-center"
+                      title="Open location & Street View on Google Maps"
                     >
-                      <iframe
-                        title={`${listing.name} street map`}
-                        src={streetEmbedUrl}
-                        loading="lazy"
-                        className="w-full h-full border-0 pointer-events-none scale-[1.45]"
-                      />
-                      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5">
-                        Street Map
+                      <MapPin className="w-5 h-5 text-[#3A0F34] mb-1 group-hover:scale-110 transition-transform" />
+                      <span className="text-[10px] font-bold text-[#3A0F34] truncate max-w-full px-1">
+                        {listing.area || 'Visakhapatnam'}
+                      </span>
+                      <span className="text-[9px] font-semibold text-[#3A0F34]/65">
+                        Open Street View →
                       </span>
                     </a>
                   )}

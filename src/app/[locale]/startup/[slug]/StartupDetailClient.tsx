@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { COPY } from '@/content/copy';
 import { isProbationActive } from '@/lib/verification/earlyStage';
@@ -65,6 +65,15 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const [reportKind, setReportKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string; externalUrl?: string } | null>(null);
+  const [websiteShotState, setWebsiteShotState] = useState<'loading' | 'loaded' | 'error'>('loading');
+
+  useEffect(() => {
+    setWebsiteShotState('loading');
+    const timer = setTimeout(() => {
+      setWebsiteShotState((prev) => (prev === 'loading' ? 'error' : prev));
+    }, 5500);
+    return () => clearTimeout(timer);
+  }, [listing.id]);
   const logoSrc = getOriginalLogoUrl(listing);
   const verifiedDateStr = listing.verified_at || listing.last_verified_at;
 
@@ -331,7 +340,7 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
               const websiteShotUrl = websiteUrl
                 ? `https://api.microlink.io/?url=${encodeURIComponent(websiteUrl)}&screenshot=true&meta=false&embed=screenshot.url`
                 : null;
-              if (!websiteShotUrl) return null;
+              if (!websiteShotUrl || websiteShotState === 'error') return null;
               return (
                 <div className="mt-6">
                   <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
@@ -344,17 +353,23 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                           externalUrl: websiteUrl!,
                         })
                       }
-                      className="w-full h-52 overflow-hidden bg-zinc-100 block cursor-pointer group"
+                      className="relative w-full h-52 overflow-hidden bg-[#3A0F34]/5 block cursor-pointer group"
                       title="Click to enlarge website preview"
                     >
+                      {websiteShotState === 'loading' && (
+                        <div className="absolute inset-0 bg-[#3A0F34]/10 animate-pulse flex items-center justify-center">
+                          <Globe className="w-6 h-6 text-[#3A0F34]/35" />
+                        </div>
+                      )}
                       <img
                         src={websiteShotUrl}
                         alt={`${listing.name} website preview`}
                         loading="lazy"
-                        onError={(e) => {
-                          (e.currentTarget.parentElement!.parentElement!.parentElement as HTMLElement).style.display = 'none';
-                        }}
-                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        onLoad={() => setWebsiteShotState('loaded')}
+                        onError={() => setWebsiteShotState('error')}
+                        className={`w-full h-full object-cover object-top transition-all duration-300 group-hover:scale-105 ${
+                          websiteShotState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                        }`}
                       />
                     </button>
                     <div className="px-3.5 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">

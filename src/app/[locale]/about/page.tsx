@@ -74,6 +74,10 @@ export default async function AboutPage() {
             </div>
           </div>
 
+          <div className="bg-white/55 border border-[#3A0F34]/15 rounded-2xl p-4 text-xs text-[#3A0F34]/80 leading-relaxed">
+            <strong className="text-[#3A0F34]">Why only {stats.investors} local investor on the map?</strong> Most Visakhapatnam startups raise capital from funds in Hyderabad, Bengaluru, or Mumbai. To keep geographic data accurate, this directory strictly pins only investors and funds with a physical office or active local chapter inside Visakhapatnam.
+          </div>
+
           {/* The Corridors */}
           <div className="space-y-4 pt-4 border-t border-[#3A0F34]/15">
             <h2 className="font-display font-extrabold text-2xl uppercase tracking-tight text-[#3A0F34]">
