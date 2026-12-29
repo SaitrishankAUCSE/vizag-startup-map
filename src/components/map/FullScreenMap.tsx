@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, AttributionControl, setWorkerUrl } from 'maplibre-gl';
-import { Crosshair, RotateCcw } from 'lucide-react';
+import { Crosshair, RotateCcw, Plus, Minus, Compass } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Listing, EventItem } from '@/types';
 import { MAP_CONFIG, RASTER_FALLBACK_STYLE } from '@/config/map';
@@ -476,15 +476,9 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
 
     mapRef.current = map;
 
-    // Attribution (bottom-right: Leaflet | © OpenStreetMap © CARTO)
+    // Attribution (bottom-right: compact (i) button)
     map.addControl(
       new AttributionControl({ compact: true, customAttribution: MAP_CONFIG.attribution }),
-      'bottom-right'
-    );
-
-    // Navigation controls (+, -, and compass)
-    map.addControl(
-      new NavigationControl({ showCompass: true, visualizePitch: true }),
       'bottom-right'
     );
 
@@ -708,6 +702,18 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
     });
   }, []);
 
+  const handleZoomIn = useCallback(() => {
+    mapRef.current?.zoomIn({ duration: 250 });
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    mapRef.current?.zoomOut({ duration: 250 });
+  }, []);
+
+  const handleResetNorth = useCallback(() => {
+    mapRef.current?.easeTo({ bearing: 0, pitch: 0, duration: 300 });
+  }, []);
+
   return (
     <div className="absolute inset-0 w-full h-full bg-[#EAE6DF]">
       <div
@@ -716,25 +722,55 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         role="application"
         aria-label="Vizag Startup Map"
       />
-      <button
-        type="button"
-        onClick={handleResetView}
-        title="Reset to whole Visakhapatnam view"
-        aria-label="Reset to whole Visakhapatnam view"
-        className="absolute bottom-[188px] right-2.5 z-[1100] w-[36px] h-[36px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer"
-      >
-        <RotateCcw className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
-        onClick={handleLocateMe}
-        disabled={locating}
-        title="Zoom to my exact location"
-        aria-label="Zoom to my exact location"
-        className="absolute bottom-[146px] right-2.5 z-[1100] w-[36px] h-[36px] rounded-[8px] bg-white hover:bg-zinc-50 border border-[#3A0F34]/20 shadow-sm flex items-center justify-center text-[#3A0F34] transition-colors cursor-pointer disabled:opacity-60"
-      >
-        <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
-      </button>
+      {/* Unified, collision-free vertical map control bar */}
+      <div className="absolute bottom-[74px] sm:bottom-[72px] right-3 sm:right-4 z-[1100] flex flex-col bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 rounded-xl shadow-[0_6px_24px_rgba(58,15,52,0.14)] overflow-hidden">
+        <button
+          type="button"
+          onClick={handleResetView}
+          title="Reset to whole Visakhapatnam view"
+          aria-label="Reset to whole Visakhapatnam view"
+          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleLocateMe}
+          disabled={locating}
+          title="Zoom to my exact location"
+          aria-label="Zoom to my exact location"
+          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12 disabled:opacity-60"
+        >
+          <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
+        </button>
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          title="Zoom in"
+          aria-label="Zoom in"
+          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+        >
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+        </button>
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          title="Zoom out"
+          aria-label="Zoom out"
+          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+        >
+          <Minus className="w-4 h-4 stroke-[2.5]" />
+        </button>
+        <button
+          type="button"
+          onClick={handleResetNorth}
+          title="Reset bearing to north"
+          aria-label="Reset bearing to north"
+          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer"
+        >
+          <Compass className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };
