@@ -35,7 +35,7 @@ const PencilFilterDefs: React.FC<{ id: string }> = ({ id }) => (
 export const VizagFooterHorizon: React.FC = () => {
   return (
     <div
-      className="relative w-full overflow-hidden pointer-events-none select-none -mt-10 sm:-mt-12 h-16 sm:h-20"
+      className="relative w-full overflow-hidden pointer-events-none select-none -mt-8 sm:-mt-10 md:-mt-12 h-12 sm:h-16 md:h-20"
       aria-hidden="true"
     >
       <svg
@@ -186,7 +186,7 @@ export const VizagFooterHorizon: React.FC = () => {
 export const VizagHeroHorizon: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <div
-      className={`relative w-full h-11 sm:h-12 overflow-hidden pointer-events-none select-none opacity-35 ${className}`}
+      className={`relative w-full h-8 sm:h-11 overflow-hidden pointer-events-none select-none opacity-35 ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -344,7 +344,7 @@ export const StartupCardCoastDivider: React.FC = () => {
 export const VizagSubmitCelebration: React.FC = () => {
   return (
     <div
-      className="relative mx-auto w-60 h-32 rounded-2xl overflow-hidden bg-[#FBF9F5] border-2 border-[#3A0F34]/20 shadow-inner select-none"
+      className="relative mx-auto w-full max-w-[240px] h-28 sm:h-32 rounded-2xl overflow-hidden bg-[#FBF9F5] border-2 border-[#3A0F34]/20 shadow-inner select-none"
       aria-hidden="true"
     >
       {/* Subtle sketchbook paper grid */}

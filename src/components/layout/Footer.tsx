@@ -22,11 +22,11 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="relative w-full bg-[#3A0F34] text-[#DDE3E8] pb-12 pt-4 px-6 lg:px-12 select-none mt-10">
-      <div className="-mx-6 lg:-mx-12 mb-6">
+    <footer className="relative w-full overflow-x-clip bg-[#3A0F34] text-[#DDE3E8] pb-10 sm:pb-12 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-12 select-none mt-8 sm:mt-10">
+      <div className="-mx-4 sm:-mx-6 lg:-mx-12 mb-5 sm:mb-6">
         <VizagFooterHorizon />
       </div>
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
         <div className="flex flex-col gap-2">
           <Logo variant="light" size="md" />
           <p className="font-sans text-xs text-[#DDE3E8]/70 tracking-wide mt-1">
@@ -34,7 +34,7 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-5 lg:gap-7" aria-label="Footer navigation">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-5 lg:gap-7" aria-label="Footer navigation">
           {links.map((link) => (
             <Link
               key={link.href}

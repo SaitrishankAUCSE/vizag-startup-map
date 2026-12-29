@@ -318,7 +318,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
       <ShowcaseSpotlightBanner />
 
       {/* ── Results Bar ── */}
-      <div className="flex items-center justify-between text-xs font-bold text-[#3A0F34]/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#3A0F34]/70">
         <div>
           Showing <span className="text-[#3A0F34] font-extrabold">{visibleListings.length}</span>{' '}
           {hasMore && (
@@ -330,7 +330,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
         </div>
         <Link
           href="/"
-          className="text-[#3A0F34] hover:text-[#EAAA00] font-bold uppercase tracking-[0.12em] flex items-center gap-1.5 transition-colors"
+          className="min-h-[36px] inline-flex items-center gap-1.5 text-[#3A0F34] hover:text-[#EAAA00] font-bold uppercase tracking-[0.12em] transition-colors"
         >
           View on Map →
         </Link>
@@ -495,7 +495,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
         </div>
 
         {/* ── Show More / End of List ── */}
-        <div className="pt-6 flex flex-col items-center justify-center gap-3 text-center">
+        <div className="pt-4 sm:pt-6 flex flex-col items-center justify-center gap-3 text-center">
           {hasMore ? (
             <motion.button
               type="button"
@@ -503,7 +503,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.985 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="group min-h-[46px] inline-flex items-center gap-3 px-6 py-2.5 rounded-xl bg-white/90 hover:bg-white text-[#3A0F34] border border-[#3A0F34]/15 hover:border-[#EAAA00] shadow-[0_4px_16px_rgba(58,15,52,0.06)] hover:shadow-[0_8px_24px_rgba(58,15,52,0.12)] transition-all duration-200 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 sm:gap-3 px-5 sm:px-6 py-2.5 rounded-xl bg-white/90 hover:bg-white text-[#3A0F34] border border-[#3A0F34]/15 hover:border-[#EAAA00] shadow-[0_4px_16px_rgba(58,15,52,0.06)] hover:shadow-[0_8px_24px_rgba(58,15,52,0.12)] transition-all duration-200 cursor-pointer"
             >
               <span className="text-xs font-bold tracking-wide">
                 Show {Math.min(20, remainingCount)} more
@@ -512,14 +512,14 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
               <span className="text-xs font-medium text-[#3A0F34]/65">
                 {remainingCount} remaining
               </span>
-              <ChevronDown className="w-4 h-4 text-[#3A0F34]/70 group-hover:text-[#EAAA00] group-hover:translate-y-0.5 transition-all duration-200" />
+              <ChevronDown className="w-4 h-4 text-[#3A0F34]/70 group-hover:text-[#EAAA00] group-hover:translate-y-0.5 transition-all duration-200 shrink-0" />
             </motion.button>
           ) : (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-xl bg-white/60 border border-[#3A0F34]/12 rounded-2xl px-5 py-4 text-center space-y-1.5 shadow-xs"
+              className="w-full max-w-xl bg-white/60 border border-[#3A0F34]/12 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-center space-y-1.5 shadow-xs"
             >
               <p className="text-xs sm:text-sm font-bold text-[#3A0F34]">
                 Waves hit the shore — you&apos;ve reached the end of the Vizag list!
