@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { getListings, getEcosystemStats } from '@/lib/data';
 import { getUpcomingEvents } from '@/lib/events/service';
 import { LandingMapView } from '@/components/map/LandingMapView';
-import { alternatesFor } from '@/lib/seo';
+import { alternatesFor, OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://vizag-startup-map.vercel.app';
 
@@ -35,12 +35,14 @@ export async function generateMetadata({
     siteName: 'Vizag Startup Map',
     locale: 'en_IN',
     type: 'website',
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Vizag Startup Map — Visakhapatnam Startup Ecosystem',
     description:
       'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam.',
+    images: [OG_IMAGE.url],
   },
   };
 }

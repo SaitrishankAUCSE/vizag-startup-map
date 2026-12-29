@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getListingBySlug } from '@/lib/firebase/service';
 import { generateStartupJsonLd, generateBreadcrumbJsonLd } from '@/lib/utils/seo';
 import { fetchWebsiteIntel, type WebsiteIntel } from '@/lib/enrichment/websiteIntel';
-import { alternatesFor } from '@/lib/seo';
+import { alternatesFor, OG_IMAGE } from '@/lib/seo';
 import { StartupDetailClient } from './StartupDetailClient';
 
 interface PageProps {
@@ -32,6 +32,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title: `${listing.name} | Vizag Startup Map`,
         description: listing.description || listing.one_liner || undefined,
         type: 'article',
+        images: [OG_IMAGE],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${listing.name} | Vizag Startup Map`,
+        description: listing.description || listing.one_liner || undefined,
+        images: [OG_IMAGE.url],
       },
     };
   } catch {

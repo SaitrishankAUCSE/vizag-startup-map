@@ -7,7 +7,7 @@ import { Strips } from '@/components/ui/Strips';
 import { BlurHeadline } from '@/components/ui/BlurHeadline';
 import { VizagHeroHorizon } from '@/components/ui/VizagCoastAnimations';
 import { GridDirectoryClient } from './GridDirectoryClient';
-import { alternatesFor } from '@/lib/seo';
+import { alternatesFor, OG_IMAGE } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -27,6 +27,14 @@ export async function generateMetadata({
       url: 'https://vizag-startup-map.vercel.app/grid',
       siteName: 'Vizag Startup Map',
       type: 'website',
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Startups in Visakhapatnam – Full Directory | Vizag Startup Map',
+      description:
+        'Browse all startups in Visakhapatnam (Vizag): tech companies, investors, incubators, campuses and coworking spaces.',
+      images: [OG_IMAGE.url],
     },
   };
 }

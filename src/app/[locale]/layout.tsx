@@ -5,6 +5,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
+import { OG_IMAGE } from '@/lib/seo';
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -53,6 +54,14 @@ export async function generateMetadata({
       siteName: 'Vizag Startup Map',
       locale: locale === 'te' ? 'te_IN' : 'en_IN',
       type: 'website',
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Vizag Startup Map — An Ecosystem Mapped',
+      description:
+        'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
+      images: [OG_IMAGE.url],
     },
   };
 }
