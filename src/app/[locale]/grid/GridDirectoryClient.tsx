@@ -3,9 +3,10 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { Listing, Job, FilterState } from '@/types';
 import { LISTING_TYPES, AREAS, STAGES, SECTORS } from '@/config/constants';
-import { Search, ExternalLink, Briefcase, MapPin, ArrowRight, Sparkles, Download, Map as MapIcon } from 'lucide-react';
+import { Search, ExternalLink, Briefcase, MapPin, ArrowRight, Sparkles, Download, Map as MapIcon, ChevronDown } from 'lucide-react';
 import { getOriginalLogoUrl } from '@/lib/logos';
 import { ShowcaseSpotlightBanner } from '@/components/ui/ShowcaseSpotlightBanner';
 
@@ -102,10 +103,17 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
   const [selectedStage, setSelectedStage] = useState(searchParams.get('stage') || 'all');
   const [hiringOnly, setHiringOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
+  const [batchStartIdx, setBatchStartIdx] = useState(20);
 
   React.useEffect(() => {
     setVisibleCount(20);
+    setBatchStartIdx(20);
   }, [search, selectedType, selectedArea, selectedSector, selectedStage, hiringOnly]);
+
+  const handleShowMore = () => {
+    setBatchStartIdx(visibleCount);
+    setVisibleCount((prev) => prev + 20);
+  };
 
   const filteredListings = useMemo(() => {
     return initialListings.filter((l) => {
@@ -363,14 +371,22 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
       ) : (
         <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visibleListings.map((listing) => {
+          {visibleListings.map((listing, idx) => {
             const variant = getPinVariant(listing.name);
             const initials = getInitials(listing.name);
             const jobsCount = listing.jobs_count || 0;
+            const isNewBatch = idx >= batchStartIdx;
 
             return (
-              <div
+              <motion.div
                 key={listing.id}
+                initial={isNewBatch ? { opacity: 0, y: 20, scale: 0.98 } : false}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: 0.45,
+                  delay: isNewBatch ? Math.min(idx - batchStartIdx, 19) * 0.032 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 className={`bg-[#DDE3E8] rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 border ${
                   listing.is_featured
                     ? 'border-[#EAAA00] ring-2 ring-[#EAAA00]/30 shadow-md'
@@ -473,33 +489,45 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                     </Link>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
         {/* ── Show More / End of List ── */}
-        <div className="pt-4 flex flex-col items-center justify-center gap-3 text-center">
+        <div className="pt-6 flex flex-col items-center justify-center gap-3 text-center">
           {hasMore ? (
-            <button
+            <motion.button
               type="button"
-              onClick={() => setVisibleCount((prev) => prev + 20)}
-              className="min-h-[44px] inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] font-sans text-xs font-bold uppercase tracking-[0.14em] shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+              onClick={handleShowMore}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="group min-h-[46px] inline-flex items-center gap-3 px-6 py-2.5 rounded-xl bg-white/90 hover:bg-white text-[#3A0F34] border border-[#3A0F34]/15 hover:border-[#EAAA00] shadow-[0_4px_16px_rgba(58,15,52,0.06)] hover:shadow-[0_8px_24px_rgba(58,15,52,0.12)] transition-all duration-200 cursor-pointer"
             >
-              <span>Show More</span>
-              <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-extrabold">
-                +{Math.min(20, remainingCount)} · {remainingCount} left
+              <span className="text-xs font-bold tracking-wide">
+                Show {Math.min(20, remainingCount)} more
               </span>
-            </button>
+              <span className="h-3.5 w-px bg-[#3A0F34]/15" aria-hidden="true" />
+              <span className="text-xs font-medium text-[#3A0F34]/65">
+                {remainingCount} remaining
+              </span>
+              <ChevronDown className="w-4 h-4 text-[#3A0F34]/70 group-hover:text-[#EAAA00] group-hover:translate-y-0.5 transition-all duration-200" />
+            </motion.button>
           ) : (
-            <div className="w-full max-w-xl bg-white/60 border border-[#3A0F34]/12 rounded-2xl px-5 py-4 text-center space-y-1.5 shadow-xs">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-xl bg-white/60 border border-[#3A0F34]/12 rounded-2xl px-5 py-4 text-center space-y-1.5 shadow-xs"
+            >
               <p className="text-xs sm:text-sm font-bold text-[#3A0F34]">
                 Waves hit the shore — you&apos;ve reached the end of the Vizag list!
               </p>
               <p className="text-[11px] text-[#3A0F34]/70">
                 All {filteredListings.length} matching {filteredListings.length === 1 ? 'organization' : 'organizations'} explored. Even the Kailasagiri ropeway stops here!
               </p>
-            </div>
+            </motion.div>
           )}
         </div>
         </>
