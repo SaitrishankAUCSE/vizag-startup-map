@@ -101,6 +101,11 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
   const [selectedSector, setSelectedSector] = useState(searchParams.get('sector') || 'all');
   const [selectedStage, setSelectedStage] = useState(searchParams.get('stage') || 'all');
   const [hiringOnly, setHiringOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(20);
+
+  React.useEffect(() => {
+    setVisibleCount(20);
+  }, [search, selectedType, selectedArea, selectedSector, selectedStage, hiringOnly]);
 
   const filteredListings = useMemo(() => {
     return initialListings.filter((l) => {
@@ -124,6 +129,13 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
   const hiringCompaniesCount = useMemo(() => {
     return initialListings.filter((l) => (l.jobs_count || 0) > 0).length;
   }, [initialListings]);
+
+  const visibleListings = useMemo(
+    () => filteredListings.slice(0, visibleCount),
+    [filteredListings, visibleCount]
+  );
+  const hasMore = visibleCount < filteredListings.length;
+  const remainingCount = Math.max(0, filteredListings.length - visibleCount);
 
   const handleClearFilters = () => {
     setSearch('');
@@ -300,7 +312,12 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
       {/* ── Results Bar ── */}
       <div className="flex items-center justify-between text-xs font-bold text-[#3A0F34]/70">
         <div>
-          Showing <span className="text-[#3A0F34] font-extrabold">{filteredListings.length}</span>{' '}
+          Showing <span className="text-[#3A0F34] font-extrabold">{visibleListings.length}</span>{' '}
+          {hasMore && (
+            <>
+              of <span className="text-[#3A0F34] font-extrabold">{filteredListings.length}</span>{' '}
+            </>
+          )}
           {filteredListings.length === 1 ? 'organization' : 'organizations'}
         </div>
         <Link
@@ -344,8 +361,9 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
           </button>
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredListings.map((listing) => {
+          {visibleListings.map((listing) => {
             const variant = getPinVariant(listing.name);
             const initials = getInitials(listing.name);
             const jobsCount = listing.jobs_count || 0;
@@ -459,6 +477,32 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
             );
           })}
         </div>
+
+        {/* ── Show More / End of List ── */}
+        <div className="pt-4 flex flex-col items-center justify-center gap-3 text-center">
+          {hasMore ? (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 20)}
+              className="min-h-[44px] inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#3A0F34] text-[#DDE3E8] hover:bg-[#EAAA00] hover:text-[#3A0F34] font-sans text-xs font-bold uppercase tracking-[0.14em] shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+            >
+              <span>Show More</span>
+              <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-extrabold">
+                +{Math.min(20, remainingCount)} · {remainingCount} left
+              </span>
+            </button>
+          ) : (
+            <div className="w-full max-w-xl bg-white/60 border border-[#3A0F34]/12 rounded-2xl px-5 py-4 text-center space-y-1.5 shadow-xs">
+              <p className="text-xs sm:text-sm font-bold text-[#3A0F34]">
+                Waves hit the shore — you&apos;ve reached the end of the Vizag list!
+              </p>
+              <p className="text-[11px] text-[#3A0F34]/70">
+                All {filteredListings.length} matching {filteredListings.length === 1 ? 'organization' : 'organizations'} explored. Even the Kailasagiri ropeway stops here!
+              </p>
+            </div>
+          )}
+        </div>
+        </>
       )}
     </div>
   );
