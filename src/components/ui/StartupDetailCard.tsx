@@ -496,8 +496,8 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
           )}
           {/* Out of date freshness notice */}
           {isOutOfDate && (
-            <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-300 rounded-xl px-3 py-2 text-[11px] text-amber-900">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <div className="flex items-center gap-2 bg-white/75 border border-[#3A0F34]/12 rounded-lg px-3 py-2 text-[11px] font-medium text-[#3A0F34]/75">
+              <Info className="w-3.5 h-3.5 text-[#3A0F34]/55 shrink-0" />
               <span>May be out of date. Re-verified every 120 days.</span>
             </div>
           )}
