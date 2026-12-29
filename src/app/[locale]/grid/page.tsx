@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
 import { BlurHeadline } from '@/components/ui/BlurHeadline';
+import { VizagHeroHorizon } from '@/components/ui/VizagCoastAnimations';
 import { GridDirectoryClient } from './GridDirectoryClient';
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default async function GridPage() {
           <p className="mt-2.5 sm:mt-4 text-xs sm:text-base text-[#3A0F34]/80 leading-relaxed max-w-xl">
             Browse, filter, and discover all {listings.length} verified startups, incubators, campuses, and coworking hubs powering Visakhapatnam&apos;s coastline.
           </p>
+          <VizagHeroHorizon className="mt-3" />
         </div>
 
         {/* Interactive Directory Grid */}

@@ -6,6 +6,7 @@ import { Link } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
+import { VizagSubmitCelebration } from '@/components/ui/VizagCoastAnimations';
 import { AREAS, SECTORS, STAGES } from '@/config/constants';
 import { ALLOW_EARLY_STAGE, REVIEW_SLA_DAYS } from '@/config/features';
 import { COPY } from '@/content/copy';
@@ -344,7 +345,7 @@ export default function AddStartupPage() {
           {isSuggestMode ? (
             suggestSent ? (
               <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-8 text-center space-y-4 shadow-sm">
-                <CheckCircle2 className="w-12 h-12 text-[#3A0F34] mx-auto" />
+                <VizagSubmitCelebration />
                 <h2 className="font-display font-extrabold text-2xl">Thanks for suggesting {suggestForm.name}!</h2>
                 <p className="text-sm text-[#3A0F34]/80 max-w-md mx-auto">
                   Our team will verify the company details and add it to the Visakhapatnam map.
@@ -443,7 +444,7 @@ export default function AddStartupPage() {
             )
           ) : submittedResult ? (
             <div className="bg-white/85 border border-[#3A0F34]/20 rounded-2xl p-8 text-center space-y-4 shadow-sm">
-              <CheckCircle2 className="w-12 h-12 text-[#3A0F34] mx-auto" />
+              <VizagSubmitCelebration />
               <h2 className="font-display font-extrabold text-2xl">
                 We will review within {REVIEW_SLA_DAYS} working days.
               </h2>

@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Strips } from '@/components/ui/Strips';
 import { Flower } from '@/components/ui/Flower';
+import { VizagHeroHorizon } from '@/components/ui/VizagCoastAnimations';
 import { Button } from '@/components/ui/Button';
 import { COPY } from '@/content/copy';
 import { getEcosystemStats } from '@/lib/data';
@@ -45,6 +46,7 @@ export default async function AboutPage() {
             <p className="font-sans text-base sm:text-lg leading-relaxed text-[#3A0F34]/85 max-w-2xl">
               {COPY.about.lead}
             </p>
+            <VizagHeroHorizon className="pt-2" />
           </div>
 
           {/* Real-time Ecosystem Metrics Grid */}

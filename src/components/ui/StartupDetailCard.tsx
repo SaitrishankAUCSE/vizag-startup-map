@@ -28,6 +28,7 @@ import {
 import { Listing, Job } from '@/types';
 import { ReportModal } from './ReportModal';
 import { ShareModal } from './ShareModal';
+import { StartupCardCoastDivider } from './VizagCoastAnimations';
 import { getOriginalLogoUrl } from '@/lib/logos';
 
 interface StartupDetailCardProps {
@@ -271,6 +272,9 @@ export const StartupDetailCard: React.FC<StartupDetailCardProps> = ({ listing, j
             </div>
           );
         })()}
+
+        {/* Delicate coastal ridge + wave divider between satellite hero and company title */}
+        <StartupCardCoastDivider />
 
         {/* Header */}
         <div className="flex items-start gap-3 p-4 border-b border-[#3A0F34]/10 bg-white/40">

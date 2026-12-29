@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { CoastlineWaveAccent } from '@/components/ui/VizagCoastAnimations';
 import { Listing } from '@/types';
 import type { WebsiteIntel } from '@/lib/enrichment/websiteIntel';
 import dynamic from 'next/dynamic';
@@ -330,8 +331,9 @@ export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClie
                     <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
                       Coastline Proximity
                     </span>
-                    <span className="text-xs font-bold text-[#3A0F34]">
-                      {listing.distance_to_beach_km} km from coast
+                    <span className="text-xs font-bold text-[#3A0F34] inline-flex items-center gap-1.5">
+                      <span>{listing.distance_to_beach_km} km from coast</span>
+                      <CoastlineWaveAccent />
                     </span>
                   </div>
                 )}
@@ -537,8 +539,9 @@ export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClie
                     <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 flex items-center gap-1 mb-1 font-bold">
                       <MapPin className="w-3 h-3 text-[#EAAA00]" /> Coast Dist.
                     </span>
-                    <span className="text-xs font-extrabold text-[#3A0F34]">
-                      {listing.distance_to_beach_km} km
+                    <span className="text-xs font-extrabold text-[#3A0F34] inline-flex items-center gap-1.5">
+                      <span>{listing.distance_to_beach_km} km</span>
+                      <CoastlineWaveAccent />
                     </span>
                   </div>
                 )}
