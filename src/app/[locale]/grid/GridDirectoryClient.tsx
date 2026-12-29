@@ -175,16 +175,6 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
 
   return (
     <div className="space-y-8 relative">
-      {/* Floating Return to Map Pill */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <Link
-          href="/"
-          className="flex items-center gap-2 bg-[#3A0F34] hover:bg-[#EAAA00] text-[#DDE3E8] hover:text-[#3A0F34] px-5 py-3 rounded-full font-bold text-xs uppercase tracking-wider shadow-2xl border border-[#EAAA00]/40 transition-all duration-300 hover:scale-105 active:scale-95"
-        >
-          <span>🗺️ Return to Map</span>
-        </Link>
-      </div>
-
       {/* ── Search & Filter Controls (sticky search on mobile) ── */}
       <div className="bg-[#DDE3E8]/95 backdrop-blur-md border border-[#3A0F34]/20 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         {/* Search input + actions */}
@@ -406,8 +396,8 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
 
                     {/* Title + Area */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h2 className="font-display font-extrabold text-lg text-[#3A0F34] leading-tight truncate">
+                      <div className="flex items-start gap-1.5 flex-wrap">
+                        <h2 className="font-display font-extrabold text-base sm:text-lg text-[#3A0F34] leading-snug line-clamp-2 break-words">
                           {listing.name}
                         </h2>
                         {listing.is_featured && (
@@ -465,15 +455,15 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
                     </Link>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 pt-1">
                     {listing.website ? (
                       <a
                         href={listing.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-bold text-[#3A0F34]/70 hover:text-[#3A0F34] flex items-center gap-1 transition-colors"
+                        className="min-h-[40px] px-2.5 py-1.5 -ml-2.5 rounded-lg text-xs font-bold text-[#3A0F34]/75 hover:text-[#3A0F34] hover:bg-[#3A0F34]/6 inline-flex items-center gap-1.5 transition-colors"
                       >
-                        Website <ExternalLink className="w-3 h-3" />
+                        Website <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     ) : (
                       <span className="text-[11px] text-[#3A0F34]/40 font-semibold">
@@ -483,7 +473,7 @@ export const GridDirectoryClient: React.FC<GridDirectoryClientProps> = ({
 
                     <Link
                       href={`/startup/${listing.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#3A0F34] hover:text-[#EAAA00] transition-colors"
+                      className="min-h-[40px] px-3 py-1.5 -mr-2 rounded-lg inline-flex items-center gap-1.5 text-xs font-bold text-[#3A0F34] hover:text-[#3A0F34] bg-white/60 hover:bg-[#EAAA00]/30 border border-[#3A0F34]/12 transition-colors"
                     >
                       Profile <ArrowRight className="w-3.5 h-3.5" />
                     </Link>

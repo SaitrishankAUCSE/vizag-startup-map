@@ -361,7 +361,7 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
       )}
 
       {/* ── Top-Right Dedicated Action: Submit Startup (unified glass/pill style) ── */}
-      <div className="absolute top-[66px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
+      <div className="absolute top-[110px] right-3 sm:top-4 sm:right-4 z-[1100] flex items-center gap-2 pointer-events-auto">
         <Link
           href="/submit"
           aria-label="Submit your startup to Vizag Startup Map"
@@ -540,10 +540,10 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         />
       )}
 
-      {/* ── Bottom right: Data freshness (desktop) + compact Share button ── */}
-      <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex items-center gap-2">
+      {/* ── Bottom right: Data freshness (desktop) + compact Share button cleanly above map credit ── */}
+      <div className="absolute bottom-11 right-3 sm:bottom-11 sm:right-4 z-[1100] flex items-center gap-2">
         {minutesAgo && (
-          <div className="hidden sm:flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
+          <div className="hidden md:flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
             <span>Data updated {minutesAgo}</span>
           </div>
@@ -551,11 +551,11 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/95 hover:bg-[#3A0F34] border border-[#3A0F34]/18 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-bold transition-all duration-200 shadow-[0_4px_16px_rgba(58,15,52,0.12)] active:scale-95 cursor-pointer"
+          className="h-9 sm:h-auto inline-flex items-center justify-center gap-1.5 bg-white/95 hover:bg-[#3A0F34] border border-[#3A0F34]/18 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl px-3 sm:px-3.5 sm:py-1.5 text-xs font-display font-bold transition-all duration-200 shadow-[0_4px_16px_rgba(58,15,52,0.12)] active:scale-95 cursor-pointer"
           aria-label="Share this map"
         >
           <Share2 className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Share</span>
+          <span>Share</span>
         </button>
       </div>
 

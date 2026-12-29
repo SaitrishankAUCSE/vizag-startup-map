@@ -324,7 +324,7 @@ export default function AddStartupPage() {
           {!submittedResult && (
             <div className="order-2 sm:order-1 bg-white/75 border border-[#3A0F34]/15 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-black uppercase tracking-wider text-[#3A0F34]">
+                <h2 className="text-sm font-bold text-[#3A0F34]">
                   {COPY.forFounders.howItWorksTitle}
                 </h2>
                 <Link href="/for-founders" className="text-xs font-bold text-[#3A0F34] underline">
@@ -486,7 +486,7 @@ export default function AddStartupPage() {
                     {step === 1 ? 'Verify OTP' : step === 2 ? 'Company Details' : step === 3 ? 'Verification Proof' : 'Review & Submit'}
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { n: 1, label: '1. Verify OTP' },
                     { n: 2, label: '2. Company' },
@@ -495,7 +495,7 @@ export default function AddStartupPage() {
                   ].map((s) => (
                     <div
                       key={s.n}
-                      className={`rounded-xl px-1.5 sm:px-2.5 py-2 text-center text-[10px] sm:text-[11px] font-bold border ${
+                      className={`rounded-xl px-2.5 py-2 text-center text-xs font-bold border ${
                         step === s.n
                           ? 'bg-[#3A0F34] text-[#EAAA00] border-[#3A0F34]'
                           : step > s.n
@@ -731,7 +731,7 @@ export default function AddStartupPage() {
                         required
                         value={form.address}
                         onChange={(e) => setForm({ ...form, address: e.target.value })}
-                        placeholder="Office street, IT Park / Area, Visakhapatnam"
+                        placeholder="Street, IT Park, Visakhapatnam"
                         className="w-full bg-[#DDE3E8]/50 border border-[#3A0F34]/20 rounded-xl px-3.5 py-2.5 text-sm"
                       />
                     </div>

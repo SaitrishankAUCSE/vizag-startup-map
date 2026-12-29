@@ -720,13 +720,13 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
         aria-label="Vizag Startup Map"
       />
       {/* Unified, collision-free vertical map control bar */}
-      <div className="absolute bottom-[74px] sm:bottom-[72px] right-3 sm:right-4 z-[1100] flex flex-col bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 rounded-xl shadow-[0_6px_24px_rgba(58,15,52,0.14)] overflow-hidden">
+      <div className="absolute bottom-[96px] sm:bottom-[98px] right-3 sm:right-4 z-[1100] flex flex-col bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 rounded-xl shadow-[0_6px_24px_rgba(58,15,52,0.14)] overflow-hidden">
         <button
           type="button"
           onClick={handleResetView}
           title="Reset to whole Visakhapatnam view"
           aria-label="Reset to whole Visakhapatnam view"
-          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+          className="w-10 h-10 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
@@ -736,7 +736,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
           disabled={locating}
           title="Zoom to my exact location"
           aria-label="Zoom to my exact location"
-          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12 disabled:opacity-60"
+          className="w-10 h-10 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12 disabled:opacity-60"
         >
           <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin text-blue-600' : ''}`} />
         </button>
@@ -745,7 +745,7 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
           onClick={handleZoomIn}
           title="Zoom in"
           aria-label="Zoom in"
-          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+          className="w-10 h-10 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
         </button>
@@ -754,18 +754,9 @@ export const FullScreenMap: React.FC<FullScreenMapProps> = ({
           onClick={handleZoomOut}
           title="Zoom out"
           aria-label="Zoom out"
-          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer border-b border-[#3A0F34]/12"
+          className="w-10 h-10 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer"
         >
           <Minus className="w-4 h-4 stroke-[2.5]" />
-        </button>
-        <button
-          type="button"
-          onClick={handleResetNorth}
-          title="Reset bearing to north"
-          aria-label="Reset bearing to north"
-          className="w-9 h-9 flex items-center justify-center text-[#3A0F34] hover:bg-[#3A0F34]/8 transition-colors cursor-pointer"
-        >
-          <Compass className="w-4 h-4" />
         </button>
       </div>
     </div>

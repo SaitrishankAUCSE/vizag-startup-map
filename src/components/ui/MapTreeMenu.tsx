@@ -189,12 +189,6 @@ export const MapTreeMenu: React.FC<MapTreeMenuProps> = ({
         >
           {open ? <X className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
         </motion.span>
-        {/* Compact count dot */}
-        {!open && (
-          <span className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full bg-[#EAAA00] text-[#3A0F34] text-[9px] font-extrabold leading-none shadow-xs border border-[#3A0F34]">
-            {totalCount}
-          </span>
-        )}
       </motion.button>
     </div>
   );
