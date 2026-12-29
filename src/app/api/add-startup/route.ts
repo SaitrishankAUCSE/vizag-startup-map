@@ -5,6 +5,7 @@ import { getListings } from '@/lib/firebase/service';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { isVerificationTokenValid } from '@/lib/verification/otp';
 import { sendEmailAlert } from '@/lib/email/resend';
+import { extractWebsiteIntelFromHtml } from '@/lib/enrichment/websiteIntel';
 import {
   validateCIN,
   validateLLPIN,
@@ -56,9 +57,9 @@ const addStartupSchema = z.object({
   upgrade_listing_id: z.string().optional(),
 });
 
-async function checkWebsiteLive(urlStr: string): Promise<{ status: number; text: string }> {
+async function checkWebsiteLive(urlStr: string): Promise<{ status: number; text: string; html: string; targetUrl: string }> {
+  const target = urlStr.startsWith('http') ? urlStr : `https://${urlStr}`;
   try {
-    const target = urlStr.startsWith('http') ? urlStr : `https://${urlStr}`;
     const res = await fetch(target, {
       headers: {
         'User-Agent': process.env.USER_AGENT || 'VizagStartupMapBot/1.0',
@@ -74,9 +75,9 @@ async function checkWebsiteLive(urlStr: string): Promise<{ status: number; text:
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    return { status: res.status, text };
+    return { status: res.status, text, html, targetUrl: target };
   } catch {
-    return { status: 0, text: '' };
+    return { status: 0, text: '', html: '', targetUrl: target };
   }
 }
 
@@ -193,6 +194,9 @@ export async function POST(req: NextRequest) {
     }
 
     const websiteCheck = await checkWebsiteLive(parsed.website);
+    const websiteIntel = websiteCheck.html
+      ? extractWebsiteIntelFromHtml(websiteCheck.html, websiteCheck.targetUrl)
+      : null;
     const flags: string[] = [];
     if (websiteCheck.status !== 200) {
       flags.push(`Website returned HTTP ${websiteCheck.status || 'unreachable'} (expected HTTP 200).`);
@@ -373,8 +377,10 @@ export async function POST(req: NextRequest) {
         lng: parsed.lng,
         website: parsed.website.startsWith('http') ? parsed.website.trim() : `https://${parsed.website.trim()}`,
         careers_url: parsed.careers_url?.trim() || null,
-        linkedin_url: parsed.linkedin_url?.trim() || null,
-        logo_url: parsed.logo_url?.trim() || null,
+        linkedin_url: parsed.linkedin_url?.trim() || websiteIntel?.social_links?.linkedin || null,
+        logo_url: parsed.logo_url?.trim() || websiteIntel?.logo_url || null,
+        cover_image_url: websiteIntel?.cover_image_url || null,
+        website_intel: websiteIntel,
         founded_year: foundedYearFromCin,
         founded_year_source: foundedYearFromCin ? 'CIN' : null,
         listing_tier: parsed.path,

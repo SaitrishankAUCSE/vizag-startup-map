@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getListingBySlug } from '@/lib/firebase/service';
 import { generateStartupJsonLd, generateBreadcrumbJsonLd } from '@/lib/utils/seo';
+import { fetchWebsiteIntel, type WebsiteIntel } from '@/lib/enrichment/websiteIntel';
 import { StartupDetailClient } from './StartupDetailClient';
 
 interface PageProps {
@@ -52,6 +53,9 @@ export default async function StartupDetailPage({ params }: PageProps) {
   }
 
   const safeListing = JSON.parse(JSON.stringify(listing));
+  const websiteIntel: WebsiteIntel | null =
+    (safeListing.website_intel as WebsiteIntel | undefined) ||
+    (await fetchWebsiteIntel(safeListing.website));
 
   let jsonLd: Record<string, unknown> | null = null;
   let breadcrumbLd: Record<string, unknown> | null = null;
@@ -81,7 +85,7 @@ export default async function StartupDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
       )}
-      <StartupDetailClient listing={safeListing} />
+      <StartupDetailClient listing={safeListing} websiteIntel={websiteIntel} />
     </>
   );
 }

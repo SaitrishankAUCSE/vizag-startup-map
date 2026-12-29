@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { Listing } from '@/types';
+import type { WebsiteIntel } from '@/lib/enrichment/websiteIntel';
 import dynamic from 'next/dynamic';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -33,6 +34,7 @@ const MiniMap = dynamic(() => import('@/components/map/MiniMap').then((m) => m.M
 
 interface StartupDetailClientProps {
   listing: Listing;
+  websiteIntel?: WebsiteIntel | null;
 }
 
 const ENTERPRISE_NAMES = [
@@ -61,7 +63,7 @@ function getEntityTypeLabel(listing: Listing): string {
   return listing.type ? listing.type.charAt(0).toUpperCase() + listing.type.slice(1) : 'Startup';
 }
 
-export function StartupDetailClient({ listing }: StartupDetailClientProps) {
+export function StartupDetailClient({ listing, websiteIntel }: StartupDetailClientProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const [reportKind, setReportKind] = useState<'incorrect_data' | 'remove_listing' | null>(null);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string; externalUrl?: string } | null>(null);
@@ -204,9 +206,6 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#3A0F34]/70 mb-4 font-semibold">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#3A0F34]/10 text-[#3A0F34] uppercase tracking-wider text-[10px]">
-                    {listing.type}
-                  </span>
                   {listing.stage && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#3A0F34]/10 text-[#3A0F34]">
                       {listing.stage}
@@ -326,10 +325,92 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
                     </span>
                   </div>
                 )}
+                {hasCoast && (
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider text-[#3A0F34]/60 font-bold block mb-0.5">
+                      Coastline Proximity
+                    </span>
+                    <span className="text-xs font-bold text-[#3A0F34]">
+                      {listing.distance_to_beach_km} km from coast
+                    </span>
+                  </div>
+                )}
               </div>
+
+              {/* Auto-Enriched Official Website Intelligence */}
+              {websiteIntel && (websiteIntel.overview || websiteIntel.tagline || (websiteIntel.highlights && websiteIntel.highlights.length > 0) || websiteIntel.public_email || (websiteIntel.social_links && Object.keys(websiteIntel.social_links).length > 0)) && (
+                <div className="bg-white/65 border border-[#3A0F34]/15 rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#3A0F34]/65 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-[#EAAA00]" />
+                      <span>From Official Website</span>
+                    </span>
+                    <a
+                      href={`https://news.google.com/search?q=${encodeURIComponent(`${listing.name} Visakhapatnam`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-bold text-[#3A0F34] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Search News &amp; Press</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                  {websiteIntel.tagline && (
+                    <p className="text-sm font-bold text-[#3A0F34] leading-snug">
+                      {websiteIntel.tagline}
+                    </p>
+                  )}
+                  {websiteIntel.overview && websiteIntel.overview !== listing.description && (
+                    <p className="text-xs text-[#3A0F34]/80 leading-relaxed">
+                      {websiteIntel.overview}
+                    </p>
+                  )}
+                  {websiteIntel.highlights && websiteIntel.highlights.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {websiteIntel.highlights.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-0.5 rounded-full bg-[#3A0F34]/8 border border-[#3A0F34]/12 text-[10px] font-semibold text-[#3A0F34]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {(websiteIntel.public_email || (websiteIntel.social_links && Object.keys(websiteIntel.social_links).length > 0)) && (
+                    <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#3A0F34]/10 text-[11px] font-semibold text-[#3A0F34]/80">
+                      {websiteIntel.public_email && (
+                        <a href={`mailto:${websiteIntel.public_email}`} className="hover:underline">
+                          ✉ {websiteIntel.public_email}
+                        </a>
+                      )}
+                      {websiteIntel.social_links?.linkedin && (
+                        <a href={websiteIntel.social_links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          LinkedIn ↗
+                        </a>
+                      )}
+                      {websiteIntel.social_links?.twitter && (
+                        <a href={websiteIntel.social_links.twitter} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          X / Twitter ↗
+                        </a>
+                      )}
+                      {websiteIntel.social_links?.github && (
+                        <a href={websiteIntel.social_links.github} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          GitHub ↗
+                        </a>
+                      )}
+                      {websiteIntel.social_links?.youtube && (
+                        <a href={websiteIntel.social_links.youtube} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          YouTube ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Website Visual Preview */}
+            {/* Official Banner + Website Visual Preview */}
             {(() => {
               const websiteUrl =
                 listing.website && !listing.website.includes('zaubacorp.com') && !listing.website.includes('tracxn.com')
@@ -340,53 +421,86 @@ export function StartupDetailClient({ listing }: StartupDetailClientProps) {
               const websiteShotUrl = websiteUrl
                 ? `https://api.microlink.io/?url=${encodeURIComponent(websiteUrl)}&screenshot=true&meta=false&embed=screenshot.url`
                 : null;
-              if (!websiteShotUrl || websiteShotState === 'error') return null;
+              const coverImg = websiteIntel?.cover_image_url || (listing as any).cover_image_url || null;
+              const showWebsiteShot = Boolean(websiteShotUrl && websiteShotState !== 'error');
+              if (!coverImg && !showWebsiteShot) return null;
               return (
-                <div className="mt-6">
-                  <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewImage({
-                          src: websiteShotUrl,
-                          title: `${listing.name} — Website Preview`,
-                          externalUrl: websiteUrl!,
-                        })
-                      }
-                      className="relative w-full h-52 overflow-hidden bg-[#3A0F34]/5 block cursor-pointer group"
-                      title="Click to enlarge website preview"
-                    >
-                      {websiteShotState === 'loading' && (
-                        <div className="absolute inset-0 bg-[#3A0F34]/10 animate-pulse flex items-center justify-center">
-                          <Globe className="w-6 h-6 text-[#3A0F34]/35" />
-                        </div>
-                      )}
-                      <img
-                        src={websiteShotUrl}
-                        alt={`${listing.name} website preview`}
-                        loading="lazy"
-                        onLoad={() => setWebsiteShotState('loaded')}
-                        onError={() => setWebsiteShotState('error')}
-                        className={`w-full h-full object-cover object-top transition-all duration-300 group-hover:scale-105 ${
-                          websiteShotState === 'loaded' ? 'opacity-100' : 'opacity-0'
-                        }`}
-                      />
-                    </button>
-                    <div className="px-3.5 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
-                      <span>Website Preview (click image to enlarge)</span>
-                      {websiteUrl && (
-                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1">
-                          Visit <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
+                <div className={`mt-6 grid grid-cols-1 ${coverImg && showWebsiteShot ? 'sm:grid-cols-2' : ''} gap-4`}>
+                  {coverImg && (
+                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewImage({
+                            src: coverImg,
+                            title: `${listing.name} — Official Cover`,
+                            externalUrl: websiteUrl || undefined,
+                          })
+                        }
+                        className="relative w-full h-52 overflow-hidden bg-[#3A0F34]/5 block cursor-pointer group"
+                        title="Click to enlarge official cover image"
+                      >
+                        <img
+                          src={coverImg}
+                          alt={`${listing.name} official cover`}
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget.parentElement!.parentElement as HTMLElement).style.display = 'none';
+                          }}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </button>
+                      <div className="px-3.5 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
+                        <span>Official Brand Cover</span>
+                      </div>
                     </div>
-                  </div>
+                  )}
+                  {showWebsiteShot && websiteShotUrl && (
+                    <div className="rounded-xl overflow-hidden border border-[#3A0F34]/15 bg-white shadow-xs">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewImage({
+                            src: websiteShotUrl,
+                            title: `${listing.name} — Website Preview`,
+                            externalUrl: websiteUrl!,
+                          })
+                        }
+                        className="relative w-full h-52 overflow-hidden bg-[#3A0F34]/5 block cursor-pointer group"
+                        title="Click to enlarge website preview"
+                      >
+                        {websiteShotState === 'loading' && (
+                          <div className="absolute inset-0 bg-[#3A0F34]/10 animate-pulse flex items-center justify-center">
+                            <Globe className="w-6 h-6 text-[#3A0F34]/35" />
+                          </div>
+                        )}
+                        <img
+                          src={websiteShotUrl}
+                          alt={`${listing.name} website preview`}
+                          loading="lazy"
+                          onLoad={() => setWebsiteShotState('loaded')}
+                          onError={() => setWebsiteShotState('error')}
+                          className={`w-full h-full object-cover object-top transition-all duration-300 group-hover:scale-105 ${
+                            websiteShotState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                          }`}
+                        />
+                      </button>
+                      <div className="px-3.5 py-2 text-[11px] font-bold text-[#3A0F34] flex items-center justify-between border-t border-[#3A0F34]/10">
+                        <span>Website Preview (click image to enlarge)</span>
+                        {websiteUrl && (
+                          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#3A0F34]/70 hover:text-[#3A0F34] inline-flex items-center gap-1">
+                            Visit <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })()}
 
-            {/* Key Metadata Grid */}
-            {hasAnyMeta && (
+            {/* Key Metadata Grid (only shown when Founded, Team Size, or Funding exist) */}
+            {(hasFounded || hasTeam || hasFunding) && (
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#3A0F34]/8 p-4 rounded-xl border border-[#3A0F34]/15">
                 {hasFounded && (
                   <div>
