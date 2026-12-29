@@ -35,9 +35,9 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(appUrl),
-    title: 'Vizag Startup Map | Visakhapatnam Startup & Tech Ecosystem',
+    title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
     description:
-      'An editorial living directory and map of startups, investors, incubators, campuses, and coworking spaces in Visakhapatnam (Vizag), India.',
+      'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
     icons: {
       icon: '/favicon.svg',
     },
@@ -47,9 +47,9 @@ export async function generateMetadata({
     // every page, so a canonical here would point all pages at the home
     // page. Each page sets its own via alternatesFor() in @/lib/seo.
     openGraph: {
-      title: 'Vizag Startup Map — An Ecosystem Mapped',
+      title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
       description:
-        'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
+        'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
       url: locale === 'te' ? `${appUrl}/te` : appUrl,
       siteName: 'Vizag Startup Map',
       locale: locale === 'te' ? 'te_IN' : 'en_IN',
@@ -58,9 +58,9 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Vizag Startup Map — An Ecosystem Mapped',
+      title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
       description:
-        'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
+        'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
       images: [OG_IMAGE.url],
     },
   };

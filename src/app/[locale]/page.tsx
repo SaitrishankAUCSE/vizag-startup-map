@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
-  title: 'Vizag Startup Map – Startups in Visakhapatnam on One Map',
+  title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
   description:
     'Vizag Startup Map: discover startups in Visakhapatnam (Vizag) — investors, incubators, campuses and coworking spaces on one interactive map. Free directory.',
   keywords: [
@@ -28,9 +28,9 @@ export async function generateMetadata({
   ],
   alternates: alternatesFor('', locale),
   openGraph: {
-    title: 'Vizag Startup Map — An Ecosystem Mapped',
+    title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
     description:
-      'Every startup, investor, campus, and workspace in Visakhapatnam on one living map.',
+      'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
     url: BASE_URL,
     siteName: 'Vizag Startup Map',
     locale: 'en_IN',
@@ -39,9 +39,9 @@ export async function generateMetadata({
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Vizag Startup Map — Visakhapatnam Startup Ecosystem',
+    title: 'Vizag Startup Map | Startups in Visakhapatnam on One Map',
     description:
-      'Discover every startup, investor, incubator, campus, and coworking space in Visakhapatnam.',
+      'Explore 106 startups, incubators, coworking spaces, campuses and investors in Visakhapatnam on one interactive map. Search by company, sector and area.',
     images: [OG_IMAGE.url],
   },
   };
