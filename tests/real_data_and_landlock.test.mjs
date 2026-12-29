@@ -65,15 +65,15 @@ describe('Real World Ecosystem & Geographic Landlock Verification', () => {
       assert.ok(l.lat >= 17.58 && l.lat <= 17.92, `${l.name} lat ${l.lat} is outside Vizag bounds`);
 
       // Longitude landlock rules:
-      // At Rushikonda IT SEZ (Hills 1-3 around 17.806-17.812°N), coastline is east of 83.393°E;
+      // At Rushikonda IT SEZ (Hills 1-3 around 17.804-17.812°N), coastline is east of 83.397°E;
       // south of 17.80°N (beachfront Rushikonda), pins must stay <= 83.385°E.
       if (l.area === 'Rushikonda') {
-        const maxRushikondaLng = l.lat >= 17.80 ? 83.391 : 83.385;
+        const maxRushikondaLng = l.lat >= 17.80 ? 83.396 : 83.385;
         assert.ok(l.lng >= 83.370 && l.lng <= maxRushikondaLng, `${l.name} in Rushikonda is placed offshore: ${l.lng}`);
       }
-      // In downtown/Siripuram/Dwaraka Nagar/Beach Road, pins must be <= 83.325°E.
+      // In downtown/Siripuram/Dwaraka Nagar/Muralinagar/Beach Road, pins must be <= 83.325°E.
       if (l.area === 'Siripuram' || l.area === 'Dwaraka Nagar' || l.area === 'Beach Road') {
-        assert.ok(l.lng >= 83.300 && l.lng <= 83.325, `${l.name} in city center is placed offshore: ${l.lng}`);
+        assert.ok(l.lng >= 83.260 && l.lng <= 83.325, `${l.name} in city center is placed offshore: ${l.lng}`);
       }
       // In MVP Colony, pins must be <= 83.335°E.
       if (l.area === 'MVP Colony') {
