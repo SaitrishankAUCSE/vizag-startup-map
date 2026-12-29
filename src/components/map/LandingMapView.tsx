@@ -11,6 +11,7 @@ import { FloatingTopBar } from '@/components/ui/FloatingTopBar';
 import { FilterPanel } from '@/components/ui/FilterPanel';
 import { StartupDetailCard } from '@/components/ui/StartupDetailCard';
 import { FloatingCreatorCard } from '@/components/ui/FloatingCreatorCard';
+import { MapTreeMenu } from '@/components/ui/MapTreeMenu';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { CommunitySurveyWidget } from '@/components/ui/CommunitySurveyWidget';
 import { MapPuzzleIntro } from '@/components/ui/MapPuzzleIntro';
@@ -493,35 +494,21 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </div>
       )}
 
-      {/* ── Bottom left: Stats/links above compact Developed By badge in bottom-left corner ── */}
-      <div className="absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1100] flex flex-col items-start gap-1.5 sm:gap-2 max-w-[calc(100vw-72px)] sm:max-w-[460px]">
-        {/* Link row: Sculpted Geometric Micro-Cards (above creator badge on mobile, below on desktop) */}
-        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 sm:order-2">
-          <div className="bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[8.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xs">
-            <span>
-              {initialListings.length} total ·{' '}
-              {initialListings.filter((l) => l.type === 'startup').length} companies ·{' '}
-              {initialListings.filter((l) => l.type === 'incubator').length} incubators ·{' '}
-              {initialListings.filter((l) => l.type !== 'startup' && l.type !== 'incubator').length} hubs
-            </span>
-          </div>
-          {[
-            { href: '/about', label: 'About', hideMobile: false },
-            { href: '/for-founders', label: 'Founders', hideMobile: false },
-            { href: '/add-startup?suggest=1', label: 'Suggest a startup', hideMobile: true },
-          ].map(({ href, label, hideMobile }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`${hideMobile ? 'hidden sm:inline-flex' : 'inline-flex'} bg-white/90 hover:bg-[#3A0F34] border border-[#3A0F34]/18 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[8.5px] sm:text-[10px] font-display font-extrabold uppercase tracking-wider transition-all duration-200 shadow-xs active:scale-95`}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
+      {/* ── Bottom left: Single Explore Tree Menu + compact Developed By badge ── */}
+      <div className="absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1100] flex flex-col items-start gap-1.5 max-w-[calc(100vw-72px)] sm:max-w-[460px]">
+        <MapTreeMenu
+          totalCount={initialListings.length}
+          companiesCount={initialListings.filter((l) => l.type === 'startup').length}
+          incubatorsCount={initialListings.filter((l) => l.type === 'incubator').length}
+          hubsCount={initialListings.filter((l) => l.type !== 'startup' && l.type !== 'incubator').length}
+          showCoastalTour={FEATURES.coastalTour && !coastalTourActive}
+          onStartCoastalTour={handleStartCoastalTour}
+          onOpenFeedback={() => setShowSurveyModal(true)}
+          onOpen={handleDeselectListing}
+        />
 
-        {/* Creator badge pinned at bottom-left corner on mobile */}
-        <div className="sm:order-1 max-w-full">
+        {/* Creator badge pinned at bottom-left corner */}
+        <div className="max-w-full">
           {FEATURES.creatorCard && initialListings.length > 0 && (
             <FloatingCreatorCard
               totalListings={initialListings.length}
@@ -532,41 +519,22 @@ export const LandingMapView: React.FC<LandingMapViewProps> = ({
         </div>
       </div>
 
-      {/* ── Bottom right: Unified mobile action pill + desktop action row ── */}
-      <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex flex-col sm:flex-row items-end sm:items-center gap-0 sm:gap-2 max-sm:bg-white/95 max-sm:backdrop-blur-md max-sm:border max-sm:border-[#3A0F34]/18 max-sm:rounded-xl max-sm:shadow-[0_6px_24px_rgba(58,15,52,0.14)] max-sm:overflow-hidden">
+      {/* ── Bottom right: Data freshness (desktop) + compact Share button ── */}
+      <div className="absolute bottom-[268px] right-3 sm:bottom-5 sm:right-12 z-[1100] flex items-center gap-2">
         {minutesAgo && (
-          <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#3A0F34]/20 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
+          <div className="hidden sm:flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#3A0F34]/18 text-[#3A0F34] rounded-xl px-3 py-1.5 text-[10px] font-medium shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
             <span>Data updated {minutesAgo}</span>
           </div>
         )}
-        {FEATURES.coastalTour && !coastalTourActive && (
-          <button
-            type="button"
-            onClick={handleStartCoastalTour}
-            className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer max-sm:border-b max-sm:border-[#3A0F34]/12"
-            aria-label="Start coastal tour"
-          >
-            <span>🌊</span> <span className="hidden sm:inline">Coastal tour</span>
-          </button>
-        )}
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer max-sm:border-b max-sm:border-[#3A0F34]/12"
+          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 bg-white/95 hover:bg-[#3A0F34] border border-[#3A0F34]/18 hover:border-[#3A0F34] backdrop-blur-md text-[#3A0F34] hover:text-[#DDE3E8] rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-bold transition-all duration-200 shadow-[0_4px_16px_rgba(58,15,52,0.12)] active:scale-95 cursor-pointer"
           aria-label="Share this map"
         >
           <Share2 className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Share</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowSurveyModal(true)}
-          className="w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:bg-white/85 hover:bg-[#3A0F34] sm:border sm:border-[#3A0F34]/20 hover:border-[#3A0F34] sm:backdrop-blur-md text-[#3A0F34] hover:text-[#EAAA00] sm:rounded-xl sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider transition-all duration-200 sm:shadow-xs cursor-pointer"
-          aria-label="Give feedback on the map"
-        >
-          <MessageSquare className="w-3.5 h-3.5 text-[#EAAA00]" />
-          <span className="hidden sm:inline">Feedback</span>
         </button>
       </div>
 
